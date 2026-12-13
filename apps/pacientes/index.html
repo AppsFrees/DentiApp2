@@ -1257,6 +1257,8 @@
             else if (tabName === 'loyalty' || tabName === 'marketing') { document.getElementById('viewLoyalty').classList.remove('hidden'); showLoyaltySection(tabName === 'marketing' ? 'marketing' : 'retention'); }
             else { document.getElementById('viewClinical').classList.remove('hidden'); }
         }
+        window.addEventListener('dentiapp:datachange', (event) => { if (['patients','appointments','budgets'].includes(event.detail?.store) && !document.getElementById('viewDashboard')?.classList.contains('hidden')) updateDashboardData(); });
+
         function renderActivePatientWorkspace() {
             const box = document.getElementById('activePatientWorkspace');
             if (!box) return;
