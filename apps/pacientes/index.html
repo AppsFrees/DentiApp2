@@ -2837,7 +2837,7 @@
                     status, notes, createdAt: item.progressUpdatedAt, updatedAt: item.progressUpdatedAt
                 };
                 await DentiDB.put('clinicalRecords', progressRecord);
-                await DentiDB.log('update', 'treatment-progress', progressRecord.id, {budgetId:budget.id,status});
+                await DentiDB.log('update', 'treatment-progress', progressRecord.id, {patientId:String(budget.patientId),budgetId:budget.id,budgetItemId:String(itemId),treatment:item.description||'',status});
                 await renderSavedBudgets();
                 showAlert('Avance guardado', 'El progreso quedó actualizado en el presupuesto y registrado en la historia clínica.');
             } catch(error) { showAlert('No se pudo guardar el avance', error.message || 'Error al registrar el progreso.'); }
