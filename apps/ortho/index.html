@@ -524,7 +524,7 @@
             // Se conserva el almacenamiento histórico de OrtoApp como respaldo compatible.
             if (window.DentiDB && currentPatientId) {
                 const sharedRecord = {
-                    id: 'ortho-analysis-' + String(currentPatientId),
+                    id: DentiDB.createId(),
                     patientId: String(currentPatientId),
                     module: 'orthodontics',
                     recordType: 'space-and-bolton-analysis',
@@ -535,7 +535,7 @@
                     updatedAt: new Date().toISOString()
                 };
                 DentiDB.put('clinicalRecords', sharedRecord)
-                    .then(() => DentiDB.log('update', 'clinicalRecord', sharedRecord.id, { module: 'orthodontics' }))
+                    .then(() => DentiDB.log('create', 'clinicalRecord', sharedRecord.id, { module: 'orthodontics', patientId: String(currentPatientId) }))
                     .catch(error => console.error('No se pudo sincronizar la ficha clínica compartida:', error));
             }
 
