@@ -3,8 +3,8 @@
  */
 (function(global){
 'use strict';
-const DB_NAME='dentiapp2-local',DB_VERSION=1;
-const STORES={patients:{keyPath:'id',indexes:[['name','name'],['document','document']]},appointments:{keyPath:'id',indexes:[['patientId','patientId'],['date','date']]},clinicalRecords:{keyPath:'id',indexes:[['patientId','patientId'],['createdAt','createdAt']]},budgets:{keyPath:'id',indexes:[['patientId','patientId'],['createdAt','createdAt']]},settings:{keyPath:'key',indexes:[]},auditLog:{keyPath:'id',indexes:[['createdAt','createdAt']]}};
+const DB_NAME='dentiapp2-local',DB_VERSION=2;
+const STORES={patients:{keyPath:'id',indexes:[['name','name'],['document','document']]},appointments:{keyPath:'id',indexes:[['patientId','patientId'],['date','date']]},clinicalRecords:{keyPath:'id',indexes:[['patientId','patientId'],['createdAt','createdAt']]},budgets:{keyPath:'id',indexes:[['patientId','patientId'],['createdAt','createdAt']]},settings:{keyPath:'key',indexes:[]},auditLog:{keyPath:'id',indexes:[['createdAt','createdAt']]},clinicalMedia:{keyPath:'id',indexes:[['patientId','patientId'],['recordId','recordId']]}};
 let dbPromise;
 const uuid=()=>global.crypto&&crypto.randomUUID?crypto.randomUUID():'d2-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
 function open(){
