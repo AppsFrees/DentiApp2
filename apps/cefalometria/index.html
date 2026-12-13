@@ -1073,7 +1073,13 @@
 
       const [activePreset, setActivePreset] = useState('clase2_a1ddb');
 
-      useEffect(() => {\n        const applySharedPatient = (event) => { const patient = event.detail || {}; if (!patient.id) return; setForm(prev => ({ ...prev, patientName: patient.name || prev.patientName, ageYears: patient.age ? String(parseInt(patient.age, 10) || prev.ageYears) : prev.ageYears })); setActivePreset(null); };\n        window.addEventListener('dentiapp:patientselected', applySharedPatient);\n        const active = window.DentiContext && DentiContext.getActive(); if (active) applySharedPatient({ detail: active });\n        return () => window.removeEventListener('dentiapp:patientselected', applySharedPatient);\n      }, []);\n\n      const handleChange = (field, value) => {
+      useEffect(() => {
+        const applySharedPatient = (event) => { const patient = event.detail || {}; if (!patient.id) return; setForm(prev => ({ ...prev, patientName: patient.name || prev.patientName, ageYears: patient.age ? String(parseInt(patient.age, 10) || prev.ageYears) : prev.ageYears })); setActivePreset(null); };
+        window.addEventListener('dentiapp:patientselected', applySharedPatient);
+        const active = window.DentiContext && DentiContext.getActive(); if (active) applySharedPatient({ detail: active });
+        return () => window.removeEventListener('dentiapp:patientselected', applySharedPatient);
+      }, []);\n
+      const handleChange = (field, value) => {
         setForm(prev => ({ ...prev, [field]: value }));
         setActivePreset(null);
       };
