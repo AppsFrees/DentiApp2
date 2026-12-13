@@ -1073,7 +1073,7 @@
 
       const [activePreset, setActivePreset] = useState('clase2_a1ddb');
 
-      const handleChange = (field, value) => {
+      useEffect(() => {\n        const applySharedPatient = (event) => { const patient = event.detail || {}; if (!patient.id) return; setForm(prev => ({ ...prev, patientName: patient.name || prev.patientName, ageYears: patient.age ? String(parseInt(patient.age, 10) || prev.ageYears) : prev.ageYears })); setActivePreset(null); };\n        window.addEventListener('dentiapp:patientselected', applySharedPatient);\n        const active = window.DentiContext && DentiContext.getActive(); if (active) applySharedPatient({ detail: active });\n        return () => window.removeEventListener('dentiapp:patientselected', applySharedPatient);\n      }, []);\n\n      const handleChange = (field, value) => {
         setForm(prev => ({ ...prev, [field]: value }));
         setActivePreset(null);
       };
@@ -1740,5 +1740,6 @@
     root.render(<App />);
   </script>
 <a class="denti-home no-print" href="../../index.html" aria-label="Volver al inicio de DentiApp"><svg viewBox="0 0 100 120" aria-hidden="true"><path fill="#0f2933" d="M20 10C35 2 45 12 50 12S65 2 80 10c17 8 15 35 5 52-7 14-5 50-17 50-10 0-10-27-18-27s-8 27-18 27c-12 0-10-36-17-50C5 45 3 18 20 10Z"/></svg>DentiApp</a><script src="../../core/denti-db.js"></script>
+<script src="../../core/denti-context.js"></script>
 </body>
 </html>
