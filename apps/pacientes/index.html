@@ -1877,6 +1877,10 @@
             patientData.updated_at = new Date().toISOString();
             localStorage.setItem(CURRENT_PATIENT_KEY, JSON.stringify(patientData));
             savePatientToMasterList(patientData);
+            if (patientData.name && window.DentiDB) {
+                const shared = { ...patientData, id: String(patientData.id), name: String(patientData.name).trim(), document: patientData.dni || '', updatedAt: patientData.updated_at };
+                DentiDB.put('patients', shared).then(saved => { if (window.DentiContext) DentiContext.setActive(saved); }).catch(error => console.error('DentiApp2: no se pudo sincronizar el paciente:', error));
+            }
         }
 
         function manualSavePatient() {
@@ -2740,6 +2744,7 @@
             if (target) {
                 patientData = JSON.parse(JSON.stringify(target));
                 localStorage.setItem(CURRENT_PATIENT_KEY, JSON.stringify(patientData));
+                if (window.DentiContext) DentiContext.setActive(patientData);
                 updatePatientUIFields();
                 renderArches();
                 renderFindingsTable();
@@ -2987,5 +2992,6 @@ async function ofImportBackup(b){const previous={};BACKUP_STORAGE_KEYS.forEach(k
 </script>
 
 <script src="../../core/denti-db.js"></script>
+<script src="../../core/denti-context.js"></script>
 </body>
 </html>
