@@ -1078,7 +1078,8 @@
         window.addEventListener('dentiapp:patientselected', applySharedPatient);
         const active = window.DentiContext && DentiContext.getActive(); if (active) applySharedPatient({ detail: active });
         return () => window.removeEventListener('dentiapp:patientselected', applySharedPatient);
-      }, []);\n
+      }, []);
+
       const handleChange = (field, value) => {
         setForm(prev => ({ ...prev, [field]: value }));
         setActivePreset(null);
