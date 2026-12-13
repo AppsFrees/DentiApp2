@@ -779,7 +779,9 @@
 <div class="space-y-3 text-xs">
 <div>
 <label class="block font-medium text-slate-600 mb-1">Nombre del Paciente</label>
+<select id="appModalPatientId" onchange="fillAppointmentPatient()" class="w-full border border-slate-300 rounded-lg p-2 font-medium bg-white outline-none mb-2"><option value="">Selecciona un paciente registrado</option></select>
 <input class="w-full border border-slate-300 rounded-lg p-2 font-medium outline-none" id="appModalPatientName" placeholder="Nombre completo..." type="text"/>
+<p class="text-[10px] text-slate-400 mt-1">La cita quedará vinculada a la historia clínica seleccionada.</p>
 </div>
 <div class="grid grid-cols-2 gap-2">
 <div>
@@ -1806,12 +1808,29 @@
             localStorage.setItem(APPOINTMENTS_KEY, JSON.stringify(list));
         }
 
-        function openNewAppointmentModal() {
-            document.getElementById('appModalPatientName').value = patientData.name || '';
-            document.getElementById('appModalPatientPhone').value = patientData.phone || '';
+        async function openNewAppointmentModal() {
+            const select = document.getElementById('appModalPatientId');
+            select.innerHTML = '<option value="">Selecciona un paciente registrado</option>';
+            try {
+                if (window.DentiDB) {
+                    const patients = await DentiDB.getAll('patients');
+                    patients.sort((a,b) => String(a.name || '').localeCompare(String(b.name || ''), 'es'));
+                    patients.forEach(p => { const o=document.createElement('option'); o.value=String(p.id); o.textContent=(p.name||'Sin nombre')+' · HC '+p.id; o.dataset.name=p.name||''; o.dataset.phone=p.phone||''; select.appendChild(o); });
+                    const active = window.DentiContext?.getActive();
+                    if (active?.id) select.value=String(active.id);
+                }
+            } catch(e) { console.warn('No se pudo cargar el directorio central',e); }
+            fillAppointmentPatient();
             document.getElementById('appModalDate').value = new Date().toISOString().split('T')[0];
             document.getElementById('newAppointmentModal').classList.remove('hidden');
             document.getElementById('newAppointmentModal').classList.add('flex');
+        }
+        function fillAppointmentPatient() {
+            const select=document.getElementById('appModalPatientId');
+            const option=select?.selectedOptions?.[0];
+            if (!option || !option.value) return;
+            document.getElementById('appModalPatientName').value=option.dataset.name||'';
+            document.getElementById('appModalPatientPhone').value=option.dataset.phone||'';
         }
 
         function closeNewAppointmentModal() {
@@ -1819,22 +1838,27 @@
             document.getElementById('newAppointmentModal').classList.add('hidden');
         }
 
-        function saveNewAppointment() {
-            const name = document.getElementById('appModalPatientName').value;
-            const phone = document.getElementById('appModalPatientPhone').value;
+        async function saveNewAppointment() {
+            const patientId = document.getElementById('appModalPatientId').value;
+            const name = document.getElementById('appModalPatientName').value.trim();
+            const phone = document.getElementById('appModalPatientPhone').value.trim();
             const date = document.getElementById('appModalDate').value;
             const time = document.getElementById('appModalTime').value;
-            const reason = document.getElementById('appModalReason').value;
+            const reason = document.getElementById('appModalReason').value.trim();
             const status = document.getElementById('appModalStatus').value;
-
-            if (!name || !date) { showAlert("Datos requeridos", "Ingrese el nombre del paciente y la fecha."); return; }
-
-            const list = getAppointmentsList();
-            list.push({ id: 'app_' + Date.now(), name, phone, date, time, reason, status });
-            saveAppointmentsList(list);
-            closeNewAppointmentModal();
-            renderAppointmentsList();
-            showAlert("Cita Registrada", "La cita se programó exitosamente.");
+            if (!patientId || !name || !date) { showAlert("Datos requeridos", "Selecciona un paciente registrado y completa la fecha."); return; }
+            const id = 'app_' + Date.now();
+            const appointment = { id, patientId:String(patientId), name, phone, date, time, reason, status };
+            try {
+                if (!window.DentiDB) throw new Error('La base compartida no está disponible.');
+                await DentiDB.put('appointments', appointment);
+                const list = getAppointmentsList().filter(a => !String(a.id).startsWith('app_') || a.patientId);
+                list.push(appointment);
+                saveAppointmentsList(list);
+                closeNewAppointmentModal();
+                renderAppointmentsList();
+                showAlert("Cita registrada", "La cita quedó vinculada a la historia clínica del paciente.");
+            } catch(error) { showAlert("No se pudo guardar", error.message || "Error al registrar la cita."); }
         }
 
         function renderAppointmentsList() {
