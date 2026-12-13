@@ -1,0 +1,1 @@
+{"name":"DentiApp","short_name":"DentiApp","description":"Análisis ortodónticos y gestión de pacientes en un solo lugar.","start_url":"./index.html","display":"standalone","background_color":"#f4fbfa","theme_color":"#0f8d7e","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}

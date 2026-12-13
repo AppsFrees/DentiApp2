@@ -1,0 +1,53 @@
+/* DentiApp · tema compartido para la landing y las 3 apps */
+:root{
+  --dn-mint-50:#effcf9;--dn-mint-100:#d3f7ef;--dn-mint-200:#a8ede0;--dn-mint-300:#6fdcca;--dn-mint-400:#3cc4b0;
+  --dn-mint-500:#1aab98;--dn-mint-600:#0f8d7e;--dn-mint-700:#0e7066;--dn-mint-800:#0f5a53;--dn-mint-900:#104a45;--dn-mint-950:#062c2a;
+  --dn-ink:#0f2933;--dn-sun:#ffc93c;--dn-coral:#ff7a6b;--dn-sky:#6ec6f5;--dn-bg:#f4fbfa;
+  --dn-head:"Fredoka","Figtree",system-ui,sans-serif;--dn-body:"Figtree",system-ui,sans-serif;
+  /* Tailwind v4 (Gestión): el índigo pasa a menta y el slate a gris azulado */
+  --color-indigo-50:var(--dn-mint-50);--color-indigo-100:var(--dn-mint-100);--color-indigo-200:var(--dn-mint-200);--color-indigo-300:var(--dn-mint-300);
+  --color-indigo-400:var(--dn-mint-400);--color-indigo-500:var(--dn-mint-500);--color-indigo-600:var(--dn-mint-600);--color-indigo-700:var(--dn-mint-700);
+  --color-indigo-800:var(--dn-mint-800);--color-indigo-900:var(--dn-mint-900);--color-indigo-950:var(--dn-mint-950);
+  --color-slate-50:#f4fafa;--color-slate-100:#e8f2f2;--color-slate-200:#d3e4e5;--color-slate-300:#b0cbcd;--color-slate-400:#80a2a6;
+  --color-slate-500:#5b8187;--color-slate-600:#44666c;--color-slate-700:#32515a;--color-slate-800:#1f3b45;--color-slate-900:#0f2933;--color-slate-950:#081a21;
+}
+body.app-ortho,body.app-cefalo,body.app-gestion{font-family:var(--dn-body);background:var(--dn-bg);color:var(--dn-ink)}
+body.app-ortho h1,body.app-ortho h2,body.app-ortho h3,body.app-cefalo h1,body.app-cefalo h2,body.app-cefalo h3,
+body.app-gestion h1,body.app-gestion h2,body.app-gestion h3,body.app-gestion h4{font-family:var(--dn-head);font-weight:600;letter-spacing:0}
+:focus-visible{outline:3px solid var(--dn-sun);outline-offset:2px}
+
+/* OrtoApp: variables propias de la app */
+body.app-ortho{
+  --color-background:var(--dn-bg);--color-surface:#fff;--color-text:var(--dn-ink);--color-text-secondary:#5b8187;
+  --color-primary:var(--dn-mint-600);--color-primary-hover:var(--dn-mint-700);--color-btn-primary-text:#fff;
+  --color-border:#cfe6e4;--color-card-border:#dcefed;--color-secondary:#e3f3f1;--color-success:var(--dn-mint-600);
+  --color-error:#e5484d;--color-warning:#e08a00;--color-bg-1:#effcf9;--color-bg-3:#fff7dc;--color-bg-5:#e0f4fd;
+  --color-success-rgb:15,141,126;--radius-sm:10px;--radius-base:14px;--radius-lg:22px;--font-family-base:var(--dn-body)}
+body.app-ortho .container,body.app-ortho .app-container{max-width:1200px;margin:0 auto;padding:18px}
+body.app-ortho .header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;padding:18px 22px;border-radius:var(--radius-lg);background:linear-gradient(120deg,var(--dn-mint-600),var(--dn-mint-400));color:#fff}
+body.app-ortho .header h1{color:#fff;font-size:26px}body.app-ortho .header p{color:#e6fbf7}
+body.app-ortho .card,body.app-ortho .arch-section,body.app-ortho .result-block{box-shadow:0 6px 18px rgba(15,141,126,.08)}
+body.app-ortho .btn{border-radius:999px}
+body.app-ortho .btn-secondary{background:#fff;border:2px solid var(--color-border)}
+body.app-ortho .header .btn-secondary{background:var(--dn-sun);border-color:var(--dn-sun);color:var(--dn-ink)}
+body.app-ortho .tooth-col input{border-radius:12px;border:2px solid var(--color-border)}
+body.app-ortho .tooth-col input:focus,body.app-ortho .form-input:focus{border-color:var(--dn-mint-500);box-shadow:0 0 0 4px rgba(26,171,152,.18)}
+
+/* Petrovic-Lavergne y Gestión: formas más redondeadas y amables */
+body.app-cefalo .rounded-lg,body.app-gestion .rounded-lg{border-radius:1rem}
+body.app-cefalo .rounded-xl,body.app-gestion .rounded-xl{border-radius:1.25rem}
+body.app-cefalo .rounded-2xl,body.app-gestion .rounded-2xl{border-radius:1.75rem}
+body.app-cefalo button,body.app-gestion button{font-weight:600}
+body.app-cefalo input,body.app-cefalo select,body.app-gestion input,body.app-gestion select,body.app-gestion textarea{border-radius:.9rem}
+body.app-gestion>header{border-radius:0 0 28px 28px;background:linear-gradient(120deg,var(--dn-mint-700),var(--dn-mint-500))}
+body.app-gestion>header .bg-indigo-800{background:rgba(255,255,255,.18)}
+body.app-gestion>header .bg-indigo-800:hover{background:rgba(255,255,255,.3)}
+body.app-gestion>header .bg-amber-600{background:var(--dn-sun);color:var(--dn-ink)}
+body.app-cefalo header{background:linear-gradient(120deg,#fff,var(--dn-mint-50))}
+
+/* Botón flotante para volver a DentiApp */
+.denti-home{position:fixed;left:14px;bottom:14px;z-index:60;display:inline-flex;align-items:center;gap:8px;padding:10px 16px 10px 12px;border-radius:999px;
+  background:var(--dn-sun);color:var(--dn-ink);font:600 14px var(--dn-head);text-decoration:none;box-shadow:0 6px 16px rgba(15,41,51,.25);transition:transform .15s}
+.denti-home:hover{transform:translateY(-2px)}.denti-home svg{width:20px;height:20px}
+@media print{.denti-home{display:none!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

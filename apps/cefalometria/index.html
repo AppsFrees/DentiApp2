@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Análisis Cefalométrico de Petrovic-Lavergne — Ortodoncia y Ortopedia Dentofacial</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  
+  <!-- React 18 & ReactDOM 18 (UMD) -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  
+  <!-- Babel Standalone for JSX -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            clinical: {50:'#effcf9',100:'#d3f7ef',200:'#a8ede0',300:'#6fdcca',400:'#3cc4b0',500:'#1aab98',600:'#0f8d7e',700:'#0e7066',800:'#0f5a53',900:'#104a45',950:'#062c2a'},
+            slate: {50:'#f4fafa',100:'#e8f2f2',200:'#d3e4e5',300:'#b0cbcd',400:'#80a2a6',500:'#5b8187',600:'#44666c',700:'#32515a',800:'#1f3b45',900:'#0f2933',950:'#081a21'}
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f4fbfa;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Estilos optimizados para Impresión / Exportar PDF */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      body {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 11pt !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-full-width {
+        width: 100% !important;
+        max-width: 100% !important;
+        grid-column: span 12 / span 12 !important;
+      }
+      .card-shadow {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+      }
+      .print-break-inside-avoid {
+        break-inside: avoid;
+      }
+    }
+  </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../../theme/denti-theme.css"></head>
+<body class="app-cefalo">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useMemo, useEffect } = React;
+
+    // =========================================================================
+    // CONSTANTES CLÍNICAS Y CATÁLOGOS
+    // =========================================================================
+    const DENTITION_OPTIONS = [
+      { id: 'decidua', label: 'Decidua (~3 a 6 años)', short: 'Decidua' },
+      { id: 'mixta_temprana', label: 'Mixta temprana (~6 a 9 años)', short: 'Mixta temprana' },
+      { id: 'mixta_tardia', label: 'Mixta tardía (~9 a 13 años)', short: 'Mixta tardía' },
+      { id: 'permanente', label: 'Permanente (≥ 12–13 años)', short: 'Permanente' },
+    ];
+
+    const CVM_STAGES = [
+      { id: 'Pre-CS1', label: 'Pre-CS1 (Infantil)', phase: 'prepuberal_temprana' },
+      { id: 'CS1', label: 'CS1 (Prepuberal temprano)', phase: 'prepuberal_temprana' },
+      { id: 'CS2', label: 'CS2 (Prepuberal tardío)', phase: 'ascenso_puberal' },
+      { id: 'CS3', label: 'CS3 (Inicio / ascenso del pico puberal)', phase: 'pico_puberal' },
+      { id: 'CS4', label: 'CS4 (Pico recién superado)', phase: 'postpico_temprano' },
+      { id: 'CS5', label: 'CS5 (Desaceleración postpuberal)', phase: 'maduro' },
+      { id: 'CS6', label: 'CS6 (Crecimiento finalizado)', phase: 'maduro' },
+    ];
+
+    const CARPAL_STAGES = [
+      { id: 'Pre-MP3-F', label: 'Previo a MP3-F (Infantil)', phase: 'prepuberal_temprana' },
+      { id: 'MP3-F', label: 'MP3-F (SMI 1–3, prepuberal)', phase: 'prepuberal_temprana' },
+      { id: 'MP3-FG', label: 'MP3-FG (SMI 4, aceleración)', phase: 'ascenso_puberal' },
+      { id: 'MP3-G', label: 'MP3-G / MP3-cap (SMI 5–6, pico puberal)', phase: 'pico_puberal' },
+      { id: 'MP3-H', label: 'MP3-H (SMI 7–9, desaceleración)', phase: 'postpico_temprano' },
+      { id: 'MP3-I', label: 'MP3-I (SMI 10–11, fusión completa)', phase: 'maduro' },
+    ];
+
+    const AUXOLOGICAL_META = {
+      1: {
+        level: 'Mínimo (1 / 6)',
+        percent: 16,
+        prognosis: 'Malo',
+        badgeBg: 'bg-rose-100 text-rose-800 border-rose-300',
+        barColor: 'bg-rose-500',
+        mitoticDesc: 'Índice mitótico mínimo del cartílago condilar y muy bajo recambio óseo alveolar. La mandíbula presenta rotación posterior con potencial de crecimiento inferior al maxilar, ofreciendo mínima respuesta biológica a los propulsores mandibulares.'
+      },
+      2: {
+        level: 'Muy Bajo (2 / 6)',
+        percent: 33,
+        prognosis: 'Limitado',
+        badgeBg: 'bg-orange-100 text-orange-800 border-orange-300',
+        barColor: 'bg-orange-500',
+        mitoticDesc: 'Actividad mitótica condilar reducida y recambio tisular limitado. El diferencial de crecimiento es desfavorable para el avance mandibular ortopédico puro; el tratamiento requiere control biomecánico estricto y objetivos realistas.'
+      },
+      3: {
+        level: 'Moderado-Bajo (3 / 6)',
+        percent: 50,
+        prognosis: 'Regular',
+        badgeBg: 'bg-amber-100 text-amber-800 border-amber-300',
+        barColor: 'bg-amber-500',
+        mitoticDesc: 'Índice mitótico condilar intermedio. Aunque existe capacidad de respuesta frente a aparatos funcionales durante el brote puberal, es menor que en las categorías 4 y 5, combinando efecto esquelético moderado con compensación dentoalveolar.'
+      },
+      4: {
+        level: 'Moderado-Alto (4 / 6)',
+        percent: 68,
+        prognosis: 'Bueno',
+        badgeBg: 'bg-teal-100 text-teal-800 border-teal-300',
+        barColor: 'bg-teal-500',
+        mitoticDesc: 'Buen índice mitótico basal del cartílago secundario del cóndilo y equilibrio en el recambio óseo alveolar. Excelente estabilidad y respuesta predecible ante aparatología funcional de guía o armonización oclusal.'
+      },
+      5: {
+        level: 'Alto (5 / 6)',
+        percent: 85,
+        prognosis: 'Muy Alto (Óptimo en Clase II / Reservado en Clase III)',
+        badgeBg: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+        barColor: 'bg-emerald-600',
+        mitoticDesc: 'Elevado índice mitótico condilar y alto recambio celular periodontal/alveolar. Representa el máximo potencial de respuesta ortopédica positiva para estimulación mandibular en Clase II (A1D/A1N), pero implica riesgo de recidiva por exceso mandibular en Clase III (P1M/R3M).'
+      },
+      6: {
+        level: 'Máximo (6 / 6)',
+        percent: 100,
+        prognosis: 'Reservado (Alto potencial mandibular)',
+        badgeBg: 'bg-purple-100 text-purple-800 border-purple-300',
+        barColor: 'bg-purple-600',
+        mitoticDesc: 'Índice mitótico máximo del cartílago condilar y recambio óseo acelerado con marcado predominio del crecimiento mandibular sobre el maxilar. Gran propensión a discrepancias Clase III esqueléticas progresivas que suelen demandar contención prolongada o manejo quirúrgico.'
+      }
+    };
+
+    const EXAMPLE_CASES = [
+      {
+        id: 'clase2_a1ddb',
+        title: 'Clase II — A1DDB',
+        subtitle: 'Mixta tardía · CS3 (Óptimo)',
+        badgeColor: 'bg-emerald-100 text-emerald-800',
+        data: {
+          patientName: 'Paciente Ejemplo 1 (Clase II Esquelética)',
+          ageYears: '11',
+          ageMonths: '6',
+          dentition: 'mixta_tardia',
+          maturationMethod: 'cvm',
+          cvmStage: 'CS3',
+          carpalStage: 'MP3-G',
+          sna: '82.0',
+          snb: '76.5',
+          mlNsl: '29.0',
+          nlNsl: '10.5'
+        }
+      },
+      {
+        id: 'clase3_p1mob',
+        title: 'Clase III — P1MOB',
+        subtitle: 'Mixta temprana · CS1',
+        badgeColor: 'bg-purple-100 text-purple-800',
+        data: {
+          patientName: 'Paciente Ejemplo 2 (Clase III Hiperdivergente)',
+          ageYears: '7',
+          ageMonths: '8',
+          dentition: 'mixta_temprana',
+          maturationMethod: 'cvm',
+          cvmStage: 'CS1',
+          carpalStage: 'MP3-F',
+          sna: '77.5',
+          snb: '80.5',
+          mlNsl: '36.5',
+          nlNsl: '6.5'
+        }
+      },
+      {
+        id: 'clase1_r1ndb',
+        title: 'Clase I — R1NDB',
+        subtitle: 'Mixta tardía · CS3',
+        badgeColor: 'bg-sky-100 text-sky-800',
+        data: {
+          patientName: 'Paciente Ejemplo 3 (Clase I Sobremordida)',
+          ageYears: '11',
+          ageMonths: '2',
+          dentition: 'mixta_tardia',
+          maturationMethod: 'cvm',
+          cvmStage: 'CS3',
+          carpalStage: 'MP3-G',
+          sna: '81.5',
+          snb: '79.5',
+          mlNsl: '30.0',
+          nlNsl: '11.0'
+        }
+      }
+    ];
+
+    // =========================================================================
+    // MOTOR DE CÁLCULO Y ÁRBOL DE DECISIÓN DE PETROVIC-LAVERGNE
+    // =========================================================================
+    function evaluatePetrovic(inputs) {
+      const sna = parseFloat(inputs.sna);
+      const snb = parseFloat(inputs.snb);
+      const mlNsl = parseFloat(inputs.mlNsl);
+      const nlNsl = parseFloat(inputs.nlNsl);
+
+      if ([sna, snb, mlNsl, nlNsl].some(v => isNaN(v))) {
+        return null;
+      }
+
+      // 1. Normas Flotantes
+      const mlExpected = 192 - (2 * snb);
+      const nlExpected = (mlNsl / 2) - 7;
+      const t1 = mlExpected - mlNsl;
+      const t2 = nlExpected - nlNsl;
+      const t3 = sna - snb; // ANB
+
+      // 2. Nivel 1 — Rotación mandibular (T1)
+      let rotationCode = 'R';
+      let rotationName = 'Rotación Neutra (R)';
+      let rotationEffect = 'crecimiento condilar equilibrado que mantiene la relación vertical y longitud mandibular efectiva proporcional';
+      if (t1 > 6) {
+        rotationCode = 'A';
+        rotationName = 'Rotación Anterior (A)';
+        rotationEffect = 'crecimiento condilar dirigido hacia arriba y adelante, generando un acortamiento relativo de la longitud mandibular efectiva (coordenada Co-Pog) y cierre del plano mandibular';
+      } else if (t1 < 0) {
+        rotationCode = 'P';
+        rotationName = 'Rotación Posterior (P)';
+        rotationEffect = 'crecimiento condilar dirigido hacia arriba y atrás, produciendo un alargamiento relativo de la longitud mandibular efectiva y apertura del plano mandibular';
+      }
+
+      // 3. Nivel 2 — Dimensión vertical / inclinación maxilar (T2)
+      let verticalCode = 'N';
+      let verticalName = 'Mordida Normal (N)';
+      let verticalDesc = 'inclinación palatina equilibrada respecto al plano mandibular, favoreciendo un entrecruzamiento vertical anterior armónico';
+      if (t2 > 3) {
+        verticalCode = 'OB';
+        verticalName = 'Mordida Abierta / Open-Bite (OB)';
+        verticalDesc = 'inclinación maxilar superior/anterior o divergencia basal que predispone a mordida abierta esquelética o disminución de la sobremordida';
+      } else if (t2 < 0) {
+        verticalCode = 'DB';
+        verticalName = 'Mordida Profunda / Deep-Bite (DB)';
+        verticalDesc = 'inclinación maxilar descendente hacia adelante que favorece el colapso vertical anterior y sobremordida profunda esquelética';
+      }
+
+      // 4. Nivel 3 — Relación sagital y diferencial de crecimiento (T3 = ANB)
+      let trinomial = '';
+      let diffCode = '';
+      let sagittalCode = '';
+      let diffDesc = '';
+      let sagittalDesc = '';
+      let p3mdbNote = false;
+
+      if (rotationCode === 'A') {
+        if (t3 <= -1) {
+          trinomial = 'A3M'; diffCode = '3'; sagittalCode = 'M';
+        } else if (t3 <= 3) {
+          trinomial = 'A1N'; diffCode = '1'; sagittalCode = 'N';
+        } else if (t3 <= 6) {
+          trinomial = 'A1D'; diffCode = '1'; sagittalCode = 'D';
+        } else {
+          trinomial = 'A2D'; diffCode = '2'; sagittalCode = 'D';
+        }
+      } else if (rotationCode === 'R') {
+        if (t3 <= -1) {
+          trinomial = 'R3M'; diffCode = '3'; sagittalCode = 'M';
+        } else if (t3 <= 3) {
+          trinomial = 'R1N'; diffCode = '1'; sagittalCode = 'N';
+        } else {
+          trinomial = 'R2D'; diffCode = '2'; sagittalCode = 'D';
+        }
+      } else { // rotationCode === 'P'
+        if (t3 <= -7) {
+          trinomial = 'P3M'; diffCode = '3'; sagittalCode = 'M';
+        } else if (t3 <= -1) {
+          trinomial = 'P1M'; diffCode = '1'; sagittalCode = 'M';
+          if (verticalCode === 'DB') {
+            p3mdbNote = true;
+          }
+        } else if (t3 <= 3) {
+          trinomial = 'P1N'; diffCode = '1'; sagittalCode = 'N';
+        } else {
+          trinomial = 'P2D'; diffCode = '2'; sagittalCode = 'D';
+        }
+      }
+
+      // Descripciones de Diferencial y Sagital
+      if (diffCode === '1') {
+        diffDesc = 'potencial de crecimiento tisular equivalente entre mandíbula y maxilar (1: Mandíbula = Maxilar)';
+      } else if (diffCode === '2') {
+        diffDesc = 'potencial de crecimiento mandibular inferior al del maxilar superior (2: Mandíbula < Maxilar)';
+      } else {
+        diffDesc = 'potencial de crecimiento mandibular superior al del maxilar superior (3: Mandíbula > Maxilar)';
+      }
+
+      if (sagittalCode === 'D') {
+        sagittalDesc = 'relación sagital distal (D — Clase II esquelética)';
+      } else if (sagittalCode === 'N') {
+        sagittalDesc = 'relación sagital neutra (N — Clase I esquelética)';
+      } else {
+        sagittalDesc = 'relación sagital mesial (M — Clase III esquelética)';
+      }
+
+      const fullLabel = `${trinomial}${verticalCode}`;
+
+      // 5. Asignación de Categoría Auxológica (1 a 6)
+      const auxMap = {
+        'P2D': 1,
+        'P1N': 2,
+        'A2D': 2,
+        'R2D': 3,
+        'R1N': 4,
+        'A1D': 5,
+        'A1N': 5,
+        'P1M': 5,
+        'R3M': 5,
+        'A3M': 6,
+        'P3M': 6
+      };
+      const auxCategory = auxMap[trinomial] || 4;
+
+      // 6. Reglas de advertencia limítrofe
+      const borderlineWarnings = [];
+      if (t3 >= 1.0 && t3 <= 4.0) {
+        borderlineWarnings.push(`T3 (ANB = ${t3.toFixed(1)}°) se encuentra en la zona de transición sagital entre 1° y 4° (límite N / D).`);
+      }
+      if (Math.abs(t3 - (-1)) <= 1.0) {
+        borderlineWarnings.push(`T3 (ANB = ${t3.toFixed(1)}°) está muy próximo al umbral de -1° (transición M / N).`);
+      }
+      if (rotationCode === 'P' && Math.abs(t3 - (-7)) <= 1.2) {
+        borderlineWarnings.push(`T3 (ANB = ${t3.toFixed(1)}°) está próximo al umbral de -7° entre P1M y P3M.`);
+      }
+      if (Math.abs(t1 - 0) <= 1.0 || Math.abs(t1 - 6) <= 1.0) {
+        borderlineWarnings.push(`T1 (${t1.toFixed(1)}°) se ubica cerca del límite rotacional (${t1 < 3 ? '0°' : '6°'}).`);
+      }
+      if (Math.abs(t2 - 0) <= 0.8 || Math.abs(t2 - 3) <= 0.8) {
+        borderlineWarnings.push(`T2 (${t2.toFixed(1)}°) se ubica cerca del límite vertical (${t2 < 1.5 ? '0°' : '3°'}).`);
+      }
+
+      // 7. Interpretación en lenguaje claro y accesible
+      const plainLanguage = buildPlainLanguageSummary({
+        sagittalCode,
+        verticalCode,
+        rotationCode,
+        auxCategory,
+        trinomial,
+        fullLabel
+      });
+
+      // 8. Motor de Aparatología Funcional Sugerida
+      const appliances = recommendAppliances({
+        trinomial,
+        verticalCode,
+        sagittalCode,
+        rotationCode,
+        auxCategory,
+        dentition: inputs.dentition,
+        maturationMethod: inputs.maturationMethod,
+        cvmStage: inputs.cvmStage,
+        carpalStage: inputs.carpalStage
+      });
+
+      return {
+        sna,
+        snb,
+        mlNsl,
+        nlNsl,
+        mlExpected,
+        nlExpected,
+        t1,
+        t2,
+        t3,
+        rotationCode,
+        rotationName,
+        rotationEffect,
+        verticalCode,
+        verticalName,
+        verticalDesc,
+        trinomial,
+        diffCode,
+        diffDesc,
+        sagittalCode,
+        sagittalDesc,
+        fullLabel,
+        auxCategory,
+        auxMeta: AUXOLOGICAL_META[auxCategory],
+        p3mdbNote,
+        borderlineWarnings,
+        plainLanguage,
+        appliances
+      };
+    }
+
+    // =========================================================================
+    // GENERADOR DE EXPLICACIÓN SIMPLE PARA PACIENTES / PADRES
+    // =========================================================================
+    function buildPlainLanguageSummary({ sagittalCode, verticalCode, rotationCode, auxCategory }) {
+      let sagText = '';
+      if (sagittalCode === 'D') {
+        sagText = 'el maxilar superior se encuentra adelantado respecto a la mandíbula (o la mandíbula muestra un crecimiento más retraído), generando un perfil de Clase II';
+      } else if (sagittalCode === 'M') {
+        sagText = 'la mandíbula presenta una posición adelantada o un ritmo de crecimiento mayor que el maxilar superior, generando una tendencia de Clase III';
+      } else {
+        sagText = 'el maxilar superior y la mandíbula guardan una relación anteroposterior equilibrada (Clase I)';
+      }
+
+      let vertText = '';
+      if (verticalCode === 'OB') {
+        vertText = 'En sentido vertical, los huesos tienden a divergir, lo que facilita que la mordida quede abierta o con poco contacto entre los dientes anteriores.';
+      } else if (verticalCode === 'DB') {
+        vertText = 'En sentido vertical, la orientación de los maxilares tiende a cerrar la mordida, favoreciendo que los dientes superiores cubran en exceso a los inferiores (mordida profunda).';
+      } else {
+        vertText = 'En sentido vertical, ambos maxilares mantienen una inclinación armónica que favorece una mordida estable.';
+      }
+
+      let rotText = '';
+      if (rotationCode === 'A') {
+        rotText = 'La mandíbula crece rotando hacia adelante (patrón braquifacial), ';
+      } else if (rotationCode === 'P') {
+        rotText = 'La mandíbula tiende a crecer rotando hacia abajo y atrás (patrón dolicofacial), ';
+      } else {
+        rotText = 'La mandíbula presenta una dirección de crecimiento equilibrada, ';
+      }
+
+      let respText = '';
+      if (auxCategory >= 5) {
+        respText = sagittalCode === 'M'
+          ? 'su hueso mandibular posee un potencial de crecimiento muy alto, por lo que requiere control temprano y seguimiento estricto para evitar que la mandíbula siga adelantándose.'
+          : 'sus tejidos óseos y articulares tienen una excelente capacidad de respuesta biológica, por lo que el hueso responderá muy favorablemente a un tratamiento ortopédico realizado en el momento oportuno.';
+      } else if (auxCategory === 4 || auxCategory === 3) {
+        respText = 'su potencial de crecimiento óseo es favorable a moderado, permitiendo guiar el desarrollo de los maxilares con aparatología funcional si se aprovecha su etapa de crecimiento.';
+      } else {
+        respText = 'el potencial natural de avance del hueso mandibular es bajo, por lo que los aparatos ortopédicos convencionales tienen un efecto limitado y el plan suele enfocarse en controlar la dimensión vertical o compensar la posición dental.';
+      }
+
+      return `En este paciente, ${sagText}. ${vertText} ${rotText}y de acuerdo con su categoría de crecimiento (Categoría ${auxCategory}), ${respText}`;
+    }
+
+    // =========================================================================
+    // MOTOR DE REGLAS CRONOBIOLÓGICAS DE APARATOLOGÍA FUNCIONAL
+    // =========================================================================
+    function recommendAppliances({
+      trinomial,
+      verticalCode,
+      sagittalCode,
+      rotationCode,
+      auxCategory,
+      dentition,
+      maturationMethod,
+      cvmStage,
+      carpalStage
+    }) {
+      // Determinar fase biológica unificada
+      let phase = 'ascenso_puberal';
+      let stageLabel = '';
+      if (maturationMethod === 'cvm') {
+        const found = CVM_STAGES.find(s => s.id === cvmStage);
+        phase = found ? found.phase : 'ascenso_puberal';
+        stageLabel = found ? found.label : cvmStage;
+      } else {
+        const found = CARPAL_STAGES.find(s => s.id === carpalStage);
+        phase = found ? found.phase : 'ascenso_puberal';
+        stageLabel = found ? found.label : carpalStage;
+      }
+
+      // Ajuste si dentición es decidua o permanente madura
+      const isEarlyStage =
+        dentition === 'decidua' ||
+        dentition === 'mixta_temprana' ||
+        phase === 'prepuberal_temprana';
+
+      const isLateMixedOptimal =
+        !isEarlyStage &&
+        (phase === 'ascenso_puberal' || phase === 'pico_puberal');
+
+      const isEarlyPermanent =
+        (dentition === 'permanente' && (phase === 'pico_puberal' || phase === 'postpico_temprano')) ||
+        phase === 'postpico_temprano';
+
+      const isMature =
+        phase === 'maduro' ||
+        (dentition === 'permanente' && phase === 'maduro');
+
+      let clinicalAlert = null;
+      let options = [];
+
+      // -----------------------------------------------------------------------
+      // CASO A: DENTICIÓN PERMANENTE MADURA (CS5–CS6 / MP3-I, SMI 10–11)
+      // -----------------------------------------------------------------------
+      if (isMature) {
+        clinicalAlert = `Estadio óseo maduro (${stageLabel}): el crecimiento ortopédico condilar y sutural ha finalizado. Los aparatos funcionales ya no producen modificaciones esqueléticas significativas.`;
+
+        if (sagittalCode === 'M' && (trinomial === 'P3M' || trinomial === 'A3M')) {
+          options = [
+            {
+              rank: 1,
+              name: 'Ortodoncia Prequirúrgica + Cirugía Ortognática',
+              tag: 'Elección Esquelética Definitiva',
+              rationale: `En pacientes maduros con patrón ${trinomial}${verticalCode} (Categoría ${auxCategory}), la discrepancia maxilomandibular severa excede los límites del camuflaje dentoalveolar seguro.`
+            },
+            {
+              rank: 2,
+              name: 'Ortodoncia Fija Multibrackets de Camuflaje (Casos Limítrofes)',
+              tag: 'Compensación Dentoalveolar',
+              rationale: 'Indicada únicamente si la discrepancia esquelética y estética facial son leves, mediante retroinclinación controlada de incisivos inferiores y proinclinación superior.'
+            },
+            {
+              rank: 3,
+              name: 'Estabilización Oclusal y Contención Postratamiento',
+              tag: 'Soporte Periodontal y Articular',
+              rationale: 'Asegura guía anterior funcional y estabilidad de los arcos tras finalizar la corrección ortodóncica o quirúrgica.'
+            }
+          ];
+        } else if (sagittalCode === 'D' && verticalCode === 'OB') {
+          options = [
+            {
+              rank: 1,
+              name: 'Ortodoncia Fija Multibrackets + Anclaje Esquelético (Mini-implantes / HPPG)',
+              tag: 'Intrusión Posterior y Autorrotación',
+              rationale: `En ${trinomial}OB maduro se debe evitar el uso de elásticos intermaxilares de Clase II (que extruyen molares y abren más la mordida); los TADs permiten intruir sectores posteriores y cerrar la mordida anterior.`
+            },
+            {
+              rank: 2,
+              name: 'Ortodoncia Prequirúrgica + Cirugía Ortognática (Impactación Maxilar / Avance)',
+              tag: 'Corrección Esquelética Vertical y Sagital',
+              rationale: 'Recomendada cuando existe exceso vertical maxilar severo, incompetencia labial marcada o retrognatia mandibular importante.'
+            },
+            {
+              rank: 3,
+              name: 'Rehabilitación de Guía Anterior y Contención Funcional',
+              tag: 'Estabilidad Oclusal',
+              rationale: 'Control de hábitos linguales residuales y mantenimiento del cierre vertical logrado.'
+            }
+          ];
+        } else {
+          options = [
+            {
+              rank: 1,
+              name: 'Ortodoncia Fija Multibrackets de Camuflaje Dentoalveolar',
+              tag: 'Tratamiento de Elección en Adulto',
+              rationale: `Al haber concluido el crecimiento (${stageLabel}), la corrección del patrón ${trinomial}${verticalCode} se logra mediante movimientos dentoalveolares controlados y nivelación de la curva de Spee.`
+            },
+            {
+              rank: 2,
+              name: 'Ortodoncia Prequirúrgica + Cirugía Ortognática (Si existe discrepancia severa)',
+              tag: 'Alternativa Esquelética',
+              rationale: `Indicada especialmente en patrones ${trinomial} con compromiso del perfil facial o sobremordida/resalte extremo no compensable.`
+            },
+            {
+              rank: 3,
+              name: 'Aparatología de Estabilización Oclusal / Contención Postratamiento',
+              tag: 'Mantenimiento',
+              rationale: 'Preserva la dimensión vertical y la intercuspidación obtenida evitando recidivas rotacionales.'
+            }
+          ];
+        }
+        return { stageLabel, clinicalAlert, options };
+      }
+
+      // -----------------------------------------------------------------------
+      // CASO B: DENTICIÓN PERMANENTE TEMPRANA (CS4 / MP3-G–H, SMI 7–8)
+      // -----------------------------------------------------------------------
+      if (isEarlyPermanent) {
+        clinicalAlert = `Pico puberal recién superado (${stageLabel}): ventana de crecimiento remanente limitado. Se requieren aparatos fijos de acción continua (24/7) o transición a ortodoncia fija.`;
+
+        if (sagittalCode === 'M') {
+          options = [
+            {
+              rank: 1,
+              name: 'Ortodoncia Fija de Camuflaje Dentoalveolar',
+              tag: 'Prioridad en CS4 / MP3-H',
+              rationale: `En ${trinomial}${verticalCode} durante ${stageLabel}, la sutura circumaxilar ofrece alta resistencia y la protracción maxilar tiene efecto esquelético muy reducido.`
+            },
+            {
+              rank: 2,
+              name: 'Evaluación Prequirúrgica y Monitoreo de Crecimiento Remanente',
+              tag: 'Vigilancia en Cat. ' + auxCategory,
+              rationale: `Dado el alto potencial mandibular de las categorías 5–6 (${trinomial}), se debe vigilar la finalización del crecimiento condilar antes de decidir cirugía ortognática.`
+            },
+            {
+              rank: 3,
+              name: 'Contención y Estabilización Oclusal Controlada',
+              tag: 'Control de Recidiva',
+              rationale: 'Mantiene la coordinación transversal y el acople anterior mientras culmina la maduración esquelética.'
+            }
+          ];
+        } else if (sagittalCode === 'D') {
+          if (verticalCode === 'OB') {
+            options = [
+              {
+                rank: 1,
+                name: 'Ortodoncia Fija con Anclaje Esquelético (Mini-implantes) y Control Vertical',
+                tag: 'Control Hiperdivergente',
+                rationale: `En ${trinomial}OB en ${stageLabel}, el remanente condilar es bajo y se debe evitar extruir molares; el anclaje esquelético controla el plano oclusal.`
+              },
+              {
+                rank: 2,
+                name: 'Aparato de Herbst con Férulas o Tracción Alta (High-Pull)',
+                tag: 'Acción Continua 24/7',
+                rationale: 'Si persiste potencial en MP3-G/H, permite aprovechar el último remanente condilar controlando la extrusión posterior.'
+              },
+              {
+                rank: 3,
+                name: 'Camuflaje Dentoalveolar con Extracciones Selectivas (ej. Premolares Superiores)',
+                tag: 'Compensación Sagital',
+                rationale: 'Alternativa cuando el potencial auxológico es bajo (Cat. 1–3) y se requiere reducir el resalte sin comprometer el tercio inferior.'
+              }
+            ];
+          } else {
+            options = [
+              {
+                rank: 1,
+                name: 'Aparato de Herbst o MARA (Propulsor Fijo 24/7)',
+                tag: 'Máxima Eficiencia en Pico Tardío',
+                rationale: `En ${trinomial}${verticalCode} durante ${stageLabel}, los dispositivos fijos continuos maximizan la respuesta condilar residual sin depender de la colaboración.`
+              },
+              {
+                rank: 2,
+                name: 'Twin Block (Uso Intensivo en Pico Tardío)',
+                tag: 'Propulsión Funcional',
+                rationale: 'Excelente alternativa si existe cooperación del paciente en transición CS3–CS4 para avance mandibular y nivelación vertical.'
+              },
+              {
+                rank: 3,
+                name: 'Ortodoncia Fija Multibrackets con Elásticos de Clase II / Plano de Mordida',
+                tag: 'Acabado y Control Vertical',
+                rationale: `Particularmente útil en rotación Anterior (A) con sobremordida (${trinomial}${verticalCode}) para abrir la mordida y asentar la oclusión.`
+              }
+            ];
+          }
+        } else {
+          // Clase I (R1N, A1N, P1N) en CS4
+          options = [
+            {
+              rank: 1,
+              name: verticalCode === 'DB'
+                ? 'Ortodoncia Fija con Plano de Mordida Anterior / Curva Reversa'
+                : 'Ortodoncia Fija Multibrackets de Alineación y Nivelación',
+              tag: 'Elección en Dentición Permanente',
+              rationale: `En ${trinomial}${verticalCode} durante ${stageLabel}, la relación sagital es neutra y el enfoque principal es corregir la sobremordida y el apiñamiento.`
+            },
+            {
+              rank: 2,
+              name: verticalCode === 'OB'
+                ? 'Ortodoncia Fija con Intrusión Posterior / Rejilla Lingual'
+                : 'Bionator de Balters o Activador de Andresen (Fase de Transición)',
+              tag: 'Armonización Vertical',
+              rationale: 'Permite controlar la erupción diferencial de sectores posteriores según el vector vertical.'
+            },
+            {
+              rank: 3,
+              name: 'Estabilización Oclusal y Contención Funcional',
+              tag: 'Soporte Post-Nivelación',
+              rationale: 'Consolida el equilibrio muscular y la guía incisiva.'
+            }
+          ];
+        }
+        return { stageLabel, clinicalAlert, options };
+      }
+
+      // -----------------------------------------------------------------------
+      // CASO C: DENTICIÓN DECIDUA O MIXTA TEMPRANA (Pre-CS1, CS1 / MP3-F)
+      // -----------------------------------------------------------------------
+      if (isEarlyStage) {
+        if (sagittalCode === 'M') {
+          clinicalAlert = `Ventana interceptiva ideal para Clase III (${stageLabel}): las suturas circumaxilares presentan máxima respuesta ortopédica. Evitar mentonera aislada en Categorías 5–6 o patrones OB.`;
+          options = [
+            {
+              rank: 1,
+              name: 'ERM (Disyuntor tipo Haas/Hyrax) + Máscara Facial (Delaire / Petit)',
+              tag: 'Estándar de Oro Interceptivo',
+              rationale: `En ${trinomial}${verticalCode} (${stageLabel}), la expansión palatina desarticula las suturas circumaxilares permitiendo una protracción maxilar esquelética efectiva.`
+            },
+            {
+              rank: 2,
+              name: 'Regulador de Función Fränkel III (FR-3) o Simões Network (SN2 / SN3)',
+              tag: 'Ortopedia Funcional de Pantalla',
+              rationale: 'Elimina la presión restrictiva del labio superior sobre el maxilar y reeduca la postura lingual baja, ideal como tratamiento temprano o contención post-máscara.'
+            },
+            {
+              rank: 3,
+              name: 'Twin Block Invertido o Placa Progenie con Arco de Eschler',
+              tag: 'Alternativa de Desbloqueo Anterior',
+              rationale: 'Útil para descruzar la mordida anterior tempranamente; se evita la mentonera aislada debido al alto potencial condilar (Cat. 5–6) y riesgo de rotación horaria.'
+            }
+          ];
+        } else if (verticalCode === 'OB') {
+          clinicalAlert = `Patrón hiperdivergente / Mordida Abierta (${trinomial}OB en ${stageLabel}): el objetivo prioritario temprano es el control vertical posterior y la reeducación neuromuscular.`;
+          options = [
+            {
+              rank: 1,
+              name: 'Simões Network 2 (SN2 — Mantenedor de la Lengua) o Activador Elástico (14 h/día)',
+              tag: 'Control Postural y Vertical Temprano',
+              rationale: `En ${trinomial}OB durante ${stageLabel}, controla la postura lingual interpuesta y estimula el cierre del ángulo goniaco sin extruir molares.`
+            },
+            {
+              rank: 2,
+              name: 'Bloques de Mordida Posterior (PBB / MBB) con Mentonera Vertical (VCC)',
+              tag: 'Intrusión Relativa Posterior',
+              rationale: 'Impide la sobreerupción de molares temporales/primeros permanentes, favoreciendo la autorrotación mandibular anterior.'
+            },
+            {
+              rank: 3,
+              name: 'Activador con Tracción Extraoral Alta (HPA / Teuscher)',
+              tag: 'Restricción Vertical Maxilar',
+              rationale: 'Controla el descenso vertical del maxilar superior mientras guía el plano oclusal.'
+            }
+          ];
+        } else if (sagittalCode === 'D') {
+          clinicalAlert = `Advertencia cronobiológica (${stageLabel}): los propulsores mandibulares funcionales (ej. FR-2, Twin Block) presentan mínima respuesta esquelética antes del ascenso prepuberal (CS2–CS3). Se recomienda interceptar factores locales y postergar la propulsión activa.`;
+          options = [
+            {
+              rank: 1,
+              name: 'Control de Hábitos / Guía de Erupción y Espera Vigilada hasta CS2–CS3',
+              tag: 'Timing Biológico Óptimo',
+              rationale: `En ${trinomial}${verticalCode} en ${stageLabel}, iniciar propulsión mandibular demasiado pronto alarga el tratamiento sin ganancia esquelética adicional frente a esperar la fase ascendente.`
+            },
+            {
+              rank: 2,
+              name: 'Pistas Indirectas de Planas o Simões Network 1 (SN1)',
+              tag: 'Acondicionamiento Funcional Suave',
+              rationale: 'Permite liberar atrapamientos mandibulares transversales o funcionales tempranos en dentición decidua/mixta inicial sin fatigar al paciente.'
+            },
+            {
+              rank: 3,
+              name: 'Regulador de Función Fränkel (FR-2) (Solo si existe trauma labial / resalte extremo)',
+              tag: 'Uso Selectivo Temprano',
+              rationale: 'Reservado exclusivamente cuando el resalte incisivo conlleva alto riesgo de fractura dental o interposición labial severa.'
+            }
+          ];
+        } else {
+          // Armónicos (R1N, A1N) en dentición decidua / mixta temprana
+          clinicalAlert = `Patrón sagital neutro (${trinomial}${verticalCode}) en etapa temprana (${stageLabel}): excelente oportunidad para rehabilitación neuro-oclusal y guía eruptiva.`;
+          options = [
+            {
+              rank: 1,
+              name: 'Pistas Directas o Indirectas de Planas (Rehabilitación Neuro-Oclusal)',
+              tag: 'Armonización Funcional Temprana',
+              rationale: `En ${trinomial}${verticalCode} durante ${stageLabel}, establece planos oclusales fisiológicos y movimientos de lateralidad equilibrados.`
+            },
+            {
+              rank: 2,
+              name: 'Simões Network 1 (SN1 — Deslizamiento Ligero)',
+              tag: 'Estímulo de Desarrollo Transversal',
+              rationale: 'Favorece el desarrollo fisiológico de los arcos durante el recambio incisivo sin interferir con el crecimiento condilar neutro.'
+            },
+            {
+              rank: 3,
+              name: 'Aparato de Guía de Erupción (EGA — Ej. Occlus-o-Guide / Nite-Guide)',
+              tag: 'Control Eruptivo y Vertical',
+              rationale: 'Ideal al iniciar la erupción de incisivos y primeros molares permanentes para prevenir sobremordida profunda o apiñamiento.'
+            }
+          ];
+        }
+        return { stageLabel, clinicalAlert, options };
+      }
+
+      // -----------------------------------------------------------------------
+      // CASO D: DENTICIÓN MIXTA TARDÍA / VENTANA PUBERAL ÓPTIMA (CS2, CS3 / MP3-FG, MP3-G)
+      // -----------------------------------------------------------------------
+      if (isLateMixedOptimal) {
+        if (sagittalCode === 'D') {
+          if (trinomial === 'P2D') {
+            clinicalAlert = `Alerta Categoría Auxológica 1 (P2D en ${stageLabel}): el potencial mitótico condilar es mínimo. Los propulsores mandibulares puros tienen respuesta esquelética muy pobre; priorizar control vertical y restricción maxilar.`;
+            options = [
+              {
+                rank: 1,
+                name: 'Activador con Tracción Extraoral Alta (HPA / Teuscher)',
+                tag: 'Control Vertical + Restricción Maxilar',
+                rationale: 'En P2D (Cat. 1), restringe el crecimiento anteroinferior del maxilar y controla la dimensión vertical posterior para evitar mayor rotación mandibular posterior.'
+              },
+              {
+                rank: 2,
+                name: 'Bloques de Mordida Posterior (PBB) + Mentonera Vertical (VCC)',
+                tag: 'Prevención de Rotación Horaria',
+                rationale: 'Controla el tercio facial inferior en patrones P2DOB mientras se prepara el caso para compensación ortodóncica.'
+              },
+              {
+                rank: 3,
+                name: 'Planificación de Ortodoncia Fija de Camuflaje (Post-Recambio)',
+                tag: 'Enfoque Dentoalveolar',
+                rationale: 'Dado el bajo potencial de avance mandibular en Cat. 1, la corrección definitiva del resalte suele requerir mecánica dentoalveolar en dentición permanente.'
+              }
+            ];
+          } else if (verticalCode === 'OB') {
+            clinicalAlert = `Ventana puberal (${stageLabel}) en Clase II Hiperdivergente (${trinomial}OB — Cat. ${auxCategory}): fundamental controlar la erupción molar posterior durante el avance mandibular.`;
+            options = [
+              {
+                rank: 1,
+                name: 'Activador con Tracción Extraoral Alta (HPA / Teuscher)',
+                tag: 'Elección Óptima Clase II Open-Bite',
+                rationale: `En ${trinomial}OB durante ${stageLabel}, combina el estímulo de avance mandibular con un vector intrusivo/restrictivo sobre el maxilar superior y molares posteriores.`
+              },
+              {
+                rank: 2,
+                name: 'Bionator de Protección (Balters Tipo II) + High-Pull Headgear o Activador Elástico',
+                tag: 'Control Vertical y Lingual',
+                rationale: 'Mantiene bloques acrílicos posteriores sin desgaste para impedir la extrusión molar mientras reeduca la postura de la lengua.'
+              },
+              {
+                rank: 3,
+                name: 'Regulador de Función Fränkel (FR-2 / FR-4) con Escudos Posteriores o PBB',
+                tag: 'Equilibrio Perioral',
+                rationale: 'Elimina la hiperactividad del mentoniano y el orbicular, permitiendo un cierre suave de la mordida abierta anterior.'
+              }
+            ];
+          } else {
+            // Clase II DB o N (A1D, R2D, A2D) — Ventana de Oro de Petrovic
+            const isOptimalA1D = trinomial === 'A1D';
+            clinicalAlert = isOptimalA1D
+              ? `¡Ventana Biológica de Máxima Respuesta! (${trinomial}${verticalCode}, Categoría 5 en ${stageLabel}): máximo índice mitótico condilar y recambio alveolar para estimulación ortopédica mandibular.`
+              : `Ventana Puberal Activa (${trinomial}${verticalCode}, Categoría ${auxCategory} en ${stageLabel}): momento oportuno para propulsión mandibular funcional y nivelación vertical.`;
+
+            options = [
+              {
+                rank: 1,
+                name: 'Regulador de Función Fränkel (FR-2) o Activador LSU / Herren (12–18 h/día)',
+                tag: 'Máxima Estimulación Condilar (Petrovic)',
+                rationale: `Los estudios cibernéticos de Petrovic demuestran que el FR-2 y el Activador LSU en ${stageLabel} maximizan la actividad mitótica del cartílago condilar en ${trinomial}${verticalCode}.`
+              },
+              {
+                rank: 2,
+                name: verticalCode === 'N'
+                  ? 'Twin Block (Clark) o Aparato MARA / Herbst (en Pico CS3)'
+                  : 'Twin Block (Clark) con Desgaste Selectivo Posterior',
+                tag: 'Alta Eficiencia Clínica y Nivelación',
+                rationale: `Permite un avance mandibular rápido en el pico puberal (${stageLabel}) y facilita la erupción posterior para corregir la sobremordida profunda (${verticalCode}).`
+              },
+              {
+                rank: 3,
+                name: 'Bionator de Balters (Estándar) o Hiperpropulsor Postural',
+                tag: 'Excelente Confort y Adherencia',
+                rationale: 'Reduce el volumen intraoral favoreciendo el uso diurno/nocturno y la nivelación de la curva de Spee.'
+              }
+            ];
+          }
+        } else if (sagittalCode === 'M') {
+          clinicalAlert = `Clase III en Mixta Tardía (${trinomial}${verticalCode}, Categoría ${auxCategory} en ${stageLabel}): la respuesta sutural maxilar comienza a disminuir frente a la infancia, pero aún es posible intervención ortopédica combinada.`;
+          options = [
+            {
+              rank: 1,
+              name: 'ERM (Disyuntor) + Máscara Facial (Protacción Tardía) / Protocolo Alt-RAMEC',
+              tag: 'Última Ventana Ortopédica Maxilar',
+              rationale: `En ${stageLabel}, la desarticulación sutural activa (Alt-RAMEC) optimiza el avance del maxilar en ${trinomial}${verticalCode} antes del cierre sutural.`
+            },
+            {
+              rank: 2,
+              name: 'Regulador de Función Fränkel III (FR-3) o Bionator Inverso (Tipo III)',
+              tag: 'Contención Funcional del Crecimiento',
+              rationale: 'Controla el vector mandibular y protege el desarrollo transversal del maxilar durante el recambio canino-premolar.'
+            },
+            {
+              rank: 3,
+              name: 'Preparación para Camuflaje Ortodóncico o Monitoreo Quirúrgico',
+              tag: 'Planificación a Largo Plazo',
+              rationale: `Especialmente importante en Categoría ${auxCategory} (${trinomial}) para evaluar si el brote puberal mandibular supera la compensación dentoalveolar.`
+            }
+          ];
+        } else {
+          // Clase I (R1N, A1N, P1N) en Mixta Tardía CS2-CS3
+          clinicalAlert = `Relación Sagital Neutra (${trinomial}${verticalCode}, Categoría ${auxCategory} en ${stageLabel}): enfoque orientado a la dimensión vertical y armonización de arcadas.`;
+          options = [
+            {
+              rank: 1,
+              name: verticalCode === 'DB'
+                ? 'Bionator de Balters con Desgaste Posterior o Activador de Andresen'
+                : verticalCode === 'OB'
+                ? 'Activador Elástico Abierto (Klammt) / Bionator de Protección'
+                : 'Pistas Indirectas de Planas o Simões Network (SN1)',
+              tag: 'Armonización Vertical y Oclusal',
+              rationale: `En ${trinomial}${verticalCode} durante ${stageLabel}, guía la erupción diferencial de premolares y molares para consolidar una sobremordida ideal.`
+            },
+            {
+              rank: 2,
+              name: verticalCode === 'DB'
+                ? 'Pistas Indirectas de Planas con Plano Anterior'
+                : 'Activador con Tracción Alta (si existe tendencia vertical OB)',
+              tag: 'Control del Plano Oclusal',
+              rationale: 'Evita el colapso de la dimensión vertical anterior y favorece la estabilidad articular.'
+            },
+            {
+              rank: 3,
+              name: 'Ortodoncia Fija con Plano de Mordida / Alineación Interceptiva (2x4)',
+              tag: 'Control Dentoalveolar Preciso',
+              rationale: 'Permite intruir o nivelar incisivos y coordinar la forma de arco al completar la erupción de premolares.'
+            }
+          ];
+        }
+      }
+
+      return { stageLabel, clinicalAlert, options };
+    }
+
+    // =========================================================================
+    // COMPONENTES VISUALES DE LA INTERFAZ CLÍNICA
+    // =========================================================================
+
+    function Header({ onPrint, onReset }) {
+      return (
+        <header className="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-clinical-600 to-clinical-800 flex items-center justify-center text-white shadow-sm shrink-0">
+                {/* Icono SVG Cefalometría / Cráneo */}
+                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight">
+                    Análisis de Petrovic-Lavergne
+                  </h1>
+                  <span className="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-clinical-50 text-clinical-700 border border-clinical-200">
+                    Ortopedia Dentofacial
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 hidden sm:block">
+                  Tipos Rotacionales · Categorías Auxológicas · Aparatología Funcional
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onReset}
+                className="px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
+                title="Limpiar formulario"
+              >
+                Limpiar
+              </button>
+              <button
+                type="button"
+                onClick={onPrint}
+                className="inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white bg-clinical-700 hover:bg-clinical-800 rounded-lg shadow-sm transition-colors"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                </svg>
+                <span>Imprimir / Exportar PDF</span>
+              </button>
+            </div>
+          </div>
+        </header>
+      );
+    }
+
+    function DecisionTreeDiagram({ result }) {
+      const { t1, t2, t3, rotationCode, verticalCode, trinomial, fullLabel } = result;
+
+      return (
+        <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 mt-4">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              Ruta Secuencial del Árbol de Decisión (T1 → T2 → T3)
+            </span>
+            <span className="text-xs font-mono font-semibold text-clinical-700 bg-clinical-50 px-2 py-0.5 rounded border border-clinical-200">
+              Etiqueta: {fullLabel}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-7 gap-2 items-center">
+            {/* Paso 1: T1 */}
+            <div className="md:col-span-2 bg-white border border-clinical-200 rounded-lg p-3 shadow-xs">
+              <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
+                <span className="font-semibold text-clinical-700">1. Nivel Rotacional (T1)</span>
+                <span className="font-mono font-bold text-slate-800">{t1 > 0 ? `+${t1.toFixed(1)}°` : `${t1.toFixed(1)}°`}</span>
+              </div>
+              <div className="text-sm font-bold text-slate-900">
+                {rotationCode === 'A' && 'T1 > 6° → Rotación Anterior (A)'}
+                {rotationCode === 'R' && '0° ≤ T1 ≤ 6° → Rotación Neutra (R)'}
+                {rotationCode === 'P' && 'T1 < 0° → Rotación Posterior (P)'}
+              </div>
+              <div className="mt-1.5 flex gap-1 text-[11px] font-mono">
+                <span className={`px-1.5 py-0.5 rounded ${rotationCode === 'A' ? 'bg-clinical-600 text-white font-bold' : 'bg-slate-100 text-slate-400'}`}>A</span>
+                <span className={`px-1.5 py-0.5 rounded ${rotationCode === 'R' ? 'bg-clinical-600 text-white font-bold' : 'bg-slate-100 text-slate-400'}`}>R</span>
+                <span className={`px-1.5 py-0.5 rounded ${rotationCode === 'P' ? 'bg-clinical-600 text-white font-bold' : 'bg-slate-100 text-slate-400'}`}>P</span>
+              </div>
+            </div>
+
+            {/* Flecha 1 */}
+            <div className="hidden md:flex justify-center text-clinical-400">
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </div>
+
+            {/* Paso 2: T2 */}
+            <div className="md:col-span-2 bg-white border border-clinical-200 rounded-lg p-3 shadow-xs">
+              <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
+                <span className="font-semibold text-clinical-700">2. Nivel Vertical (T2)</span>
+                <span className="font-mono font-bold text-slate-800">{t2 > 0 ? `+${t2.toFixed(1)}°` : `${t2.toFixed(1)}°`}</span>
+              </div>
+              <div className="text-sm font-bold text-slate-900">
+                {verticalCode === 'OB' && 'T2 > 3° → Open-Bite (OB)'}
+                {verticalCode === 'N' && '0° ≤ T2 ≤ 3° → Normal-Bite (N)'}
+                {verticalCode === 'DB' && 'T2 < 0° → Deep-Bite (DB)'}
+              </div>
+              <div className="mt-1.5 flex gap-1 text-[11px] font-mono">
+                <span className={`px-1.5 py-0.5 rounded ${verticalCode === 'OB' ? 'bg-clinical-600 text-white font-bold' : 'bg-slate-100 text-slate-400'}`}>OB</span>
+                <span className={`px-1.5 py-0.5 rounded ${verticalCode === 'N' ? 'bg-clinical-600 text-white font-bold' : 'bg-slate-100 text-slate-400'}`}>N</span>
+                <span className={`px-1.5 py-0.5 rounded ${verticalCode === 'DB' ? 'bg-clinical-600 text-white font-bold' : 'bg-slate-100 text-slate-400'}`}>DB</span>
+              </div>
+            </div>
+
+            {/* Flecha 2 */}
+            <div className="hidden md:flex justify-center text-clinical-400">
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </div>
+
+            {/* Paso 3: T3 */}
+            <div className="md:col-span-1 bg-clinical-900 text-white rounded-lg p-3 shadow-xs">
+              <div className="text-[11px] text-clinical-200 font-semibold">3. Sagital (T3)</div>
+              <div className="font-mono text-sm font-bold">{t3 > 0 ? `+${t3.toFixed(1)}°` : `${t3.toFixed(1)}°`}</div>
+              <div className="mt-1 text-xs font-mono bg-clinical-700 px-1.5 py-0.5 rounded inline-block font-bold">
+                {trinomial}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // APLICACIÓN PRINCIPAL
+    // =========================================================================
+    function App() {
+      const [form, setForm] = useState({
+        patientName: '',
+        ageYears: '11',
+        ageMonths: '6',
+        dentition: 'mixta_tardia',
+        maturationMethod: 'cvm',
+        cvmStage: 'CS3',
+        carpalStage: 'MP3-G',
+        sna: '82.0',
+        snb: '76.5',
+        mlNsl: '29.0',
+        nlNsl: '10.5'
+      });
+
+      const [activePreset, setActivePreset] = useState('clase2_a1ddb');
+
+      const handleChange = (field, value) => {
+        setForm(prev => ({ ...prev, [field]: value }));
+        setActivePreset(null);
+      };
+
+      const loadExample = (example) => {
+        setForm(example.data);
+        setActivePreset(example.id);
+      };
+
+      const handleReset = () => {
+        setForm({
+          patientName: '',
+          ageYears: '',
+          ageMonths: '0',
+          dentition: 'mixta_tardia',
+          maturationMethod: 'cvm',
+          cvmStage: 'CS2',
+          carpalStage: 'MP3-FG',
+          sna: '',
+          snb: '',
+          mlNsl: '',
+          nlNsl: ''
+        });
+        setActivePreset(null);
+      };
+
+      const handlePrint = () => {
+        window.print();
+      };
+
+      // Evaluación en tiempo real
+      const result = useMemo(() => evaluatePetrovic(form), [form]);
+
+      // Cálculo inmediato de ANB para mostrar en el formulario
+      const liveAnb = useMemo(() => {
+        const s1 = parseFloat(form.sna);
+        const s2 = parseFloat(form.snb);
+        if (isNaN(s1) || isNaN(s2)) return null;
+        return (s1 - s2).toFixed(1);
+      }, [form.sna, form.snb]);
+
+      const dentitionLabel = DENTITION_OPTIONS.find(d => d.id === form.dentition)?.label || '';
+
+      return (
+        <div className="min-h-screen flex flex-col">
+          <Header onPrint={handlePrint} onReset={handleReset} />
+
+          {/* Encabezado exclusivo para Impresión PDF */}
+          <div className="hidden print-only border-b-2 border-clinical-800 pb-3 mb-5">
+            <div className="flex justify-between items-end">
+              <div>
+                <h1 className="text-xl font-bold text-slate-900">
+                  INFORME DE ANÁLISIS CEFALOMÉTRICO DE PETROVIC-LAVERGNE
+                </h1>
+                <p className="text-xs text-slate-600">
+                  Evaluación de Tipos Rotacionales, Categoría Auxológica y Planificación Ortopédica Funcional
+                </p>
+              </div>
+              <div className="text-right text-xs text-slate-600">
+                <div>Fecha: {new Date().toLocaleDateString('es-ES')}</div>
+                {form.patientName && <div className="font-bold text-slate-900">Paciente: {form.patientName}</div>}
+              </div>
+            </div>
+            <div className="mt-2 pt-2 border-t border-slate-200 grid grid-cols-3 gap-2 text-xs">
+              <div><span className="font-semibold">Edad:</span> {form.ageYears || '—'} años {form.ageMonths ? `${form.ageMonths} meses` : ''}</div>
+              <div><span className="font-semibold">Dentición:</span> {dentitionLabel}</div>
+              <div><span className="font-semibold">Maduración Ósea:</span> {result?.stageLabel || '—'}</div>
+            </div>
+          </div>
+
+          <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            {/* Barra de Casos de Ejemplo Rápidos */}
+            <section className="mb-6 bg-white rounded-2xl border border-slate-200 p-4 shadow-xs no-print">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    Casos Clínicos de Demostración Rápida
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Cargue un perfil cefalométrico preconfigurado para explorar el motor de decisión y las sugerencias terapéuticas:
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {EXAMPLE_CASES.map((ex) => {
+                    const isSelected = activePreset === ex.id;
+                    return (
+                      <button
+                        key={ex.id}
+                        type="button"
+                        onClick={() => loadExample(ex)}
+                        className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-left transition-all ${
+                          isSelected
+                            ? 'border-clinical-600 bg-clinical-50 ring-2 ring-clinical-500/20'
+                            : 'border-slate-200 bg-slate-50 hover:bg-white hover:border-clinical-300'
+                        }`}
+                      >
+                        <div>
+                          <div className="text-xs font-bold text-slate-900">{ex.title}</div>
+                          <div className="text-[11px] text-slate-500">{ex.subtitle}</div>
+                        </div>
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${ex.badgeColor}`}>
+                          Cargar
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </section>
+
+            {/* Grid Principal: Columna Izquierda (Formulario) + Columna Derecha (Resultados) */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              
+              {/* ===============================================================
+                  COLUMNA IZQUIERDA: FORMULARIO CLÍNICO (5 cols en lg)
+                 =============================================================== */}
+              <div className="lg:col-span-5 space-y-5 no-print">
+                <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                  <div className="bg-gradient-to-r from-clinical-800 to-clinical-700 px-5 py-3.5 text-white">
+                    <h2 className="text-sm font-bold tracking-wide flex items-center gap-2">
+                      <svg className="w-4 h-4 text-clinical-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                      </svg>
+                      <span>1. Datos Clínicos y Cefalometría</span>
+                    </h2>
+                  </div>
+
+                  <div className="p-5 space-y-5">
+                    {/* Identificación opcional para reporte PDF */}
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Identificación / Nombre del Paciente <span className="text-slate-400 font-normal">(opcional para PDF)</span>
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Ej. María Fernanda López — HC #402"
+                        value={form.patientName}
+                        onChange={(e) => handleChange('patientName', e.target.value)}
+                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-clinical-500 focus:border-clinical-500"
+                      />
+                    </div>
+
+                    {/* Sección A: Datos del Paciente y Maduración */}
+                    <div className="pt-3 border-t border-slate-100 space-y-4">
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-clinical-700">
+                        A. Edad, Dentición y Maduración Ósea
+                      </h3>
+
+                      {/* Edad (Años + Meses) */}
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                            Edad (Años)
+                          </label>
+                          <input
+                            type="number"
+                            step="0.5"
+                            min="2"
+                            max="60"
+                            placeholder="11"
+                            value={form.ageYears}
+                            onChange={(e) => handleChange('ageYears', e.target.value)}
+                            className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-clinical-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                            Meses adicionales
+                          </label>
+                          <input
+                            type="number"
+                            step="1"
+                            min="0"
+                            max="11"
+                            placeholder="6"
+                            value={form.ageMonths}
+                            onChange={(e) => handleChange('ageMonths', e.target.value)}
+                            className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-clinical-500"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Tipo de Dentición */}
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                          Tipo de dentición *
+                        </label>
+                        <select
+                          value={form.dentition}
+                          onChange={(e) => handleChange('dentition', e.target.value)}
+                          className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-clinical-500"
+                        >
+                          {DENTITION_OPTIONS.map(opt => (
+                            <option key={opt.id} value={opt.id}>{opt.label}</option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {/* Método de Maduración Ósea (Tabs) */}
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                          Método de evaluación de maduración ósea
+                        </label>
+                        <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
+                          <button
+                            type="button"
+                            onClick={() => handleChange('maturationMethod', 'cvm')}
+                            className={`py-2 px-2.5 text-xs font-semibold rounded-lg transition-all ${
+                              form.maturationMethod === 'cvm'
+                                ? 'bg-white text-clinical-800 shadow-xs'
+                                : 'text-slate-600 hover:text-slate-900'
+                            }`}
+                          >
+                            Vertebral CVM (Baccetti)
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleChange('maturationMethod', 'carpal')}
+                            className={`py-2 px-2.5 text-xs font-semibold rounded-lg transition-all ${
+                              form.maturationMethod === 'carpal'
+                                ? 'bg-white text-clinical-800 shadow-xs'
+                                : 'text-slate-600 hover:text-slate-900'
+                            }`}
+                          >
+                            Carpal SMI / Björk MP3
+                          </button>
+                        </div>
+
+                        <div className="mt-2.5">
+                          {form.maturationMethod === 'cvm' ? (
+                            <select
+                              value={form.cvmStage}
+                              onChange={(e) => handleChange('cvmStage', e.target.value)}
+                              className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-clinical-500"
+                            >
+                              {CVM_STAGES.map(st => (
+                                <option key={st.id} value={st.id}>{st.label}</option>
+                              ))}
+                            </select>
+                          ) : (
+                            <select
+                              value={form.carpalStage}
+                              onChange={(e) => handleChange('carpalStage', e.target.value)}
+                              className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-clinical-500"
+                            >
+                              {CARPAL_STAGES.map(st => (
+                                <option key={st.id} value={st.id}>{st.label}</option>
+                              ))}
+                            </select>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Sección B: Medidas Cefalométricas */}
+                    <div className="pt-4 border-t border-slate-100 space-y-4">
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-xs font-bold uppercase tracking-wider text-clinical-700">
+                          B. Medidas Cefalométricas (en grados °)
+                        </h3>
+                        <span className="text-[11px] font-mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">
+                          ANB = {liveAnb !== null ? `${liveAnb}°` : '—'}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3.5">
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                            SNA (°)
+                          </label>
+                          <input
+                            type="number"
+                            step="0.1"
+                            placeholder="82.0"
+                            value={form.sna}
+                            onChange={(e) => handleChange('sna', e.target.value)}
+                            className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-clinical-500"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                            SNB (°)
+                          </label>
+                          <input
+                            type="number"
+                            step="0.1"
+                            placeholder="77.0"
+                            value={form.snb}
+                            onChange={(e) => handleChange('snb', e.target.value)}
+                            className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-clinical-500"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1" title="Ángulo entre línea mandibular y base craneal anterior">
+                            ML/NSL medido (°)
+                          </label>
+                          <input
+                            type="number"
+                            step="0.1"
+                            placeholder="32.0"
+                            value={form.mlNsl}
+                            onChange={(e) => handleChange('mlNsl', e.target.value)}
+                            className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-clinical-500"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1" title="Ángulo entre línea nasal/palatina y base craneal anterior">
+                            NL/NSL medido (°)
+                          </label>
+                          <input
+                            type="number"
+                            step="0.1"
+                            placeholder="9.0"
+                            value={form.nlNsl}
+                            onChange={(e) => handleChange('nlNsl', e.target.value)}
+                            className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-clinical-500"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Cálculo automático de ANB destacado */}
+                      <div className="bg-clinical-50 border border-clinical-200 rounded-xl p-3 flex items-center justify-between">
+                        <div>
+                          <div className="text-xs font-semibold text-clinical-900">Ángulo ANB Calculado (SNA − SNB)</div>
+                          <div className="text-[11px] text-clinical-700">Define el parámetro sagital T3 del árbol de decisión</div>
+                        </div>
+                        <div className="text-lg font-mono font-bold text-clinical-800">
+                          {liveAnb !== null ? `${liveAnb}°` : '—'}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* ===============================================================
+                  COLUMNA DERECHA: RESULTADOS DIAGNÓSTICOS Y TERAPÉUTICOS (7 cols)
+                 =============================================================== */}
+              <div className="lg:col-span-7 print-full-width space-y-5">
+                {!result ? (
+                  <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+                    <div className="w-12 h-12 rounded-full bg-clinical-50 text-clinical-600 flex items-center justify-center mx-auto mb-3">
+                      <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                      </svg>
+                    </div>
+                    <h3 className="text-base font-bold text-slate-800">Ingrese las 4 medidas cefalométricas</h3>
+                    <p className="text-sm text-slate-500 mt-1 max-w-md mx-auto">
+                      Complete los valores de <span className="font-mono font-semibold">SNA</span>, <span className="font-mono font-semibold">SNB</span>, <span className="font-mono font-semibold">ML/NSL</span> y <span className="font-mono font-semibold">NL/NSL</span> o seleccione un caso de ejemplo arriba para generar el análisis completo.
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    {/* Alertas Limítrofes o Notas Especiales (P3MDB) */}
+                    {(result.borderlineWarnings.length > 0 || result.p3mdbNote) && (
+                      <div className="bg-amber-50 border border-amber-300 rounded-2xl p-4 shadow-xs print-break-inside-avoid">
+                        <div className="flex items-start gap-3">
+                          <svg className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                          </svg>
+                          <div className="text-xs text-amber-900 space-y-1.5">
+                            <div className="font-bold text-amber-950">Aviso de Caso Limítrofe / Corroboración Gráfica</div>
+                            {result.borderlineWarnings.map((warn, i) => (
+                              <p key={i}>• {warn}</p>
+                            ))}
+                            {result.p3mdbNote && (
+                              <p className="font-medium">
+                                • Nota sobre subtipo <strong>P1MDB</strong>: En algunas versiones del diagrama gráfico original de Petrovic-Lavergne, el grupo <strong>P3MDB</strong> abarca rangos de ANB hasta <span className="font-mono">T3 &lt; -1°</span>. Se sugiere corroborar el trazado en la carta impresa.
+                              </p>
+                            )}
+                            <p className="text-amber-800 pt-0.5">
+                              Debido a que algunos rangos de ANB se superponen entre ramas en el diagrama original de Petrovic-Lavergne, este caso limítrofe debe corroborarse en el diagrama gráfico impreso.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* TARJETA 1: DIAGNÓSTICO PRINCIPAL (Grupo Rotacional + Categoría Auxológica) */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 print-break-inside-avoid">
+                      {/* Grupo Rotacional */}
+                      <div className="bg-white rounded-2xl border border-slate-200 p-5 card-shadow flex flex-col justify-between">
+                        <div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold uppercase tracking-wider text-clinical-700">
+                              Grupo Rotacional
+                            </span>
+                            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-clinical-50 text-clinical-800 border border-clinical-200">
+                              Tipo {result.trinomial}
+                            </span>
+                          </div>
+                          <div className="mt-3 flex items-baseline gap-3">
+                            <span className="text-4xl font-extrabold font-mono tracking-tight text-slate-900">
+                              {result.fullLabel}
+                            </span>
+                          </div>
+                          <p className="mt-2 text-xs text-slate-600 font-medium">
+                            {result.rotationName} · {result.verticalName}
+                          </p>
+                        </div>
+
+                        <div className="mt-4 pt-3 border-t border-slate-100 grid grid-cols-4 gap-1 text-center">
+                          <div className="bg-slate-50 rounded-lg p-1.5">
+                            <div className="text-[10px] text-slate-400 font-semibold">ROT</div>
+                            <div className="text-xs font-mono font-bold text-slate-800">{result.rotationCode}</div>
+                          </div>
+                          <div className="bg-slate-50 rounded-lg p-1.5">
+                            <div className="text-[10px] text-slate-400 font-semibold">DIF</div>
+                            <div className="text-xs font-mono font-bold text-slate-800">{result.diffCode}</div>
+                          </div>
+                          <div className="bg-slate-50 rounded-lg p-1.5">
+                            <div className="text-[10px] text-slate-400 font-semibold">SAG</div>
+                            <div className="text-xs font-mono font-bold text-slate-800">{result.sagittalCode}</div>
+                          </div>
+                          <div className="bg-slate-50 rounded-lg p-1.5">
+                            <div className="text-[10px] text-slate-400 font-semibold">VERT</div>
+                            <div className="text-xs font-mono font-bold text-slate-800">{result.verticalCode}</div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Categoría Auxológica */}
+                      <div className="bg-white rounded-2xl border border-slate-200 p-5 card-shadow flex flex-col justify-between">
+                        <div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                              Categoría Auxológica
+                            </span>
+                            <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${result.auxMeta.badgeBg}`}>
+                              Pronóstico: {result.auxMeta.prognosis}
+                            </span>
+                          </div>
+
+                          <div className="mt-3 flex items-baseline gap-3">
+                            <span className="text-4xl font-extrabold text-slate-900">
+                              Categoría {result.auxCategory}
+                            </span>
+                            <span className="text-xs font-semibold text-slate-500">
+                              de 6 niveles
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="mt-4 pt-3 border-t border-slate-100">
+                          <div className="flex justify-between text-xs mb-1.5">
+                            <span className="font-medium text-slate-600">Potencial de crecimiento tisular:</span>
+                            <span className="font-bold text-slate-800">{result.auxMeta.level}</span>
+                          </div>
+                          <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div
+                              className={`h-full rounded-full transition-all duration-500 ${result.auxMeta.barColor}`}
+                              style={{ width: `${result.auxMeta.percent}%` }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* TARJETA 2: RESUMEN CEFALOMÉTRICO (NORMAS FLOTANTES) Y RUTA */}
+                    <div className="bg-white rounded-2xl border border-slate-200 p-5 card-shadow print-break-inside-avoid">
+                      <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 mb-3">
+                        <span className="w-2 h-2 rounded-full bg-clinical-600"></span>
+                        Resumen Cefalométrico (Normas Flotantes) y Ruta del Diagrama
+                      </h3>
+
+                      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
+                        <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+                          <div className="text-[11px] font-medium text-slate-500">ANB (T3)</div>
+                          <div className="text-base font-mono font-bold text-slate-900 mt-0.5">{result.t3.toFixed(1)}°</div>
+                          <div className="text-[10px] text-slate-400">SNA − SNB</div>
+                        </div>
+
+                        <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+                          <div className="text-[11px] font-medium text-slate-500">ML/NSL Esp.</div>
+                          <div className="text-base font-mono font-bold text-slate-900 mt-0.5">{result.mlExpected.toFixed(1)}°</div>
+                          <div className="text-[10px] text-slate-400">192 − 2(SNB)</div>
+                        </div>
+
+                        <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+                          <div className="text-[11px] font-medium text-slate-500">NL/NSL Esp.</div>
+                          <div className="text-base font-mono font-bold text-slate-900 mt-0.5">{result.nlExpected.toFixed(1)}°</div>
+                          <div className="text-[10px] text-slate-400">(ML/2) − 7</div>
+                        </div>
+
+                        <div className="bg-clinical-50 border border-clinical-200 rounded-xl p-2.5">
+                          <div className="text-[11px] font-semibold text-clinical-800">Diferencia T1</div>
+                          <div className="text-base font-mono font-bold text-clinical-900 mt-0.5">
+                            {result.t1 > 0 ? `+${result.t1.toFixed(1)}°` : `${result.t1.toFixed(1)}°`}
+                          </div>
+                          <div className="text-[10px] text-clinical-700">Esp. − Medido</div>
+                        </div>
+
+                        <div className="bg-clinical-50 border border-clinical-200 rounded-xl p-2.5">
+                          <div className="text-[11px] font-semibold text-clinical-800">Diferencia T2</div>
+                          <div className="text-base font-mono font-bold text-clinical-900 mt-0.5">
+                            {result.t2 > 0 ? `+${result.t2.toFixed(1)}°` : `${result.t2.toFixed(1)}°`}
+                          </div>
+                          <div className="text-[10px] text-clinical-700">Esp. − Medido</div>
+                        </div>
+
+                        <div className="bg-clinical-50 border border-clinical-200 rounded-xl p-2.5">
+                          <div className="text-[11px] font-semibold text-clinical-800">Parámetro T3</div>
+                          <div className="text-base font-mono font-bold text-clinical-900 mt-0.5">
+                            {result.t3 > 0 ? `+${result.t3.toFixed(1)}°` : `${result.t3.toFixed(1)}°`}
+                          </div>
+                          <div className="text-[10px] text-clinical-700">Sagital (ANB)</div>
+                        </div>
+                      </div>
+
+                      <DecisionTreeDiagram result={result} />
+                    </div>
+
+                    {/* TARJETA 3: INTERPRETACIÓN SIMPLE (LENGUAJE CLARO) */}
+                    <div className="bg-gradient-to-br from-clinical-50 to-white rounded-2xl border border-clinical-200 p-5 card-shadow print-break-inside-avoid">
+                      <h3 className="text-sm font-bold text-clinical-950 flex items-center gap-2 mb-2">
+                        <svg className="w-4 h-4 text-clinical-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+                        </svg>
+                        Interpretación Clínica Simplificada (Explicación para Paciente / Padres)
+                      </h3>
+                      <p className="text-sm text-slate-700 leading-relaxed">
+                        {result.plainLanguage}
+                      </p>
+                    </div>
+
+                    {/* TARJETA 4: APARATOLOGÍA FUNCIONAL SUGERIDA (ORDEN DE PRIORIDAD) */}
+                    <div className="bg-white rounded-2xl border border-slate-200 p-5 card-shadow print-break-inside-avoid">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                        <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                          <span className="w-2 h-2 rounded-full bg-emerald-600"></span>
+                          Aparatología Funcional Sugerida (Priorización Cronobiológica)
+                        </h3>
+                        <span className="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+                          {dentitionLabel.split(' ')[0]} · {result.appliances.stageLabel}
+                        </span>
+                      </div>
+
+                      {result.appliances.clinicalAlert && (
+                        <div className="mb-4 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 flex items-start gap-2.5">
+                          <svg className="w-4 h-4 text-clinical-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                          <span>{result.appliances.clinicalAlert}</span>
+                        </div>
+                      )}
+
+                      <div className="space-y-3">
+                        {result.appliances.options.map((item) => {
+                          const rankStyles = {
+                            1: 'border-emerald-200 bg-emerald-50/40',
+                            2: 'border-clinical-200 bg-clinical-50/30',
+                            3: 'border-slate-200 bg-slate-50/50'
+                          };
+                          const badgeStyles = {
+                            1: 'bg-emerald-600 text-white',
+                            2: 'bg-clinical-600 text-white',
+                            3: 'bg-slate-600 text-white'
+                          };
+
+                          return (
+                            <div
+                              key={item.rank}
+                              className={`rounded-xl border p-4 transition-all ${rankStyles[item.rank]}`}
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                <div className="flex items-center gap-2.5">
+                                  <span className={`text-xs font-bold px-2.5 py-0.5 rounded-md ${badgeStyles[item.rank]}`}>
+                                    {item.rank}.ª Prioridad
+                                  </span>
+                                  <h4 className="text-sm font-bold text-slate-900">
+                                    {item.name}
+                                  </h4>
+                                </div>
+                                <span className="text-[11px] font-semibold text-slate-600 bg-white px-2 py-0.5 rounded border border-slate-200">
+                                  {item.tag}
+                                </span>
+                              </div>
+                              <p className="text-xs text-slate-600 leading-relaxed">
+                                {item.rationale}
+                              </p>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* TARJETA 5: INTERPRETACIÓN TÉCNICA SEGÚN PETROVIC */}
+                    <div className="bg-white rounded-2xl border border-slate-200 p-5 card-shadow print-break-inside-avoid">
+                      <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 mb-3">
+                        <span className="w-2 h-2 rounded-full bg-clinical-800"></span>
+                        Interpretación Técnica Cibernética (Petrovic-Lavergne)
+                      </h3>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+                          <div className="font-bold text-slate-800 mb-1">
+                            1. Rotación Mandibular ({result.rotationCode})
+                          </div>
+                          <p className="text-slate-600 leading-relaxed">
+                            <strong>{result.rotationName}:</strong> {result.rotationEffect}.
+                          </p>
+                        </div>
+
+                        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+                          <div className="font-bold text-slate-800 mb-1">
+                            2. Diferencial de Crecimiento ({result.diffCode})
+                          </div>
+                          <p className="text-slate-600 leading-relaxed">
+                            Presenta un {result.diffDesc}.
+                          </p>
+                        </div>
+
+                        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+                          <div className="font-bold text-slate-800 mb-1">
+                            3. Relación Sagital ({result.sagittalCode})
+                          </div>
+                          <p className="text-slate-600 leading-relaxed">
+                            Corresponde a una {result.sagittalDesc} definida por <span className="font-mono">ANB = {result.t3.toFixed(1)}°</span>.
+                          </p>
+                        </div>
+
+                        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+                          <div className="font-bold text-slate-800 mb-1">
+                            4. Dimensión Vertical ({result.verticalCode})
+                          </div>
+                          <p className="text-slate-600 leading-relaxed">
+                            <strong>{result.verticalName}:</strong> {result.verticalDesc}.
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="mt-3 p-3.5 rounded-xl bg-clinical-950 text-slate-100 text-xs leading-relaxed">
+                        <div className="font-bold text-clinical-300 mb-1">
+                          Biología Tisular — Categoría Auxológica {result.auxCategory}:
+                        </div>
+                        <p>{result.auxMeta.mitoticDesc}</p>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          </main>
+
+          {/* Pie de página académico */}
+          <footer className="mt-10 bg-white border-t border-slate-200 py-5 px-4 sm:px-6 lg:px-8">
+            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+              <p className="text-center sm:text-left leading-relaxed">
+                <strong>Nota académica y clínica:</strong> Esta herramienta automatiza el cálculo cefalométrico de normas flotantes y el árbol de decisión auxológico de Petrovic-Lavergne. Toda decisión diagnóstica y terapéutica debe ser validada por el especialista mediante el examen clínico integral, análisis facial, oclusal y radiográfico completo del paciente.
+              </p>
+              <span className="shrink-0 font-mono text-[11px] text-slate-400">
+                Petrovic-Lavergne Clinical Engine
+              </span>
+            </div>
+          </footer>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+<a class="denti-home no-print" href="../../index.html" aria-label="Volver al inicio de DentiApp"><svg viewBox="0 0 100 120" aria-hidden="true"><path fill="#0f2933" d="M20 10C35 2 45 12 50 12S65 2 80 10c17 8 15 35 5 52-7 14-5 50-17 50-10 0-10-27-18-27s-8 27-18 27c-12 0-10-36-17-50C5 45 3 18 20 10Z"/></svg>DentiApp</a></body>
+</html>
