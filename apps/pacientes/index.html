@@ -1871,6 +1871,7 @@
                 initEmptyPatient();
             }
             updatePatientUIFields();
+            if (patientData.name && window.DentiContext) DentiContext.setActive(patientData);
         }
 
         function executeStorageSave() {
