@@ -924,7 +924,7 @@
     // COMPONENTES VISUALES DE LA INTERFAZ CLÍNICA
     // =========================================================================
 
-    function Header({ onPrint, onReset }) {
+    function Header({ onPrint, onReset, onSave, hasPatient }) {
       return (
         <header className="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
@@ -951,6 +951,15 @@
             </div>
 
             <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onSave}
+                disabled={!hasPatient}
+                className="px-3 py-2 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed rounded-lg transition-colors"
+                title={hasPatient ? "Guardar análisis en la ficha clínica del paciente" : "Seleccione primero un paciente"}
+              >
+                Guardar análisis
+              </button>
               <button
                 type="button"
                 onClick={onReset}
@@ -1072,9 +1081,13 @@
       });
 
       const [activePreset, setActivePreset] = useState('clase2_a1ddb');
+      const [activePatientId, setActivePatientId] = useState(() => {
+        const active = window.DentiContext && DentiContext.getActive();
+        return active && active.id ? String(active.id) : '';
+      });
 
       useEffect(() => {
-        const applySharedPatient = (event) => { const patient = event.detail || {}; if (!patient.id) return; setForm(prev => ({ ...prev, patientName: patient.name || prev.patientName, ageYears: patient.age ? String(parseInt(patient.age, 10) || prev.ageYears) : prev.ageYears })); setActivePreset(null); };
+        const applySharedPatient = (event) => { const patient = event.detail || {}; if (!patient.id) return; setActivePatientId(String(patient.id)); setForm(prev => ({ ...prev, patientName: patient.name || prev.patientName, ageYears: patient.age ? String(parseInt(patient.age, 10) || prev.ageYears) : prev.ageYears })); setActivePreset(null); };
         window.addEventListener('dentiapp:patientselected', applySharedPatient);
         const active = window.DentiContext && DentiContext.getActive(); if (active) applySharedPatient({ detail: active });
         return () => window.removeEventListener('dentiapp:patientselected', applySharedPatient);
@@ -1107,6 +1120,30 @@
         setActivePreset(null);
       };
 
+      const handleSave = async () => {
+        if (!activePatientId) { alert('Seleccione un paciente desde el módulo Pacientes antes de guardar.'); return; }
+        if (!window.DentiDB) { alert('La base clínica compartida no está disponible.'); return; }
+        try {
+          const recordId = window.DentiDB.createId();
+          await window.DentiDB.put('clinicalRecords', {
+            id: recordId,
+            patientId: activePatientId,
+            module: 'cephalometry',
+            recordType: 'petrovic-lavergne',
+            title: 'Análisis cefalométrico de Petrovic-Lavergne',
+            patientName: form.patientName,
+            data: { ...form },
+            results: result,
+            updatedAt: new Date().toISOString()
+          });
+          await window.DentiDB.log('create', 'clinicalRecord', recordId, { module: 'cephalometry', patientId: activePatientId });
+          alert('Análisis guardado en la ficha clínica del paciente.');
+        } catch (error) {
+          console.error(error);
+          alert('No se pudo guardar el análisis: ' + (error.message || 'error desconocido'));
+        }
+      };
+
       const handlePrint = () => {
         window.print();
       };
@@ -1126,7 +1163,7 @@
 
       return (
         <div className="min-h-screen flex flex-col">
-          <Header onPrint={handlePrint} onReset={handleReset} />
+          <Header onPrint={handlePrint} onReset={handleReset} onSave={handleSave} hasPatient={!!activePatientId} />
 
           {/* Encabezado exclusivo para Impresión PDF */}
           <div className="hidden print-only border-b-2 border-clinical-800 pb-3 mb-5">
