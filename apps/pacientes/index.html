@@ -755,6 +755,14 @@
 </div>
 </div>
 </div>
+<div class="no-print mt-4 border-t border-slate-100 pt-4 space-y-3">
+<div class="flex flex-wrap items-end gap-3">
+<div class="flex-1 min-w-[170px]"><label for="budgetStatus" class="block text-[10px] uppercase tracking-wide font-bold text-slate-500 mb-1">Estado del presupuesto</label><select id="budgetStatus" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs bg-white"><option value="draft">Borrador</option><option value="sent">Enviado al paciente</option><option value="approved">Aprobado</option><option value="in_progress">En tratamiento</option><option value="completed">Completado</option><option value="cancelled">Anulado</option></select></div>
+<button type="button" onclick="saveBudgetToCentral()" class="bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg px-4 py-2 text-xs font-bold"><i class="fa-solid fa-floppy-disk mr-1"></i> Guardar presupuesto</button>
+</div>
+<div><h3 class="text-xs font-bold text-slate-700 mb-2">Presupuestos guardados de este paciente</h3><div id="savedBudgetsList" class="space-y-2"><p class="text-[11px] text-slate-400">Selecciona un paciente para consultar sus presupuestos.</p></div></div>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -1209,6 +1217,7 @@
             renderFindingsTable();
             renderBudgetTable();
             updateTotals();
+            renderSavedBudgets();
             renderLoyaltyCards();
             renderMarketingCards();
             switchTab('dashboard');
@@ -2642,6 +2651,50 @@
             const item = patientData.budgetItems.find(i => i.id === itemId);
             if (item) { const number = parseFloat(val); item.price = Number.isFinite(number) ? Math.max(0, number) : 0; updateBudgetRowTotal(item); updateTotals(); }
         }
+
+        function calculateBudgetSnapshot() {
+            const items = (patientData.budgetItems || []).map(i => ({ description: String(i.description || '').trim(), qty: Math.max(0, Number(i.qty) || 0), price: Math.max(0, Number(i.price) || 0) })).filter(i => i.description);
+            const subtotal = items.reduce((sum, i) => sum + i.qty * i.price, 0);
+            const rawDiscount = patientData.discountType === 'percent' ? subtotal * ((Number(patientData.discountVal) || 0) / 100) : (Number(patientData.discountVal) || 0);
+            const discount = Math.min(subtotal, Math.max(0, rawDiscount));
+            return { items, subtotal, discount, total: subtotal - discount };
+        }
+
+        async function saveBudgetToCentral() {
+            if (!window.DentiDB) { showAlert('Almacenamiento no disponible', 'No se encontró la base de datos compartida de DentiApp2.'); return; }
+            if (!patientData || !patientData.id || !patientData.name) { showAlert('Selecciona un paciente', 'Guarda o abre una ficha de paciente antes de guardar el presupuesto.'); return; }
+            const snapshot = calculateBudgetSnapshot();
+            if (!snapshot.items.length) { showAlert('Presupuesto vacío', 'Agrega al menos un tratamiento antes de guardar.'); return; }
+            const status = document.getElementById('budgetStatus')?.value || 'draft';
+            const record = {
+                id: DentiDB.createId(), patientId: String(patientData.id), patientName: patientData.name,
+                title: 'Presupuesto odontológico', module: 'patients', recordType: 'dental-budget',
+                status, currencySymbol: appSettings.currencySymbol || 'S/',
+                items: snapshot.items, subtotal: snapshot.subtotal, discount: snapshot.discount,
+                discountType: patientData.discountType || 'fixed', discountValue: Number(patientData.discountVal) || 0,
+                total: snapshot.total, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+            };
+            try {
+                await DentiDB.put('budgets', record);
+                await DentiDB.log('create', 'budget', record.id, { patientId: record.patientId, status: record.status, total: record.total });
+                renderSavedBudgets();
+                showAlert('Presupuesto guardado', 'Se creó una copia independiente en el historial central del paciente.');
+            } catch (error) { showAlert('No se pudo guardar', error.message || 'Error al guardar el presupuesto.'); }
+        }
+
+        async function renderSavedBudgets() {
+            const container = document.getElementById('savedBudgetsList');
+            if (!container) return;
+            if (!window.DentiDB || !patientData?.id) { container.innerHTML = '<p class="text-[11px] text-slate-400">Selecciona un paciente para consultar sus presupuestos.</p>'; return; }
+            try {
+                const rows = await DentiDB.findByIndex('budgets', 'patientId', String(patientData.id));
+                rows.sort((a,b) => new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0));
+                const statusNames = {draft:'Borrador',sent:'Enviado',approved:'Aprobado',in_progress:'En tratamiento',completed:'Completado',cancelled:'Anulado'};
+                container.innerHTML = rows.length ? rows.map(r => '<div class="flex flex-wrap justify-between items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3"><div><p class="text-xs font-bold text-slate-700">'+escapeHtml(r.title || 'Presupuesto')+'</p><p class="text-[10px] text-slate-500">'+new Date(r.createdAt).toLocaleDateString('es-PE')+' · '+escapeHtml(statusNames[r.status] || r.status || 'Guardado')+'</p></div><strong class="text-sm text-emerald-700">'+escapeHtml(r.currencySymbol || '')+Number(r.total || 0).toFixed(2)+'</strong></div>').join('') : '<p class="text-[11px] text-slate-400">Este paciente todavía no tiene presupuestos guardados.</p>';
+            } catch (error) { container.innerHTML = '<p class="text-[11px] text-rose-500">No se pudo consultar el historial de presupuestos.</p>'; }
+        }
+
+        window.addEventListener('dentiapp:patientselected', () => renderSavedBudgets());
 
         function updateDiscountConfig() {
             patientData.discountVal = parseFloat(document.getElementById('inputDiscountVal').value) || 0;
