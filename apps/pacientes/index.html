@@ -217,6 +217,10 @@
 </div>
 </div>
 </div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="dashboardActivity">
+<div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200"><div class="flex items-center justify-between mb-3"><h3 class="text-sm font-bold text-slate-800"><i class="fa-solid fa-calendar-check text-indigo-600 mr-2"></i>Próximas citas</h3><button onclick="switchTab('agenda')" class="text-xs text-indigo-600 font-semibold">Abrir agenda</button></div><div id="dashUpcomingAppointments" class="space-y-2"><p class="text-xs text-slate-400">Cargando citas...</p></div></div>
+<div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200"><div class="flex items-center justify-between mb-3"><h3 class="text-sm font-bold text-slate-800"><i class="fa-solid fa-file-invoice-dollar text-emerald-600 mr-2"></i>Presupuestos recientes</h3><button onclick="switchTab('clinical')" class="text-xs text-emerald-700 font-semibold">Ver ficha</button></div><div id="dashRecentBudgets" class="space-y-2"><p class="text-xs text-slate-400">Cargando presupuestos...</p></div></div>
+</div>
 <!-- VISTA 2: AGENDA DE CITAS Y RECORDATORIOS WHATSAPP -->
 <div class="hidden space-y-6 no-print" id="viewAgenda">
 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
@@ -1687,6 +1691,27 @@
                 `;
                 tbody.appendChild(tr);
             });
+        }
+
+        async function renderDashboardActivity() {
+            const appointmentsBox = document.getElementById('dashUpcomingAppointments');
+            const budgetsBox = document.getElementById('dashRecentBudgets');
+            if (!appointmentsBox || !budgetsBox || !window.DentiDB) return;
+            const safe = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+            try {
+                const [appointments, budgets] = await Promise.all([DentiDB.getAll('appointments'), DentiDB.getAll('budgets')]);
+                const today = new Date().toISOString().slice(0,10);
+                const upcoming = appointments.filter(a => a.date >= today && !['Cancelada','Completada'].includes(a.status)).sort((a,b) => (String(a.date)+String(a.time||'')).localeCompare(String(b.date)+String(b.time||''))).slice(0,5);
+                appointmentsBox.innerHTML = upcoming.length ? upcoming.map(a => '<div class="flex justify-between gap-3 border-b border-slate-100 pb-2"><div class="min-w-0"><p class="text-xs font-semibold text-slate-700 truncate">'+safe(a.name||'Paciente')+'</p><p class="text-[11px] text-slate-500">'+safe(a.date)+' · '+safe(a.time||'Hora pendiente')+' · '+safe(a.reason||'Consulta')+'</p></div><span class="text-[10px] font-bold text-indigo-600">'+safe(a.status||'Programada')+'</span></div>').join('') : '<p class="text-xs text-slate-400">No hay próximas citas registradas.</p>';
+                const recent = budgets.sort((a,b) => new Date(b.updatedAt||b.createdAt||0)-new Date(a.updatedAt||a.createdAt||0)).slice(0,5);
+                const status = {draft:'Borrador',sent:'Enviado',approved:'Aprobado',in_progress:'En tratamiento',completed:'Completado',cancelled:'Anulado'};
+                budgetsBox.innerHTML = recent.length ? recent.map(b => '<div class="flex justify-between gap-3 border-b border-slate-100 pb-2"><div class="min-w-0"><p class="text-xs font-semibold text-slate-700 truncate">'+safe(b.patientName||'Paciente')+'</p><p class="text-[11px] text-slate-500">'+safe(status[b.status]||b.status||'Guardado')+' · '+safe(b.createdAt?new Date(b.createdAt).toLocaleDateString('es-PE'):'Fecha no disponible')+'</p></div><strong class="text-xs text-emerald-700 whitespace-nowrap">'+safe(b.currencySymbol||'')+Number(b.total||0).toFixed(2)+'</strong></div>').join('') : '<p class="text-xs text-slate-400">Todavía no hay presupuestos guardados.</p>';
+            } catch(error) {
+                appointmentsBox.textContent = 'No se pudieron cargar las citas.';
+                budgetsBox.textContent = 'No se pudieron cargar los presupuestos.';
+                console.warn('Dashboard activity:', error);
+            }
+            await renderDashboardActivity();
         }
 
         function onDobChange(dobStr) {
