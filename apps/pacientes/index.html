@@ -2986,5 +2986,6 @@ handleDatabaseImport=async function(event){const f=event.target.files?.[0];event
 async function ofImportBackup(b){const previous={};BACKUP_STORAGE_KEYS.forEach(k=>previous[k]=localStorage.getItem(k));let changed=false;try{await ofDB;changed=true;BACKUP_STORAGE_KEYS.forEach(k=>b.data[k]===null?localStorage.removeItem(k):localStorage.setItem(k,b.data[k]));await ofStore('readwrite',s=>{s.clear();(b.clinicalVisits||[]).forEach(row=>s.put(row));});window.location.reload();}catch(e){if(changed)try{BACKUP_STORAGE_KEYS.forEach(k=>previous[k]===null?localStorage.removeItem(k):localStorage.setItem(k,previous[k]));}catch(rollback){console.error(rollback);}showAlert('Error','No se completó la importación. '+e.message);}}
 </script>
 
+<script src="../../core/denti-db.js"></script>
 </body>
 </html>
