@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123957"><title>Historia clínica unificada · DentiApp2</title>
+<link rel="stylesheet" href="../../theme/denti-theme.css">
+<style>
+:root{--navy:#123957;--blue:#176b9b;--bg:#f3f7fa;--line:#dce7ed;--muted:#657b8a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#183247;font:14px/1.5 Inter,system-ui,sans-serif}
+header{background:var(--navy);color:white;padding:15px clamp(16px,4vw,48px);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand strong{font-size:18px}.brand small{display:block;color:#c2d7e3;font-size:11px}
+nav{display:flex;gap:8px;flex-wrap:wrap}nav a{color:white;text-decoration:none;padding:8px 12px;border-radius:9px;background:#ffffff18;font-size:12px}
+main{max-width:1100px;margin:28px auto;padding:0 18px 50px}.heading{display:flex;justify-content:space-between;gap:18px;align-items:end;margin-bottom:20px;flex-wrap:wrap}
+h1{font-size:28px;line-height:1.15;margin:0;color:var(--navy)}.sub{color:var(--muted);margin:7px 0 0}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 3px 12px #173c5808}
+.patient{display:flex;align-items:center;gap:13px}.avatar{width:44px;height:44px;border-radius:13px;background:#e4f2f8;color:var(--blue);display:grid;place-items:center;font-weight:800;font-size:18px}
+.patient strong{font-size:16px}.patient small{display:block;color:var(--muted)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}.btn{border:0;border-radius:9px;padding:9px 13px;background:var(--blue);color:white;text-decoration:none;cursor:pointer;font-weight:650;font-size:12px}.btn.alt{background:#eaf3f7;color:#24516b}
+.timeline{display:grid;gap:12px}.record{border:1px solid var(--line);border-radius:12px;padding:15px}.record-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.record h3{margin:0;color:#173b54;font-size:15px}.meta{font-size:11px;color:var(--muted);margin-top:4px}.tag{background:#e8f4f8;color:#17658a;border-radius:99px;padding:4px 8px;font-size:10px;font-weight:700;height:max-content}
+details{margin-top:12px}summary{cursor:pointer;color:var(--blue);font-weight:700;font-size:12px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f9fb;padding:12px;border-radius:9px;font:11px/1.5 ui-monospace,monospace;color:#304b5b;max-height:380px;overflow:auto}
+.empty{padding:28px;text-align:center;color:var(--muted);background:#f8fbfc;border:1px dashed #c8d9e2;border-radius:12px}
+@media(max-width:600px){header{align-items:flex-start}h1{font-size:24px}.panel{padding:14px}}
+</style></head>
+<body>
+<header><div class="brand"><strong>DentiApp2</strong><small>Gestión odontológica integrada</small></div>
+<nav aria-label="Navegación principal"><a href="../../index.html">Inicio</a><a href="../pacientes/index.html">Pacientes y ficha</a><a href="../ortho/index.html">Ortodoncia</a><a href="../cefalometria/index.html">Cefalometría</a></nav></header>
+<main>
+<div class="heading"><div><h1>Historia clínica unificada</h1><p class="sub">Registros y análisis vinculados al paciente seleccionado.</p></div><div class="toolbar"><a class="btn alt" href="../pacientes/index.html">Abrir ficha del paciente</a><button class="btn" id="refresh">Actualizar historial</button></div></div>
+<section class="panel"><div class="patient"><div class="avatar" id="avatar">P</div><div><strong id="patientName">Selecciona un paciente</strong><small id="patientMeta">No hay un paciente activo</small></div></div></section>
+<section class="panel"><div class="record-head"><h2 style="font-size:16px;margin:0">Actividad clínica</h2><span id="count" class="meta">0 registros</span></div><div id="timeline" class="timeline" style="margin-top:14px"><div class="empty">Selecciona un paciente desde Pacientes para consultar su historial.</div></div></section>
+</main>
+<script src="../../core/denti-db.js"></script><script src="../../core/denti-context.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const labels={orthodontics:'Ortodoncia',cephalometry:'Cefalometría',clinical:'Ficha clínica'};
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function pretty(v){try{return JSON.stringify(v,null,2)}catch(_){return String(v)}}
+async function load(){
+ const p=window.DentiContext?.getActive();
+ if(!p){$('patientName').textContent='Selecciona un paciente';$('patientMeta').textContent='Abre Pacientes y elige una ficha.';$('avatar').textContent='P';$('timeline').innerHTML='<div class="empty">Todavía no hay un paciente activo. Ve a Pacientes, abre o selecciona una ficha y vuelve aquí.</div>';$('count').textContent='0 registros';return;}
+ $('patientName').textContent=p.name||'Paciente';$('patientMeta').textContent=[p.age?'Edad: '+p.age:null,p.document?'Documento: '+p.document:null,'Código: '+p.id].filter(Boolean).join(' · ');$('avatar').textContent=(p.name||'P').trim().charAt(0).toUpperCase();
+ try{
+ await DentiDB.ready();
+ const rows=await DentiDB.findByIndex('clinicalRecords','patientId',String(p.id));
+ rows.sort((a,b)=>new Date(b.updatedAt||b.createdAt||0)-new Date(a.updatedAt||a.createdAt||0));
+ $('count').textContent=rows.length+' registro(s)';
+ $('timeline').innerHTML=rows.length?rows.map(r=>{const date=r.updatedAt||r.createdAt;return '<article class="record"><div class="record-head"><div><h3>'+esc(r.title||r.recordType||'Registro clínico')+'</h3><div class="meta">'+esc(date?new Date(date).toLocaleString('es-PE'):'Fecha no disponible')+' · '+esc(labels[r.module]||r.module||'Módulo')+'</div></div><span class="tag">'+esc(r.recordType||'Registro')+'</span></div><details><summary>Ver datos del registro</summary><pre>'+esc(pretty({data:r.data??null,results:r.results??null}))+'</pre></details></article>';}).join(''):'<div class="empty">Aún no hay análisis o registros compartidos para este paciente. Los registros guardados desde los módulos integrados aparecerán aquí.</div>';
+ }catch(e){$('timeline').innerHTML='<div class="empty">No se pudo cargar el historial local: '+esc(e.message)+'</div>';}
+}
+$('refresh').addEventListener('click',load);window.addEventListener('dentiapp:patientselected',load);window.addEventListener('dentiapp:datachange',e=>{if(e.detail?.store==='clinicalRecords')load();});load();
+</script></body></html>
