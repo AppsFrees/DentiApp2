@@ -35,7 +35,7 @@ button,a{font:inherit}.layout{min-height:100vh;display:grid;grid-template-column
     <a class="active" href="#inicio"><span class="ico">⌂</span><span class="label">Inicio</span></a>
     <a href="apps/pacientes/index.html"><span class="ico">♙</span><span class="label">Pacientes</span></a>
     <a href="apps/pacientes/index.html"><span class="ico">▦</span><span class="label">Agenda y citas</span></a>
-    <a href="apps/pacientes/index.html"><span class="ico">▤</span><span class="label">Historias clínicas</span></a>
+    <a href="apps/historia/index.html"><span class="ico">▤</span><span class="label">Historia clínica</span></a>
   </nav></div>
   <div><div class="nav-label">HERRAMIENTAS CLÍNICAS</div><nav class="nav">
     <a href="apps/ortho/index.html"><span class="ico">⌁</span><span class="label">Ortodoncia</span></a>
@@ -54,11 +54,11 @@ button,a{font:inherit}.layout{min-height:100vh;display:grid;grid-template-column
   <div class="section-head"><h2>Tu espacio de trabajo</h2><span>Accesos principales</span></div>
   <section class="grid" aria-label="Módulos">
     <a class="card" href="apps/pacientes/index.html"><div class="card-top"><span class="card-icon">♙</span><span class="arrow">↗</span></div><h3>Pacientes</h3><p>Consulta y administra las fichas de tus pacientes.</p></a>
-    <a class="card" href="apps/pacientes/index.html"><div class="card-top"><span class="card-icon">▦</span><span class="arrow">↗</span></div><h3>Agenda y citas</h3><p>Accede a la gestión de citas del consultorio.</p></a>
-    <a class="card" href="apps/pacientes/index.html"><div class="card-top"><span class="card-icon">▤</span><span class="arrow">↗</span></div><h3>Historias clínicas</h3><p>Abre el módulo de gestión clínica existente.</p></a>
-    <a class="card" href="apps/ortho/index.html"><div class="card-top"><span class="card-icon">⌁</span><span class="arrow">↗</span></div><h3>OrtoApp</h3><p>Herramientas de análisis de modelos y ortodoncia.</p></a>
+    <a class="card" href="apps/pacientes/index.html"><div class="card-top"><span class="card-icon">▦</span><span class="arrow">↗</span></div><h3>Agenda de citas</h3><p>Programa y consulta las citas del consultorio.</p></a>
+    <a class="card" href="apps/historia/index.html"><div class="card-top"><span class="card-icon">▤</span><span class="arrow">↗</span></div><h3>Historia clínica</h3><p>Consulta en una sola línea de tiempo los registros y análisis del paciente.</p></a>
+    <a class="card" href="apps/ortho/index.html"><div class="card-top"><span class="card-icon">⌁</span><span class="arrow">↗</span></div><h3>Ortodoncia</h3><p>Análisis de espacio, discrepancia y Bolton.</p></a>
     <a class="card" href="apps/cefalometria/index.html"><div class="card-top"><span class="card-icon">◉</span><span class="arrow">↗</span></div><h3>Cefalometría</h3><p>Análisis de crecimiento: Petrovic-Lavergne.</p></a>
-    <a class="card" href="apps/pacientes/index.html"><div class="card-top"><span class="card-icon">▱</span><span class="arrow">↗</span></div><h3>Presupuestos</h3><p>Accede a las opciones disponibles en gestión.</p></a>
+    <a class="card" href="apps/pacientes/index.html"><div class="card-top"><span class="card-icon">▱</span><span class="arrow">↗</span></div><h3>Presupuestos y tratamientos</h3><p>Elabora y consulta presupuestos desde la ficha del paciente.</p></a>
   </section>
   <section class="lower"><div class="panel"><h2>Accesos rápidos</h2><div class="quick-list"><div class="quick"><span>＋</span> Abrir gestión de pacientes</div><div class="quick"><span>⌁</span> Iniciar un análisis ortodóntico</div><div class="quick"><span>◉</span> Abrir análisis cefalométrico</div></div></div><div class="panel"><h2>Privacidad y funcionamiento</h2><div class="notice"><b>Diseñado con enfoque Free First</b>Esta primera versión no utiliza servicios de IA ni APIs de pago. La información clínica debe manejarse con medidas de seguridad y copias de respaldo adecuadas.</div></div></section>
 </main>
@@ -66,7 +66,7 @@ button,a{font:inherit}.layout{min-height:100vh;display:grid;grid-template-column
 <script>
 const statusEl=document.getElementById('voiceStatus');
 document.getElementById('today').textContent=new Intl.DateTimeFormat('es-PE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
-const routes=[{terms:['paciente','pacientes','ficha'],url:'apps/pacientes/index.html',label:'Pacientes'},{terms:['agenda','cita','citas'],url:'apps/pacientes/index.html',label:'Agenda y citas'},{terms:['historia','historias','clinica','clínica'],url:'apps/pacientes/index.html',label:'Historias clínicas'},{terms:['ortodoncia','ortoapp','bolton','discrepancia'],url:'apps/ortho/index.html',label:'OrtoApp'},{terms:['cefalometria','cefalometría','petrovic','lavergne'],url:'apps/cefalometria/index.html',label:'Cefalometría'}];
+const routes=[{terms:['paciente','pacientes','ficha'],url:'apps/pacientes/index.html',label:'Pacientes'},{terms:['agenda','cita','citas'],url:'apps/pacientes/index.html',label:'Agenda y citas'},{terms:['historia','historias','clinica','clínica'],url:'apps/historia/index.html',label:'Historia clínica'},{terms:['ortodoncia','ortoapp','bolton','discrepancia'],url:'apps/ortho/index.html',label:'OrtoApp'},{terms:['cefalometria','cefalometría','petrovic','lavergne'],url:'apps/cefalometria/index.html',label:'Cefalometría'}];
 function speak(t){if('speechSynthesis'in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t));}}
 document.getElementById('voiceBtn').addEventListener('click',()=>{
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
