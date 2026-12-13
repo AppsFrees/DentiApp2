@@ -519,6 +519,26 @@
             const index = db.findIndex(p => p.id === patientData.id);
             if (index >= 0) db[index] = patientData; else { db.push(patientData); currentPatientId = patientData.id; }
             localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+
+            // Copia compartida en la ficha clínica central de DentiApp2.
+            // Se conserva el almacenamiento histórico de OrtoApp como respaldo compatible.
+            if (window.DentiDB && currentPatientId) {
+                const sharedRecord = {
+                    id: 'ortho-analysis-' + String(currentPatientId),
+                    patientId: String(currentPatientId),
+                    module: 'orthodontics',
+                    recordType: 'space-and-bolton-analysis',
+                    title: 'Análisis de espacio y Bolton',
+                    patientName: patientData.name,
+                    age: patientData.age,
+                    data: patientData,
+                    updatedAt: new Date().toISOString()
+                };
+                DentiDB.put('clinicalRecords', sharedRecord)
+                    .then(() => DentiDB.log('update', 'clinicalRecord', sharedRecord.id, { module: 'orthodontics' }))
+                    .catch(error => console.error('No se pudo sincronizar la ficha clínica compartida:', error));
+            }
+
             renderPatientsList();
             
             const btn = document.querySelector('button[onclick="savePatientToLocal()"]');
