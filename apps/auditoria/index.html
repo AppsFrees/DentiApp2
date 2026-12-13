@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123957"><title>Auditoría local · DentiApp2</title>
+<link rel="stylesheet" href="../../theme/denti-theme.css">
+<style>
+:root{--navy:#123957;--blue:#176b9b;--bg:#f3f7fa;--line:#dce7ed;--muted:#657b8a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#183247;font:14px/1.5 Inter,system-ui,sans-serif}
+header{background:var(--navy);color:white;padding:15px clamp(16px,4vw,48px);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}.brand strong{font-size:18px}.brand small{display:block;color:#c2d7e3;font-size:11px}
+nav{display:flex;gap:8px;flex-wrap:wrap}nav a{color:white;text-decoration:none;padding:8px 12px;border-radius:9px;background:#ffffff18;font-size:12px}
+main{max-width:1150px;margin:28px auto;padding:0 18px 50px}.heading{margin-bottom:20px}h1{font-size:28px;line-height:1.15;margin:0;color:var(--navy)}.sub{color:var(--muted);margin:7px 0 0}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 3px 12px #173c5808}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.filters label{font-size:11px;color:var(--muted);display:grid;gap:5px}.filters input,.filters select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:#183247}
+.btn{border:0;border-radius:9px;padding:9px 13px;background:var(--blue);color:white;cursor:pointer;font-weight:650;font-size:12px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.note{background:#fff8e8;border:1px solid #f1dfb2;color:#72551b;padding:12px;border-radius:10px;font-size:12px;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.04em}td small{display:block;color:var(--muted);margin-top:3px}.pill{display:inline-block;background:#e8f4f8;color:#17658a;border-radius:99px;padding:3px 8px;font-size:10px;font-weight:700}.details{max-width:300px;white-space:pre-wrap;overflow-wrap:anywhere;color:#526978}
+.empty{padding:28px;text-align:center;color:var(--muted);background:#f8fbfc;border:1px dashed #c8d9e2;border-radius:12px}
+@media(max-width:760px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.table-wrap{overflow:auto}table{min-width:720px}}
+@media(max-width:460px){.filters{grid-template-columns:1fr}h1{font-size:24px}}
+</style></head>
+<body>
+<header><div class="brand"><strong>DentiApp2</strong><small>Gestión odontológica integrada</small></div><nav><a href="../../index.html">Inicio</a><a href="../pacientes/index.html">Pacientes y ficha</a><a href="../historia/index.html">Historia clínica</a><a href="../ortho/index.html">Ortodoncia</a><a href="../cefalometria/index.html">Cefalometría</a></nav></header>
+<main>
+<div class="heading"><h1>Registro de actividad</h1><p class="sub">Consulta los eventos que los módulos han registrado en este navegador.</p></div>
+<div class="note"><strong>Alcance y seguridad:</strong> este es un registro local de actividad, no una auditoría legal ni un historial inalterable. No identifica de forma fiable a cada profesional, no todos los módulos registran todas sus acciones y los datos pueden modificarse desde el navegador. No lo uses como único respaldo de trazabilidad clínica.</div>
+<section class="panel">
+<div class="filters">
+<label>Buscar texto<input id="search" type="search" placeholder="Paciente, acción, código…"></label>
+<label>Paciente<select id="patient"><option value="">Todos los pacientes</option></select></label>
+<label>Acción<select id="action"><option value="">Todas las acciones</option></select></label>
+<label>Entidad<select id="entity"><option value="">Todas las entidades</option></select></label>
+<label>Desde<input id="from" type="date"></label>
+<label>Hasta<input id="to" type="date"></label>
+</div>
+<div class="toolbar"><button class="btn" id="refresh">Actualizar</button><button class="btn" id="clear">Limpiar filtros</button><span id="count" class="sub">0 eventos</span></div>
+</section>
+<section class="panel"><div id="results"><div class="empty">Cargando actividad local…</div></div></section>
+</main>
+<script src="../../core/denti-db.js"></script>
+<script>
+const $=id=>document.getElementById(id);let allLogs=[],patients=[];
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function dateText(v){if(!v)return 'Fecha no disponible';const d=new Date(v);return Number.isNaN(d.getTime())?'Fecha no disponible':d.toLocaleString('es-PE');}
+function patientIdOf(log){return String(log.details?.patientId??log.details?.patient_id??'');}
+function render(){
+ const q=$('search').value.trim().toLocaleLowerCase('es'),pid=$('patient').value,action=$('action').value,entity=$('entity').value,from=$('from').value,to=$('to').value;
+ const filtered=allLogs.filter(row=>{const date=String(row.createdAt||'').slice(0,10),patientId=patientIdOf(row),patientName=patients.find(p=>String(p.id)===patientId)?.name||'';const hay=[row.action,row.entity,row.entityId,patientName,JSON.stringify(row.details||{})].join(' ').toLocaleLowerCase('es');return(!q||hay.includes(q))&&(!pid||patientId===pid)&&(!action||row.action===action)&&(!entity||row.entity===entity)&&(!from||date>=from)&&(!to||date<=to);});
+ $('count').textContent=filtered.length+' de '+allLogs.length+' evento(s)';
+ $('results').innerHTML=filtered.length?'<div class="table-wrap"><table><thead><tr><th>Fecha y hora</th><th>Acción</th><th>Entidad</th><th>Paciente</th><th>Detalle</th></tr></thead><tbody>'+filtered.map(row=>{const pid=patientIdOf(row),p=patients.find(x=>String(x.id)===pid);return '<tr><td>'+esc(dateText(row.createdAt))+'</td><td><span class="pill">'+esc(row.action||'Evento')+'</span></td><td>'+esc(row.entity||'—')+'<small>'+esc(row.entityId||'')+'</small></td><td>'+esc(p?.name||(pid?'ID '+pid:'No asociado'))+'</td><td><div class="details">'+esc(JSON.stringify(row.details||{}))+'</div></td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">No hay eventos que coincidan con los filtros.</div>';
+}
+async function load(){try{await DentiDB.ready();[allLogs,patients]=await Promise.all([DentiDB.getAll('auditLog'),DentiDB.getAll('patients')]);allLogs.sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));const actions=[...new Set(allLogs.map(x=>x.action).filter(Boolean))].sort(),entities=[...new Set(allLogs.map(x=>x.entity).filter(Boolean))].sort();$('action').innerHTML='<option value="">Todas las acciones</option>'+actions.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');$('entity').innerHTML='<option value="">Todas las entidades</option>'+entities.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');$('patient').innerHTML='<option value="">Todos los pacientes</option>'+patients.sort((a,b)=>(a.name||'').localeCompare(b.name||'','es')).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name||p.id)+'</option>').join('');render();}catch(e){$('results').innerHTML='<div class="empty">No se pudo leer el registro local: '+esc(e.message)+'</div>';}}
+['search','patient','action','entity','from','to'].forEach(id=>$(id).addEventListener('input',render));$('refresh').addEventListener('click',load);$('clear').addEventListener('click',()=>{['search','patient','action','entity','from','to'].forEach(id=>$(id).value='');render();});window.addEventListener('dentiapp:datachange',e=>{if(e.detail?.store==='auditLog'||e.detail?.store==='patients')load();});load();
+</script></body></html>
