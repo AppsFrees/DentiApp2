@@ -16,7 +16,7 @@ button,a{font:inherit}.layout{min-height:100vh;display:grid;grid-template-column
 .sidebar{background:var(--app-navy);color:#eaf5fb;padding:26px 18px;display:flex;flex-direction:column;gap:30px}
 .brand{display:flex;align-items:center;gap:12px;padding:0 8px}.brand-mark{width:42px;height:42px;border-radius:13px;background:#dff4fa;color:#13577d;display:grid;place-items:center;font-size:25px;font-weight:800}.brand strong{display:block;font-size:19px;letter-spacing:.2px}.brand small{color:#a9c2d2;font-size:11px;letter-spacing:1.5px;text-transform:uppercase}
 .nav-label{color:#8eabba;font-size:10px;font-weight:700;letter-spacing:1.5px;padding:0 12px;margin-bottom:8px}.nav{display:grid;gap:5px}.nav a{color:#c7d8e3;text-decoration:none;padding:11px 12px;border-radius:10px;display:flex;gap:12px;align-items:center;font-weight:550}.nav a:hover,.nav a.active{background:#21435f;color:white}.nav .ico{width:20px;text-align:center;font-size:17px}.side-foot{margin-top:auto;padding:14px 12px;border:1px solid #31516a;border-radius:13px;color:#bfd2df;font-size:12px}.side-foot b{color:#fff;display:block;margin-bottom:3px}
-.main{min-width:0;padding:30px clamp(18px,4vw,54px) 50px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:30px}.crumb{color:var(--app-muted);font-size:13px}.crumb b{color:#1b354a}.top-actions{display:flex;align-items:center;gap:10px}.mode{font-size:12px;color:#39715f;background:#e7f5ef;border:1px solid #cfe9dc;padding:7px 11px;border-radius:99px}.avatar{width:36px;height:36px;border-radius:50%;background:#d9edf6;color:#185a7b;display:grid;place-items:center;font-weight:750}
+.main{min-width:0;padding:30px clamp(18px,4vw,54px) 50px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:30px}.crumb{color:var(--app-muted);font-size:13px}.crumb b{color:#1b354a}.top-actions{display:flex;align-items:center;gap:10px}.mode{font-size:12px;color:#39715f;background:#e7f5ef;border:1px solid #cfe9dc;padding:7px 11px;border-radius:99px}.profile-control{font-size:11px;color:var(--app-muted);display:flex;align-items:center;gap:6px}.profile-control select{border:1px solid var(--app-line);border-radius:8px;padding:7px;background:white;color:#183247}.avatar{width:36px;height:36px;border-radius:50%;background:#d9edf6;color:#185a7b;display:grid;place-items:center;font-weight:750}
 .welcome{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:26px}.welcome h1{font-size:clamp(26px,4vw,36px);letter-spacing:-1.1px;line-height:1.15;margin:0;color:var(--app-navy)}.welcome p{color:var(--app-muted);margin:9px 0 0}.date{color:var(--app-muted);font-size:13px;white-space:nowrap}
 .assistant{display:grid;grid-template-columns:1fr auto;align-items:center;gap:18px;padding:20px 22px;border-radius:17px;background:linear-gradient(110deg,#123957,#176b9b);color:white;box-shadow:0 10px 26px #173c581c;margin-bottom:28px}.assistant h2{font-size:17px;margin:0 0 3px}.assistant p{color:#d3e8f3;font-size:13px;margin:0}.voice-btn{border:0;border-radius:12px;padding:12px 17px;background:#fff;color:#174d6c;font-weight:700;cursor:pointer;display:flex;gap:9px;align-items:center}.voice-btn:hover{background:#e9f7fc}.voice-status{font-size:12px;color:#d3e8f3;margin-top:8px;min-height:18px}
 .section-head{display:flex;justify-content:space-between;align-items:center;margin:0 0 14px}.section-head h2{font-size:17px;margin:0;color:#1b354a}.section-head span{font-size:12px;color:var(--app-muted)}
@@ -33,19 +33,19 @@ button,a{font:inherit}.layout{min-height:100vh;display:grid;grid-template-column
   <div class="brand"><div class="brand-mark">D</div><div><strong>DentiApp2</strong><small>Dental workspace</small></div></div>
   <div><div class="nav-label">PRINCIPAL</div><nav class="nav" aria-label="Navegación principal">
     <a class="active" href="#inicio"><span class="ico">⌂</span><span class="label">Inicio</span></a>
-    <a href="apps/pacientes/index.html"><span class="ico">♙</span><span class="label">Pacientes</span></a>
-    <a href="apps/pacientes/index.html"><span class="ico">▦</span><span class="label">Agenda y citas</span></a>
-    <a href="apps/historia/index.html"><span class="ico">▤</span><span class="label">Historia clínica</span></a>
+    <a href="apps/pacientes/index.html" data-access="pacientes"><span class="ico">♙</span><span class="label">Pacientes</span></a>
+    <a href="apps/pacientes/index.html" data-access="pacientes"><span class="ico">▦</span><span class="label">Agenda y citas</span></a>
+    <a href="apps/historia/index.html" data-access="historia"><span class="ico">▤</span><span class="label">Historia clínica</span></a>
   </nav></div>
   <div><div class="nav-label">HERRAMIENTAS CLÍNICAS</div><nav class="nav">
-    <a href="apps/ortho/index.html"><span class="ico">⌁</span><span class="label">Ortodoncia</span></a>
-    <a href="apps/cefalometria/index.html"><span class="ico">◉</span><span class="label">Cefalometría</span></a>
-    <a href="apps/pacientes/index.html"><span class="ico">▱</span><span class="label">Presupuestos</span></a>
+    <a href="apps/ortho/index.html" data-access="ortho"><span class="ico">⌁</span><span class="label">Ortodoncia</span></a>
+    <a href="apps/cefalometria/index.html" data-access="cefalometria"><span class="ico">◉</span><span class="label">Cefalometría</span></a>
+    <a href="apps/pacientes/index.html" data-access="pacientes"><span class="ico">▱</span><span class="label">Presupuestos</span></a>
   </nav></div>
   <div class="side-foot"><b>Modo local activado</b>Tu espacio de trabajo funciona desde este dispositivo. No requiere una API de pago.</div>
 </aside>
 <main class="main" id="inicio">
-  <header class="topbar"><div class="crumb">DentiApp2 <span> / </span><b>Panel principal</b></div><div class="top-actions"><span class="mode">● Modo local</span><div class="avatar" aria-label="Perfil">D</div></div></header>
+  <header class="topbar"><div class="crumb">DentiApp2 <span> / </span><b>Panel principal</b></div><div class="top-actions"><span class="mode">● Modo local</span><label class="profile-control">Perfil <select id="profileSelect" aria-label="Perfil de trabajo"><option value="admin">Administrador</option><option value="dentist">Odontólogo</option><option value="assistant">Asistente</option></select></label><div class="avatar" id="profileAvatar" aria-label="Perfil">A</div></div></header>
   <section class="welcome"><div><h1>Tu consultorio, más conectado.</h1><p>Bienvenido a tu espacio de trabajo odontológico.</p></div><div class="date" id="today"></div></section>
   <section class="assistant" aria-label="Asistente de voz">
     <div><h2>Asistente Denti</h2><p>Accede a tus herramientas con comandos de voz. La función depende del soporte de tu navegador.</p><div class="voice-status" id="voiceStatus" aria-live="polite">Pulsa el micrófono y di, por ejemplo: “Abrir pacientes”.</div></div>
@@ -53,17 +53,19 @@ button,a{font:inherit}.layout{min-height:100vh;display:grid;grid-template-column
   </section>
   <div class="section-head"><h2>Tu espacio de trabajo</h2><span>Accesos principales</span></div>
   <section class="grid" aria-label="Módulos">
-    <a class="card" href="apps/pacientes/index.html"><div class="card-top"><span class="card-icon">♙</span><span class="arrow">↗</span></div><h3>Pacientes</h3><p>Consulta y administra las fichas de tus pacientes.</p></a>
-    <a class="card" href="apps/pacientes/index.html"><div class="card-top"><span class="card-icon">▦</span><span class="arrow">↗</span></div><h3>Agenda de citas</h3><p>Programa y consulta las citas del consultorio.</p></a>
-    <a class="card" href="apps/historia/index.html"><div class="card-top"><span class="card-icon">▤</span><span class="arrow">↗</span></div><h3>Historia clínica</h3><p>Consulta en una sola línea de tiempo los registros y análisis del paciente.</p></a>
-    <a class="card" href="apps/ortho/index.html"><div class="card-top"><span class="card-icon">⌁</span><span class="arrow">↗</span></div><h3>Ortodoncia</h3><p>Análisis de espacio, discrepancia y Bolton.</p></a>
-    <a class="card" href="apps/cefalometria/index.html"><div class="card-top"><span class="card-icon">◉</span><span class="arrow">↗</span></div><h3>Cefalometría</h3><p>Análisis de crecimiento: Petrovic-Lavergne.</p></a>
-    <a class="card" href="apps/pacientes/index.html"><div class="card-top"><span class="card-icon">▱</span><span class="arrow">↗</span></div><h3>Presupuestos y tratamientos</h3><p>Elabora y consulta presupuestos desde la ficha del paciente.</p></a>
+    <a class="card" href="apps/pacientes/index.html" data-access="pacientes"><div class="card-top"><span class="card-icon">♙</span><span class="arrow">↗</span></div><h3>Pacientes</h3><p>Consulta y administra las fichas de tus pacientes.</p></a>
+    <a class="card" href="apps/pacientes/index.html" data-access="pacientes"><div class="card-top"><span class="card-icon">▦</span><span class="arrow">↗</span></div><h3>Agenda de citas</h3><p>Programa y consulta las citas del consultorio.</p></a>
+    <a class="card" href="apps/historia/index.html" data-access="historia"><div class="card-top"><span class="card-icon">▤</span><span class="arrow">↗</span></div><h3>Historia clínica</h3><p>Consulta en una sola línea de tiempo los registros y análisis del paciente.</p></a>
+    <a class="card" href="apps/ortho/index.html" data-access="ortho"><div class="card-top"><span class="card-icon">⌁</span><span class="arrow">↗</span></div><h3>Ortodoncia</h3><p>Análisis de espacio, discrepancia y Bolton.</p></a>
+    <a class="card" href="apps/cefalometria/index.html" data-access="cefalometria"><div class="card-top"><span class="card-icon">◉</span><span class="arrow">↗</span></div><h3>Cefalometría</h3><p>Análisis de crecimiento: Petrovic-Lavergne.</p></a>
+    <a class="card" href="apps/pacientes/index.html" data-access="pacientes"><div class="card-top"><span class="card-icon">▱</span><span class="arrow">↗</span></div><h3>Presupuestos y tratamientos</h3><p>Elabora y consulta presupuestos desde la ficha del paciente.</p></a>
   </section>
   <section class="lower"><div class="panel"><h2>Accesos rápidos</h2><div class="quick-list"><div class="quick"><span>＋</span> Abrir gestión de pacientes</div><div class="quick"><span>⌁</span> Iniciar un análisis ortodóntico</div><div class="quick"><span>◉</span> Abrir análisis cefalométrico</div></div></div><div class="panel"><h2>Privacidad y funcionamiento</h2><div class="notice"><b>Diseñado con enfoque Free First</b>Esta primera versión no utiliza servicios de IA ni APIs de pago. La información clínica debe manejarse con medidas de seguridad y copias de respaldo adecuadas.</div></div></section>
 </main>
 </div>
+<script src="core/denti-access.js"></script>
 <script>
+const profileSelect=document.getElementById("profileSelect");profileSelect.value=DentiAccess.get();function applyProfile(){const id=DentiAccess.get();profileSelect.value=id;document.getElementById("profileAvatar").textContent=DentiAccess.label(id).charAt(0);document.querySelectorAll("[data-access]").forEach(el=>{el.hidden=!DentiAccess.can(el.dataset.access,id);});}profileSelect.addEventListener("change",()=>{DentiAccess.set(profileSelect.value);applyProfile();});applyProfile();if(new URLSearchParams(location.search).get("access")==="denied")alert("Tu perfil actual no tiene permiso para abrir ese módulo.");
 const statusEl=document.getElementById('voiceStatus');
 document.getElementById('today').textContent=new Intl.DateTimeFormat('es-PE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
 const routes=[{terms:['paciente','pacientes','ficha'],url:'apps/pacientes/index.html',label:'Pacientes'},{terms:['agenda','cita','citas'],url:'apps/pacientes/index.html',label:'Agenda y citas'},{terms:['historia','historias','clinica','clínica'],url:'apps/historia/index.html',label:'Historia clínica'},{terms:['ortodoncia','ortoapp','bolton','discrepancia'],url:'apps/ortho/index.html',label:'OrtoApp'},{terms:['cefalometria','cefalometría','petrovic','lavergne'],url:'apps/cefalometria/index.html',label:'Cefalometría'}];
