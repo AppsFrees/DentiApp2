@@ -72,11 +72,11 @@
 <div class="flex items-center flex-wrap gap-2">
 <button class="bg-indigo-800 hover:bg-indigo-900 text-white text-xs px-3.5 py-2 rounded-xl font-medium transition flex items-center gap-1.5 shadow-xs cursor-pointer" onclick="switchTab('dashboard')">
 <i class="fa-solid fa-chart-pie"></i>
-<span>Dashboard</span>
+<span>Panel</span>
 </button>
 <button class="bg-indigo-800 hover:bg-indigo-900 text-white text-xs px-3.5 py-2 rounded-xl font-medium transition flex items-center gap-1.5 shadow-xs cursor-pointer" onclick="switchTab('clinical')">
 <i class="fa-solid fa-notes-medical"></i>
-<span>Ficha</span>
+<span>Ficha clínica</span>
 </button>
 <button class="bg-indigo-800 hover:bg-indigo-900 text-white text-xs px-3.5 py-2 rounded-xl font-medium transition flex items-center gap-1.5 shadow-xs cursor-pointer" onclick="switchTab('agenda')">
 <i class="fa-solid fa-calendar-days"></i>
@@ -87,35 +87,36 @@
 <span>Fidelización (60)</span>
 </button>
 
+<a href="../historia/index.html" class="bg-cyan-700 hover:bg-cyan-800 text-white text-xs px-3.5 py-2 rounded-xl font-medium transition inline-flex items-center gap-1.5 shadow-xs"><i class="fa-solid fa-timeline"></i><span>Historia clínica unificada</span></a>
 <button class="bg-indigo-800 hover:bg-indigo-900 text-white text-xs px-3.5 py-2 rounded-xl font-medium transition flex items-center gap-1.5 shadow-xs cursor-pointer" onclick="openPatientListModal()">
 <i class="fa-solid fa-folder-open"></i>
-<span>Pacientes</span>
+<span>Directorio</span>
 </button>
 
 <button class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3.5 py-2 rounded-xl font-medium transition flex items-center gap-1.5 shadow-xs cursor-pointer" onclick="openSettingsModal()">
 <i class="fa-solid fa-sliders"></i>
-<span>Ajustes</span>
+<span>Configuración</span>
 </button>
 <button class="bg-emerald-800 hover:bg-emerald-900 text-white text-xs px-3 py-2 rounded-xl font-medium transition flex items-center gap-1 shadow-xs cursor-pointer" onclick="printClinicalHistoryOnly()" title="Imprimir Historia Clínica y Odontograma">
 <i class="fa-solid fa-print"></i>
-<span>HC</span>
+<span>Imprimir HC</span>
 </button>
 <button class="bg-slate-800 hover:bg-slate-900 text-white text-xs px-3 py-2 rounded-xl font-medium transition flex items-center gap-1 shadow-xs cursor-pointer" onclick="window.print()" title="Imprimir Informe con Odontograma y Presupuesto">
 <i class="fa-solid fa-print"></i>
-<span>Presupuesto</span>
+<span>Imprimir presupuesto</span>
 </button>
 <button class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3.5 py-2 rounded-xl font-medium transition flex items-center gap-1.5 shadow-xs cursor-pointer" onclick="sendWhatsApp()">
 <i class="fa-brands fa-whatsapp text-sm"></i>
 </button>
 <button class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-3 py-2 rounded-xl font-medium transition flex items-center gap-1.5 shadow-xs cursor-pointer" onclick="confirmResetPatient()">
 <i class="fa-solid fa-plus"></i>
-<span>Nuevo</span>
+<span>Nuevo paciente</span>
 </button>
 <a href="../../index.html" class="bg-slate-700 hover:bg-slate-800 text-white text-xs px-3.5 py-2 rounded-xl font-medium transition inline-flex items-center gap-1.5 shadow-xs">
 <i class="fa-solid fa-house"></i><span>Inicio</span>
 </a>
 <a href="../ortho/index.html" class="bg-teal-600 hover:bg-teal-700 text-white text-xs px-3.5 py-2 rounded-xl font-medium transition inline-flex items-center gap-1.5 shadow-xs">
-<i class="fa-solid fa-tooth"></i><span>Ir a Ortodoncia</span>
+<i class="fa-solid fa-tooth"></i><span>Ortodoncia</span>
 </a>
 </div>
 </header>
