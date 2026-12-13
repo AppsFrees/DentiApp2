@@ -1896,6 +1896,7 @@
             try {
                 if (!window.DentiDB) throw new Error('La base compartida no está disponible.');
                 await DentiDB.put('appointments', appointment);
+                await DentiDB.log('create', 'appointment', id, { patientId: String(patientId), date, time, status });
                 const list = getAppointmentsList().filter(a => !String(a.id).startsWith('app_') || a.patientId);
                 list.push(appointment);
                 saveAppointmentsList(list);
@@ -1976,11 +1977,19 @@
         }
 
         function deleteAppointment(id) {
-            showConfirmModal("Eliminar Cita", "¿Desea eliminar esta cita de la agenda?", () => {
-                let list = getAppointmentsList().filter(a => a.id !== id);
-                saveAppointmentsList(list);
-                renderAppointmentsList();
-                showAlert("Cita Eliminada", "La cita se eliminó correctamente.");
+            showConfirmModal("Eliminar Cita", "¿Desea eliminar esta cita de la agenda?", async () => {
+                try {
+                    const local = getAppointmentsList().filter(a => String(a.id) !== String(id));
+                    saveAppointmentsList(local);
+                    if (window.DentiDB) {
+                        await DentiDB.remove('appointments', id);
+                        await DentiDB.log('delete', 'appointment', id, {});
+                    }
+                    await renderAppointmentsList();
+                    showAlert("Cita Eliminada", "La cita se eliminó de la agenda compartida.");
+                } catch (error) {
+                    showAlert("No se pudo eliminar", error.message || "Error al eliminar la cita.");
+                }
             });
         }
 
