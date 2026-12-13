@@ -893,6 +893,7 @@
 </div>
 <div class="p-4 border-b border-slate-100">
 <input class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-indigo-500" id="searchPatientInput" oninput="filterPatientsList(this.value)" placeholder="Buscar por nombre, documento o número de HC..." type="text"/>
+<div class="flex justify-between items-center mt-2"><span class="text-[10px] text-slate-500">Busca por nombre, HC, documento o teléfono.</span><span id="patientSearchCount" class="text-[10px] font-bold text-indigo-700">0 pacientes</span></div>
 </div>
 <div class="p-4 overflow-y-auto space-y-2 flex-1" id="patientListContainer">
 </div>
@@ -1627,6 +1628,8 @@
             document.getElementById('dashTotalAppointments').innerText = appointments.filter(a => a.status !== 'Cancelada').length;
 
             let grandTotalBudget = 0;
+            const counter = document.getElementById("patientSearchCount"); if(counter) counter.textContent = list.length + (list.length === 1 ? " paciente" : " pacientes");
+            list = [...list].sort((a,b) => String(a.name || "").localeCompare(String(b.name || ""), "es", {sensitivity:"base"}));
             list.forEach(p => {
                 let subtotal = 0;
                 (p.budgetItems || []).forEach(b => subtotal += (b.qty || 0) * (b.price || 0));
@@ -2769,7 +2772,8 @@
             const container = document.getElementById('patientListContainer');
             container.innerHTML = '';
             if (list.length === 0) {
-                container.innerHTML = `<p class="text-center text-xs text-slate-400 py-6">No hay pacientes guardados.</p>`;
+                container.innerHTML = `<div class="text-center py-8"><i class="fa-solid fa-folder-open text-2xl text-slate-300"></i><p class="text-sm font-semibold text-slate-500 mt-2">${document.getElementById("searchPatientInput")?.value ? "No encontramos coincidencias" : "Aún no hay pacientes registrados"}</p><p class="text-xs text-slate-400 mt-1">Prueba con otro nombre, documento, teléfono o código HC.</p></div>`;
+                const counter = document.getElementById("patientSearchCount"); if(counter) counter.textContent = "0 pacientes";
                 return;
             }
 
@@ -2791,9 +2795,9 @@
         }
 
         function filterPatientsList(term) {
-            const q = term.toLowerCase();
+            const q = normalizeText(String(term || '').trim());
             const list = getMasterPatientsList();
-            const filtered = list.filter(p => (p.name && p.name.toLowerCase().includes(q)) || (p.id && p.id.toLowerCase().includes(q)) || (p.dni && p.dni.toLowerCase().includes(q)));
+            const filtered = list.filter(p => [p.name, p.id, p.dni, p.phone].some(value => normalizeText(String(value || '')).includes(q)));
             renderPatientList(filtered);
         }
 
