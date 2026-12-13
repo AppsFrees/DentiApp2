@@ -1798,10 +1798,7 @@
             if (stored) {
                 try { return JSON.parse(stored); } catch (e) { return []; }
             }
-            return [
-                { id: 'app_1', name: 'Juan Pérez', phone: '+51987654321', date: new Date().toISOString().split('T')[0], time: '10:00', reason: 'Control Endodoncia', status: 'Confirmada' },
-                { id: 'app_2', name: 'María Gómez', phone: '+51912345678', date: new Date().toISOString().split('T')[0], time: '11:30', reason: 'Profilaxis', status: 'Programada' }
-            ];
+            return []; // Sin citas ficticias: mostrar únicamente registros reales del usuario.
         }
 
         function saveAppointmentsList(list) {
@@ -1861,10 +1858,18 @@
             } catch(error) { showAlert("No se pudo guardar", error.message || "Error al registrar la cita."); }
         }
 
-        function renderAppointmentsList() {
+        async function renderAppointmentsList() {
             const tbody = document.getElementById('appointmentsTableBody');
             tbody.innerHTML = '';
-            const list = getAppointmentsList();
+            let list = getAppointmentsList();
+            try {
+                if (window.DentiDB) {
+                    const central = await DentiDB.getAll('appointments');
+                    const byId = new Map(list.map(a => [String(a.id), a]));
+                    central.forEach(a => byId.set(String(a.id), a));
+                    list = [...byId.values()];
+                }
+            } catch (error) { console.warn('No se pudo actualizar la agenda central', error); }
             
             const filterDate = document.getElementById('filterDateInput').value;
             const filterStatus = document.getElementById('filterStatusSelect').value;
