@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="theme/denti-theme.css">
 <style>
 :root{--app-navy:#102b46;--app-blue:#176b9b;--app-cyan:#dff4fa;--app-bg:#f4f8fb;--app-line:#e2eaf0;--app-muted:#6b7f90}
-*{box-sizing:border-box}body{margin:0;background:var(--app-bg);color:#183247;font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--app-bg);color:#183247;font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
 button,a{font:inherit}.layout{min-height:100vh;display:grid;grid-template-columns:252px minmax(0,1fr)}
 .sidebar{background:var(--app-navy);color:#eaf5fb;padding:26px 18px;display:flex;flex-direction:column;gap:30px}
 .brand{display:flex;align-items:center;gap:12px;padding:0 8px}.brand-mark{width:42px;height:42px;border-radius:13px;background:#dff4fa;color:#13577d;display:grid;place-items:center;font-size:25px;font-weight:800}.brand strong{display:block;font-size:19px;letter-spacing:.2px}.brand small{color:#a9c2d2;font-size:11px;letter-spacing:1.5px;text-transform:uppercase}
@@ -51,7 +51,7 @@ button,a{font:inherit}.layout{min-height:100vh;display:grid;grid-template-column
     <div><h2>Asistente Denti</h2><p>Accede a tus herramientas con comandos de voz. La función depende del soporte de tu navegador.</p><div class="voice-status" id="voiceStatus" aria-live="polite">Pulsa el micrófono y di, por ejemplo: “Abrir pacientes”.</div></div>
     <button class="voice-btn" id="voiceBtn" type="button"><span>🎙</span> Hablar con Denti</button>
   </section>
-  <div class="section-head"><h2>Tu espacio de trabajo</h2><span>Accesos principales</span></div>
+  <div class="section-head"><h2>Tu espacio de trabajo</h2><span>Accesos principales</span></div><p class="notice" style="margin:0 0 14px">El perfil seleccionado organiza los módulos visibles en este dispositivo. No es una cuenta personal ni protege los datos frente a quien pueda usar el navegador.</p>
   <section class="grid" aria-label="Módulos">
     <a class="card" href="apps/pacientes/index.html" data-access="pacientes"><div class="card-top"><span class="card-icon">♙</span><span class="arrow">↗</span></div><h3>Pacientes</h3><p>Consulta y administra las fichas de tus pacientes.</p></a>
     <a class="card" href="apps/pacientes/index.html" data-access="pacientes"><div class="card-top"><span class="card-icon">▦</span><span class="arrow">↗</span></div><h3>Agenda de citas</h3><p>Programa y consulta las citas del consultorio.</p></a>
