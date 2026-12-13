@@ -153,8 +153,8 @@
 </div>
 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
 <div>
-<p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Campañas Activas</p>
-<h3 class="text-2xl font-bold text-amber-600 mt-1">120</h3>
+<p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Presupuestos pendientes</p>
+<h3 class="text-2xl font-bold text-amber-600 mt-1" id="dashPendingBudgets">0</h3>
 </div>
 <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center text-xl">
 <i class="fa-solid fa-bullhorn"></i>
@@ -1630,10 +1630,24 @@
             window.open(`https://wa.me/?text=${encodeURIComponent(groupMsg)}`, '_blank');
         }
 
-        function updateDashboardData() {
+        async function updateDashboardData() {
             renderActivePatientWorkspace();
-            const list = getMasterPatientsList();
-            const appointments = getAppointmentsList();
+            let list = getMasterPatientsList();
+            let appointments = getAppointmentsList();
+            let centralBudgets = [];
+            try {
+                if (window.DentiDB) {
+                    await DentiDB.ready();
+                    const [patientsCentral, appointmentsCentral, budgetsCentral] = await Promise.all([DentiDB.getAll('patients'), DentiDB.getAll('appointments'), DentiDB.getAll('budgets')]);
+                    const patientMap = new Map(list.map(p => [String(p.id), p]));
+                    patientsCentral.forEach(p => patientMap.set(String(p.id), {...(patientMap.get(String(p.id)) || {}), ...p}));
+                    list = [...patientMap.values()];
+                    const appointmentMap = new Map(appointments.map(a => [String(a.id), a]));
+                    appointmentsCentral.forEach(a => appointmentMap.set(String(a.id), a));
+                    appointments = [...appointmentMap.values()];
+                    centralBudgets = budgetsCentral;
+                }
+            } catch(error) { console.warn('Dashboard: no se pudieron leer todos los datos centrales', error); }
 
             document.getElementById('dashTotalPatients').innerText = list.length;
             document.getElementById('dashTotalAppointments').innerText = appointments.filter(a => a.status !== 'Cancelada').length;
@@ -1647,11 +1661,17 @@
                 let disc = p.discountType === 'percent' ? subtotal * ((p.discountVal || 0) / 100) : (p.discountVal || 0);
                 grandTotalBudget += Math.max(0, subtotal - disc);
             });
+            if (centralBudgets.length) grandTotalBudget = centralBudgets.filter(b => b.status !== 'cancelled').reduce((sum,b) => sum + (Number(b.total) || 0), 0);
             document.getElementById('dashTotalBudget').innerText = grandTotalBudget.toFixed(2);
+            const pending = centralBudgets.filter(b => ['draft','sent','approved'].includes(b.status)).length;
+            const pendingEl = document.getElementById('dashPendingBudgets'); if (pendingEl) pendingEl.innerText = pending;
+            const today = new Date().toISOString().slice(0,10);
+            const todayAppointments = appointments.filter(a => a.date === today && a.status !== 'Cancelada').length;
+            const apptEl = document.getElementById('dashTotalAppointments'); if (apptEl) apptEl.innerText = appointments.filter(a => a.status !== 'Cancelada').length + ' · ' + todayAppointments + ' hoy';
 
             const tbody = document.getElementById('dashRecentPatientsBody');
             tbody.innerHTML = '';
-            list.slice(0, 5).forEach(p => {
+            [...list].sort((a,b) => String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || ''))).slice(0, 5).forEach(p => {
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td class="py-2 font-bold text-indigo-600">${p.id}</td>
