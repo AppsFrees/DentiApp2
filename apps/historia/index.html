@@ -30,7 +30,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f9fb;padding:12px;
 <section class="panel"><div class="patient"><div class="avatar" id="avatar">P</div><div><strong id="patientName">Selecciona un paciente</strong><small id="patientMeta">No hay un paciente activo</small></div></div></section>
 <section class="panel"><div class="record-head"><h2 style="font-size:16px;margin:0">Actividad clínica</h2><span id="count" class="meta">0 registros</span></div><div id="timeline" class="timeline" style="margin-top:14px"><div class="empty">Selecciona un paciente desde Pacientes para consultar su historial.</div></div></section>
 </main>
-<script src="../../core/denti-db.js"></script><script src="../../core/denti-context.js"></script>
+<script src="../../core/denti-access.js"></script><script>DentiAccess.guard();</script><script src="../../core/denti-db.js"></script><script src="../../core/denti-context.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const labels={orthodontics:'Ortodoncia',cephalometry:'Cefalometría',clinical:'Ficha clínica',treatments:'Seguimiento de tratamientos'};
