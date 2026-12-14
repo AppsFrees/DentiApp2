@@ -54,7 +54,7 @@
         .dot-morado { background-color: #a855f7; }
         .dot-amarillo { background-color: #f59e0b; }
     </style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../../theme/denti-theme.css"></head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../../theme/denti-theme.css"><style>.tooth-face-cell{display:flex;align-items:center;justify-content:center;text-align:center;border:1px solid #94a3b8;border-radius:5px;background:#fff;font-size:9px;line-height:1.1;padding:3px;min-width:0;min-height:0;color:#334155}.tooth-face-cell.tooth-face-blue{background:#2563eb;color:#fff;border-color:#1d4ed8}.tooth-face-cell.tooth-face-red{background:#dc2626;color:#fff;border-color:#b91c1c}.tooth-face-cell.tooth-face-empty:hover{background:#e2e8f0}</style></head>
 <body class="app-gestion h-full flex flex-col font-sans text-slate-800 antialiased">
 <header class="no-print bg-indigo-700 text-white shadow-lg p-4 flex flex-wrap justify-between items-center gap-4">
 <div class="flex items-center space-x-3">
@@ -675,13 +675,10 @@
 </div></div>
 <div class="no-print bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
 <h3 class="text-xs font-bold mb-2">Superficies de la pieza seleccionada</h3><p class="text-[11px] text-slate-500 mb-3">Selecciona una cara para aplicar el hallazgo activo.</p>
-<div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="toothSurfaceControls">
-<button type="button" data-tooth-surface="mesial" onclick="setToothSurface('mesial')" class="border rounded-xl p-3 text-xs">Mesial</button>
-<button type="button" data-tooth-surface="distal" onclick="setToothSurface('distal')" class="border rounded-xl p-3 text-xs">Distal</button>
-<button type="button" data-tooth-surface="oclusal" onclick="setToothSurface('oclusal')" class="border rounded-xl p-3 text-xs">Oclusal / incisal</button>
-<button type="button" data-tooth-surface="vestibular" onclick="setToothSurface('vestibular')" class="border rounded-xl p-3 text-xs">Vestibular</button>
-<button type="button" data-tooth-surface="palatina" onclick="setToothSurface('palatina')" class="border rounded-xl p-3 text-xs">Palatina / lingual</button>
-</div><p id="toothSurfaceStatus" class="text-[11px] text-slate-500 mt-3">Selecciona una superficie.</p></div>
+<div class="flex flex-col items-center gap-2" id="toothSurfaceControls"><div class="grid grid-cols-3 grid-rows-3 gap-1 w-44 h-44" aria-label="Diagrama de cinco superficies dentales">
+<span></span><button type="button" data-tooth-surface="vestibular" onclick="setToothSurface('vestibular')" class="tooth-face-cell">Vestibular</button><span></span>
+<button type="button" data-tooth-surface="mesial" onclick="setToothSurface('mesial')" class="tooth-face-cell">Mesial</button><button type="button" data-tooth-surface="oclusal" onclick="setToothSurface('oclusal')" class="tooth-face-cell">Oclusal</button><button type="button" data-tooth-surface="distal" onclick="setToothSurface('distal')" class="tooth-face-cell">Distal</button>
+<span></span><button type="button" data-tooth-surface="palatina" onclick="setToothSurface('palatina')" class="tooth-face-cell">Palatina / lingual</button><span></span></div><p class="text-[10px] text-slate-500">Selecciona la cara. Azul: buen estado · Rojo: patológico / mal estado.</p></div><p id="toothSurfaceStatus" class="text-[11px] text-slate-500 mt-2 text-center">Selecciona una superficie.</p></div>
 <!-- HALLAZGOS DEL ODONTOGRAMA -->
 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
 <div class="flex justify-between items-center mb-3">
@@ -2544,11 +2541,14 @@
             });
         }
 
+        function surfaceFaceMini(face, record) { const color=record?(record.color==='rojo'?'bg-red-500':record.color==='azul'?'bg-blue-500':'bg-slate-400'):'bg-white'; return '<span title="'+face+'" class="inline-block w-1.5 h-1.5 border border-slate-400 rounded-[2px] '+color+'"></span>'; }
+
         function createToothNode(num) {
             const stateRecord = patientData.toothStates[num] || { stateId: 'sano', note: '' };
             const stateObj = appSettings.clinicalStates.find(s => s.id === stateRecord.stateId) || appSettings.clinicalStates[appSettings.clinicalStates.length - 1];
             const colorConfig = COLOR_OPTIONS.find(c => c.id === stateObj.color) || COLOR_OPTIONS[0];
             const isSelected = selectedToothNum === num;
+            const surfaceGrid = '<div class="grid grid-cols-3 grid-rows-3 gap-px w-7 h-7 sm:w-8 sm:h-8">'+'<span></span>'+surfaceFaceMini('vestibular',surfaceRecords.vestibular)+'<span></span>'+surfaceFaceMini('mesial',surfaceRecords.mesial)+surfaceFaceMini('oclusal',surfaceRecords.oclusal)+surfaceFaceMini('distal',surfaceRecords.distal)+'<span></span>'+surfaceFaceMini('palatina',surfaceRecords.palatina)+'<span></span></div>';
 
             const wrap = document.createElement('div');
             wrap.className = `tooth-box flex flex-col items-center p-1 rounded-xl border transition cursor-pointer ${colorConfig.bgClass} ${isSelected ? 'ring-2 ring-indigo-600 scale-105 shadow-md' : 'hover:scale-102'}`;
@@ -2556,9 +2556,7 @@
 
             wrap.innerHTML = `
                 <span class="text-[10px] font-bold text-slate-500 mb-0.5">${num}</span>
-                <div class="w-7 h-8 sm:w-8 sm:h-9 bg-white border border-slate-300 rounded-lg flex items-center justify-center shadow-2xs font-bold text-xs">
-                    <i class="${getIconForState(stateObj.id)}"></i>
-                </div>
+                <div class="bg-white border border-slate-300 rounded-lg p-0.5">${surfaceGrid}</div>
                 <span class="w-2 h-2 rounded-full ${colorConfig.dotClass} mt-1"></span>
             `;
 
@@ -2604,7 +2602,7 @@
             const records = patientData.toothSurfaces?.[selectedToothNum] || {};
             container.querySelectorAll('[data-tooth-surface]').forEach(button => {
                 const face = button.dataset.toothSurface, record = records[face];
-                button.className = 'border rounded-xl p-3 text-xs font-semibold '+(record?(record.color==='rojo'?'bg-red-100 border-red-500 text-red-800':'bg-blue-100 border-blue-500 text-blue-800'):'bg-white border-slate-200 text-slate-700');
+                button.className = 'tooth-face-cell '+(record?(record.color==='rojo'?'tooth-face-red':'tooth-face-blue'):'tooth-face-empty');
                 button.textContent = labels[face]+(record?' · '+record.name:'');
             });
         }
@@ -3064,12 +3062,13 @@
         // Preparador de órdenes habladas para el odontograma. No modifica nada hasta confirmar.
         window.dentiVoicePrepareOdontogram = function(rawText) {
             const text = normalizeText(String(rawText || '')).replace(/[.,;:]/g, ' ').replace(/\s+/g, ' ').trim();
-            const digitWords = {cero:'0', uno:'1', una:'1', un:'1', dos:'2', tres:'3', cuatro:'4', cinco:'5', seis:'6', siete:'7', ocho:'8', nueve:'9'};
-            const toothMatch = text.match(/(?:pieza|diente)\s+(\d{2}|\d\s+\d|\d|cero|uno|una|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve)(?:\s+(?:punto\s+)?(\d|cero|uno|una|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve))?/);
-            if (!toothMatch) return {ok:false,message:'No identifiqué la pieza dental. Di, por ejemplo: pieza uno seis, caries.'};
-            let toothText = toothMatch[1].trim();
-            if (digitWords[toothText] !== undefined) toothText = digitWords[toothText] + (digitWords[toothMatch[2]] || '');
-            else { toothText = toothText.replace(/\s+/g,''); if (toothMatch[2]) toothText += digitWords[toothMatch[2]] || toothMatch[2]; }
+            const digitWords = {cero:'0',uno:'1',una:'1',un:'1',dos:'2',tres:'3',cuatro:'4',cinco:'5',seis:'6',siete:'7',ocho:'8',nueve:'9'};
+            const digitPattern = '(?:\\d|cero|uno|una|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve)';
+            const toothMatch = text.match(new RegExp('(?:pieza|diente|empieza)\\s+(' + digitPattern + '(?:\\s+' + digitPattern + '){0,2})'));
+            if (!toothMatch) return {ok:false,message:'No identifiqué la pieza dental. Prueba «pieza 45», «pieza cuatro cinco» o «pieza cuatro ocho».'};
+            let toothText = toothMatch[1].trim().split(/\\s+/).map(token=>digitWords[token]??token).join('');
+            if (toothText.length===3 && toothText[0]===toothText[1]) toothText=toothText.slice(1);
+            if (toothText.length!==2) return {ok:false,message:'El número FDI debe tener dos dígitos. Di «pieza cuatro cinco» para la 45.'};
             const tooth = parseInt(toothText,10);
             const allTeeth = [...adultUpper,...adultLower,...childUpper,...childLower];
             if (!allTeeth.includes(tooth)) return {ok:false,message:'La numeración '+toothText+' no corresponde a una pieza FDI válida.'};
@@ -3129,8 +3128,9 @@
             // Algunos reconocedores transcriben «en pieza 42» como «empieza 42».
             // También aceptamos diagnóstico primero: «caries en pieza 42» o «caries empieza 42».
             if (!/\b(?:pieza|diente)\s+/.test(text)) {
-                const diagnosisFirst = text.match(/^(.*?)(?:\s+)(?:en\s+)?(?:la\s+)?(?:pieza|diente|empieza)\s+(\d{2}|\d\s+\d)\s*$/);
-                if (diagnosisFirst && diagnosisFirst[1].trim()) text = 'pieza ' + diagnosisFirst[2].replace(/\s+/g, '') + ' ' + diagnosisFirst[1].trim();
+                const digitWords = {cero:'0',uno:'1',una:'1',un:'1',dos:'2',tres:'3',cuatro:'4',cinco:'5',seis:'6',siete:'7',ocho:'8',nueve:'9'};
+                const diagnosisFirst = text.match(/^(.*?)(?:\s+)(?:en\s+)?(?:la\s+)?(?:pieza|diente|empieza)\s+(.+?)\s*$/);
+                if (diagnosisFirst && diagnosisFirst[1].trim()) { let digits=diagnosisFirst[2].trim().split(/\s+/).map(t=>digitWords[t]??t).join(''); if(digits.length===3&&digits[0]===digits[1])digits=digits.slice(1); if(/^\d{2}$/.test(digits))text='pieza '+digits+' '+diagnosisFirst[1].trim(); }
             }
             const starts = [...text.matchAll(/\b(?:pieza|diente)\s+/g)].map(m => m.index);
             if (!starts.length) return {ok:false,message:'Indica cada pieza con su número FDI y su condición.'};
