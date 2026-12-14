@@ -3076,9 +3076,8 @@
 
             const has = (...terms) => terms.some(term => text.includes(term));
             const faces = [['mesial',['mesial','mesio']],['distal',['distal','disto']],['oclusal',['oclusal','incisal','oclusiva']],['vestibular',['vestibular','bucal','labial']],['palatina',['palatina','palatino','palatal','lingual']]];
-            const surfaceMatches = faces.filter(([key,aliases]) => aliases.some(alias => text.includes(alias))).map(([key]) => key);
-            const surface = surfaceMatches.length===1 ? surfaceMatches[0] : null;
-            if (surfaceMatches.length>1) return {ok:false,message:'Mencionaste más de una superficie. Indícalas por separado para evitar marcar una cara incorrecta.'};
+            const surfaces = faces.filter(([key,aliases]) => aliases.some(alias => text.includes(alias))).map(([key]) => key);
+            const surface = surfaces.length ? surfaces : [];
             let type = null, label = '';
             if (has('remanente radicular','raiz residual','resto radicular','raiz remanente')) { type='radicular'; label='Remanente radicular'; }
             else if (has('diente extraido','pieza extraida','extraido','extraida','exodoncia','exodonciado')) { type='extracted'; label='Diente extraído'; }
@@ -3105,7 +3104,7 @@
             }
             if (type==='caries' && good) return {ok:false,message:'La caries se registra como hallazgo patológico en rojo. Si te refieres a una restauración, indica obturación con resina en buen estado.'};
             const isChild = childUpper.includes(tooth)||childLower.includes(tooth);
-            const message='Voy a registrar la pieza '+tooth+': '+state.name+(surface?' en '+surface:'')+' ('+state.color+').';
+            const message='Voy a registrar la pieza '+tooth+': '+state.name+(surface.length?' en '+surface.join(' y '):'')+' ('+state.color+').';
             return {ok:true,message,commit:()=>{
                 if (window.DentiAccess && !DentiAccess.require('clinical','update')) return;
                 if (!appSettings.clinicalStates.some(s=>s.id===state.id)) appSettings.clinicalStates.push({...state,keywords:[normalizeText(state.name)]});
@@ -3114,7 +3113,7 @@
                 setDentitionType(isChild?'child':'adult');
                 activeStateId=state.id;
                 onStateSelectChange(state.id);
-                if (surface) { setToothSurface(surface,state.id,tooth); updateSelectedToothUI(tooth); }
+                if (surface.length) { surface.forEach(face => setToothSurface(face,state.id,tooth)); updateSelectedToothUI(tooth); }
                 else applyToothState(tooth,state.id);
                 focusClinicalSection('odontogram');
                 const transcript=document.getElementById('voiceTranscriptText');
