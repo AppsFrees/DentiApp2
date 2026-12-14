@@ -21,5 +21,8 @@ function require(scope,action){if(canDo(scope,action))return true;const msg='Tu 
 function currentRoute(){const p=location.pathname;return routeMap.find(x=>p.includes(x.path))?.key||null;}
 function guard(){const key=currentRoute();if(key&&!can(key)){const target=new URL('../../index.html',location.href);target.searchParams.set('access','denied');location.replace(target.href);return false;}return true;}
 function applyControls(root=document){root.querySelectorAll('[data-permission]').forEach(el=>{const [scope,action]=el.dataset.permission.split(':');const allowed=canDo(scope,action);el.hidden=!allowed;el.setAttribute('aria-hidden',String(!allowed));});}
+function refresh(){applyControls();document.documentElement.dataset.dentiProfile=get();}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',refresh,{once:true});else refresh();
+w.addEventListener('dentiapp:profilechange',refresh);
 w.DentiAccess=Object.freeze({roles:ROLES,get,set,can,canDo,require,guard,label:id=>ROLES[id||get()]?.label||'Administrador',currentRoute,applyControls});
 })(window);
