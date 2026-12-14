@@ -15,7 +15,7 @@ const routes=[
 ];
 const base=()=>{const p=location.pathname;const marker='/apps/';const i=p.indexOf(marker);return i>=0?p.slice(0,i):p.replace(/\/[^/]*$/,'');};
 const go=url=>location.href=(base()+url).replace(/\/+/g,'/');
-let recognition=null,listening=false,autoWakeEnabled=true,restartTimer=null;
+let recognition=null,listening=false,autoWakeEnabled=true,restartTimer=null,wakeArmed=false,wakeTimer=null;
 const norm=s=>String(s||'').toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9ñ ]/g,' ').replace(/\s+/g,' ').trim();
 function speak(t){status.textContent=t;if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';speechSynthesis.speak(u);}}
 const wrap=document.createElement('div');wrap.id='denti-voice-assistant';wrap.innerHTML='<button type="button" id="denti-voice-toggle" aria-label="Asistente de voz">🎙️ <span>Hablar con DentiApp</span></button><div id="denti-voice-panel" hidden><div class="dv-head"><strong>Asistente DentiApp</strong><button type="button" id="denti-voice-close" aria-label="Cerrar">×</button></div><p id="denti-voice-status" aria-live="polite">Puedes hablar desde cualquier módulo.</p><div class="dv-row"><input id="denti-voice-text" type="text" placeholder="Ej. abre ortodoncia o busca a Ana"><button id="denti-voice-send" type="button">Enviar</button></div><button id="denti-voice-mic" type="button" style="width:100%;margin-top:9px;padding:11px;border:0;border-radius:10px;background:#123e5c;color:white;font-weight:700">🎙️ Escuchar orden</button><small>Ejemplos: «abre pacientes», «entra a ortodoncia», «busca al paciente Juan Pérez».</small></div>';
@@ -48,7 +48,7 @@ function askConfirmation(el){
 }
 async function execute(raw){
  let q=norm(raw);if(!q)return;
- const wake=q.match(/^(?:oye )?denti[ ,]*(.*)$/);if(!wake){speak('Di «Denti» seguido de tu orden.');return;}q=norm(wake[1]);if(!q){speak('Te escucho. ¿Qué necesitas?');return;}
+ const wake=q.match(/^(?:oye )?dent[iey][ ,]*(.*)$/);if(!wake){speak('Di «Denti» seguido de tu orden.');return;}q=norm(wake[1]);if(!q){speak('Te escucho. ¿Qué necesitas?');return;}
  if(/^(confirmar|confirmar accion|confirmar accion por voz)$/.test(q)){
   if(!pendingAction){speak('No hay una acción pendiente.');return;}
   const action=pendingAction;pendingAction=null;
@@ -120,11 +120,26 @@ function start(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){speak('El reconocimiento manos libres no está disponible en este navegador. Puedes escribir la orden.');return;}
  if(listening){recognition.stop();return;}
- clearTimeout(restartTimer);recognition=new SR();recognition.lang='es-PE';recognition.continuous=true;recognition.interimResults=false;recognition.maxAlternatives=1;
- recognition.onstart=()=>{listening=true;status.textContent='Modo manos libres activo. Di «Denti» y luego tu orden.';wrap.querySelector('#denti-voice-toggle').classList.add('is-listening');};
- let wakeArmed=false;recognition.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){if(!e.results[i].isFinal)continue;const said=e.results[i][0].transcript;const spoken=norm(said);const wake=spoken.match(/^(?:oye )?denti(?:\s+(.*))?$/);if(wake){const command=(wake[1]||'').trim();if(command){wakeArmed=false;input.value='Denti '+command;execute(input.value);}else{wakeArmed=true;status.textContent='Te escucho. Di la instrucción del odontograma.';}continue;}if(wakeArmed&&spoken){wakeArmed=false;input.value='Denti '+said;execute(input.value);}}};
+ clearTimeout(restartTimer);recognition=new SR();recognition.lang='es-PE';recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=5;
+ recognition.onstart=()=>{listening=true;status.textContent='Escuchando. Puedes decir «Denti» o «Dente» y luego tu orden.';wrap.querySelector('#denti-voice-toggle').classList.add('is-listening');};
+ recognition.onresult=e=>{
+  for(let i=e.resultIndex;i<e.results.length;i++){
+   const result=e.results[i];if(!result.isFinal)continue;
+   const alternatives=[];for(let a=0;a<result.length;a++)alternatives.push(norm(result[a].transcript));
+   const spoken=alternatives.find(x=>/^(?:oye\s+)?dent[iey](?:\s|$)/.test(x))||alternatives.find(x=>x.length>0)||'';
+   if(!spoken)continue;
+   const wake=spoken.match(/^(?:oye\s+)?dent[iey](?:\s+(.*))?$/);
+   if(wake){
+    const command=(wake[1]||'').trim();
+    if(command){wakeArmed=false;clearTimeout(wakeTimer);input.value='Denti '+command;execute(input.value);}
+    else{wakeArmed=true;clearTimeout(wakeTimer);wakeTimer=setTimeout(()=>{wakeArmed=false;},10000);status.textContent='Te escucho. Dime la instrucción ahora.';}
+    continue;
+   }
+   if(wakeArmed){wakeArmed=false;clearTimeout(wakeTimer);input.value='Denti '+spoken;execute(input.value);}
+  }
+ };
  recognition.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){autoWakeEnabled=false;status.textContent='El navegador bloqueó el micrófono. Permite el acceso para usar el modo manos libres.';}else if(e.error!=='no-speech'&&e.error!=='aborted'){status.textContent='No pude reconocer el audio. Mantén esta pestaña abierta e inténtalo de nuevo.';}};
- recognition.onend=()=>{listening=false;wrap.querySelector('#denti-voice-toggle').classList.remove('is-listening');if(autoWakeEnabled)restartTimer=setTimeout(()=>{try{recognition.start();}catch(e){}},900);};
+ recognition.onend=()=>{listening=false;wrap.querySelector('#denti-voice-toggle').classList.remove('is-listening');if(autoWakeEnabled)restartTimer=setTimeout(()=>{try{recognition.start();}catch(e){}},350);};
  try{recognition.start();}catch(e){status.textContent='No se pudo iniciar el micrófono. Comprueba los permisos del navegador.';}
 }
 wrap.querySelector('#denti-voice-mic').addEventListener('click',start);
