@@ -329,7 +329,7 @@
 <section id="activePatientWorkspace" class="hidden mb-5 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm no-print">
 <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
 <div class="flex items-center gap-3 min-w-0"><div class="w-11 h-11 shrink-0 rounded-xl bg-indigo-50 text-indigo-700 grid place-items-center text-lg"><i class="fa-solid fa-user-check"></i></div><div class="min-w-0"><p class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Paciente en atención</p><h2 id="activePatientWorkspaceName" class="font-bold text-slate-800 truncate">Sin paciente seleccionado</h2><p id="activePatientWorkspaceMeta" class="text-xs text-slate-500"></p></div></div>
-<div class="flex flex-wrap gap-2"><button type="button" onclick="openPatientListModal()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold"><i class="fa-solid fa-users mr-1"></i> Cambiar paciente</button><a href="../historia/index.html" class="px-3 py-2 rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-semibold"><i class="fa-solid fa-clock-rotate-left mr-1"></i> Historia unificada</a><a href="../ortho/index.html" class="px-3 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold"><i class="fa-solid fa-tooth mr-1"></i> Ortodoncia</a><a href="../cefalometria/index.html" class="px-3 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold"><i class="fa-solid fa-chart-line mr-1"></i> Cefalometría</a></div>
+<div class="flex flex-wrap gap-2"><button type="button" onclick="manualSavePatient()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm"><i class="fa-solid fa-floppy-disk mr-1"></i> Guardar paciente</button><button type="button" onclick="openPatientListModal()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold"><i class="fa-solid fa-users mr-1"></i> Cambiar paciente</button><a href="../historia/index.html" class="px-3 py-2 rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-semibold"><i class="fa-solid fa-clock-rotate-left mr-1"></i> Historia unificada</a><a href="../ortho/index.html" class="px-3 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold"><i class="fa-solid fa-tooth mr-1"></i> Ortodoncia</a><a href="../cefalometria/index.html" class="px-3 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold"><i class="fa-solid fa-chart-line mr-1"></i> Cefalometría</a></div>
 </div></section>
 <div class="mb-5 bg-white border border-slate-200 rounded-2xl p-3 shadow-sm no-print" id="clinicalSectionNav">
 <div class="flex items-center justify-between gap-2 flex-wrap mb-2"><div><h2 class="text-sm font-bold text-slate-800">Secciones de la ficha</h2><p class="text-[11px] text-slate-500">Accede directamente al apartado que necesitas.</p></div><span class="text-[10px] text-slate-400">Navegación rápida</span></div>
@@ -339,7 +339,7 @@
 <button type="button" onclick="focusClinicalSection('dental')" class="shrink-0 px-3 py-2 rounded-lg bg-amber-50 text-amber-700 text-xs font-semibold hover:bg-amber-100" data-clinical-nav="dental" aria-label="Ir a dental"><i class="fa-solid fa-tooth mr-1"></i> Anamnesis dental</button>
 <button type="button" onclick="focusClinicalSection('exam')" class="shrink-0 px-3 py-2 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold hover:bg-emerald-100" data-clinical-nav="exam" aria-label="Ir a exam"><i class="fa-solid fa-stethoscope mr-1"></i> Examen clínico</button>
 <button type="button" onclick="focusClinicalSection('odontogram')" class="shrink-0 px-3 py-2 rounded-lg bg-sky-50 text-sky-700 text-xs font-semibold hover:bg-sky-100" data-clinical-nav="odontogram" aria-label="Ir a odontogram"><i class="fa-solid fa-teeth mr-1"></i> Odontograma</button>
-<button type="button" onclick="focusClinicalSection('budget')" class="shrink-0 px-3 py-2 rounded-lg bg-violet-50 text-violet-700 text-xs font-semibold hover:bg-violet-100" data-clinical-nav="budget" aria-label="Ir a budget"><i class="fa-solid fa-file-invoice-dollar mr-1"></i> Presupuesto</button>
+<button type="button" onclick="switchTab('budget')" class="shrink-0 px-3 py-2 rounded-lg bg-violet-50 text-violet-700 text-xs font-semibold hover:bg-violet-100" data-clinical-nav="budget" aria-label="Ir a budget"><i class="fa-solid fa-file-invoice-dollar mr-1"></i> Presupuesto</button>
 </div></div>
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6" id="viewClinical">
 <!-- PANEL IZQUIERDO: ANAMNESIS & DATOS -->
@@ -1019,15 +1019,7 @@
 <!-- ÁREA DE IMPRESIÓN EXCLUSIVA CONSENTIMIENTOS -->
 <div class="hidden" id="consentPrintArea"></div>
 <!-- BOTÓN FLOTANTE GUARDAR PACIENTE -->
-<div class="no-print hidden fixed bottom-6 right-6 z-40 transition-transform transform translate-y-0" id="floatingSaveBtn">
-<button class="bg-emerald-500 hover:bg-emerald-600 text-white px-5 py-4 rounded-2xl shadow-[0_10px_25px_rgba(16,185,129,0.5)] font-bold flex items-center gap-3 border-2 border-emerald-300 transition-all hover:scale-105 animate-bounce cursor-pointer" onclick="manualSavePatient()">
-<i class="fa-solid fa-floppy-disk text-2xl"></i>
-<div class="text-left">
-<span class="block text-sm leading-tight uppercase tracking-wider text-emerald-100">Click para</span>
-<span class="block text-lg leading-tight">Guardar Paciente</span>
-</div>
-</button>
-</div>
+<div class="hidden" id="floatingSaveBtn" aria-hidden="true"></div>
 <script>
         const SETTINGS_KEY = 'odontoflow_settings_local_v15';
         const CURRENT_PATIENT_KEY = 'odontoflow_current_patient_local_v15';
@@ -1243,6 +1235,7 @@
         else initializePatientWorkspace();
 
         function focusClinicalSection(section) {
+            if (section === 'budget') { switchTab('budget'); return; }
             const map = {
                 personal: 'inputPatientName',
                 medical: 'anamnesisContainer',
@@ -1280,16 +1273,21 @@
         }
         function switchTab(tabName) {
             detachPatientSections();
+            if (!['dashboard','agenda','clinical','budget','visits','loyalty','marketing'].includes(tabName)) tabName = 'dashboard';
             if (['clinical','budget','visits'].includes(tabName)) renderActivePatientWorkspace();
-            ['viewDashboard','viewAgenda','viewLoyalty','viewClinical','viewBudget','viewVisits'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
-            const floatingSaveBtn = document.getElementById('floatingSaveBtn');
-            if (floatingSaveBtn) floatingSaveBtn.classList.toggle('hidden', tabName !== 'clinical');
-            if (tabName === 'dashboard') { updateDashboardData(); document.getElementById('viewDashboard').classList.remove('hidden'); }
-            else if (tabName === 'agenda') { renderAppointmentsList(); document.getElementById('viewAgenda').classList.remove('hidden'); }
-            else if (tabName === 'budget') { document.getElementById('viewBudget').classList.remove('hidden'); renderBudgetTable(); updateTotals(); renderSavedBudgets(); }
-            else if (tabName === 'visits') { document.getElementById('viewVisits').classList.remove('hidden'); ofRenderVisits(); }
-            else if (tabName === 'loyalty' || tabName === 'marketing') { document.getElementById('viewLoyalty').classList.remove('hidden'); showLoyaltySection(tabName === 'marketing' ? 'marketing' : 'retention'); }
-            else { document.getElementById('viewClinical').classList.remove('hidden'); }
+            const views = ['viewDashboard','viewAgenda','viewLoyalty','viewClinical','viewBudget','viewVisits'];
+            views.forEach(id => { const el=document.getElementById(id); if(el){ el.classList.add('hidden'); el.style.setProperty('display','none','important'); }});
+            const activePatient = document.getElementById('activePatientWorkspace');
+            const sectionNav = document.getElementById('clinicalSectionNav');
+            [activePatient,sectionNav].forEach(el => { if(el){ el.classList.toggle('hidden',tabName!=='clinical'); el.style.setProperty('display',tabName==='clinical'?'block':'none','important'); }});
+            const activate = (id, display='block') => { const el=document.getElementById(id); if(el){el.classList.remove('hidden');el.style.setProperty('display',display,'important');} };
+            if (tabName === 'dashboard') { updateDashboardData(); activate('viewDashboard'); }
+            else if (tabName === 'agenda') { renderAppointmentsList(); activate('viewAgenda'); }
+            else if (tabName === 'budget') { activate('viewBudget'); renderBudgetTable(); updateTotals(); renderSavedBudgets(); }
+            else if (tabName === 'visits') { activate('viewVisits'); ofRenderVisits(); }
+            else if (tabName === 'loyalty' || tabName === 'marketing') { activate('viewLoyalty'); showLoyaltySection(tabName === 'marketing' ? 'marketing' : 'retention'); }
+            else activate('viewClinical','grid');
+            window.scrollTo({top:0,behavior:'auto'});
         }
         window.addEventListener('dentiapp:datachange', (event) => { if (['patients','appointments','budgets'].includes(event.detail?.store) && !document.getElementById('viewDashboard')?.classList.contains('hidden')) updateDashboardData(); });
 
