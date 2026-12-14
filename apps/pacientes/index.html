@@ -49,6 +49,7 @@
         .dot-rojo { background-color: #ef4444; }
         .dot-azul { background-color: #3b82f6; }
         .dot-negro { background-color: #1e293b; }
+        .dot-gris { background-color: #9ca3af; }
         .dot-verde { background-color: #10b981; }
         .dot-morado { background-color: #a855f7; }
         .dot-amarillo { background-color: #f59e0b; }
@@ -1230,7 +1231,8 @@
             renderSavedBudgets();
             renderLoyaltyCards();
             renderMarketingCards();
-            switchTab('dashboard');
+            const requestedTab = new URLSearchParams(location.search).get('dentiTab');
+            switchTab(['agenda','clinical','loyalty','marketing'].includes(requestedTab) ? requestedTab : 'dashboard');
         });
 
         function focusClinicalSection(section) {
@@ -3004,13 +3006,13 @@
 
         // Preparador de órdenes habladas para el odontograma. No modifica nada hasta confirmar.
         window.dentiVoicePrepareOdontogram = function(rawText) {
-            const text = normalizeText(String(rawText || '')).replace(/[.,;:]/g, ' ').replace(/\\s+/g, ' ').trim();
+            const text = normalizeText(String(rawText || '')).replace(/[.,;:]/g, ' ').replace(/\s+/g, ' ').trim();
             const digitWords = {cero:'0', uno:'1', una:'1', un:'1', dos:'2', tres:'3', cuatro:'4', cinco:'5', seis:'6', siete:'7', ocho:'8', nueve:'9'};
-            const toothMatch = text.match(/(?:pieza|diente)\\s+(\\d{2}|\\d\\s+\\d|cero|uno|una|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve)(?:\\s+(cero|uno|una|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve))?/);
+            const toothMatch = text.match(/(?:pieza|diente)\s+(\d{2}|\d\s+\d|cero|uno|una|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve)(?:\s+(cero|uno|una|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve))?/);
             if (!toothMatch) return {ok:false,message:'No identifiqué la pieza dental. Di, por ejemplo: pieza uno seis, caries.'};
             let toothText = toothMatch[1].trim();
             if (digitWords[toothText] !== undefined) toothText = digitWords[toothText] + (digitWords[toothMatch[2]] || '');
-            else toothText = toothText.replace(/\\s+/g,'');
+            else toothText = toothText.replace(/\s+/g,'');
             const tooth = parseInt(toothText,10);
             const allTeeth = [...adultUpper,...adultLower,...childUpper,...childLower];
             if (!allTeeth.includes(tooth)) return {ok:false,message:'La numeración '+toothText+' no corresponde a una pieza FDI válida.'};
@@ -3414,7 +3416,7 @@ async function ofImportBackup(b){const previous={};BACKUP_STORAGE_KEYS.forEach(k
 </script><script src="../../core/denti-db.js"></script>
 <script src="../../core/denti-context.js"></script>
 <script>
-(function(){const tab=new URLSearchParams(location.search).get('dentiTab');if(!tab)return;const activate=()=>{if(typeof window.switchTab==='function'){window.switchTab(tab);return;}setTimeout(activate,180);};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',activate,{once:true});else activate();})();
+
 </script>
 <script src="../../core/denti-voice.js"></script>
 </body>
