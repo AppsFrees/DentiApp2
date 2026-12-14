@@ -75,3 +75,15 @@ body.app-gestion .modal,body.app-gestion [role=dialog]{backdrop-filter:blur(5px)
 @keyframes dnEnter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 @media(max-width:640px){body.app-gestion main{padding-left:12px;padding-right:12px}body.app-gestion>header{border-radius:0 0 18px 18px}body.app-gestion button{min-height:40px}}
 @media(prefers-reduced-motion:reduce){.dn-page-enter{animation:none}}
+
+/* Pantallas de historial y auditoría: misma jerarquía visual del panel */
+body.app-shell{background:#f4f8fb;color:#183247;font-family:var(--dn-body)}
+body.app-shell>header{background:linear-gradient(120deg,#102b46,#176b9b);box-shadow:0 8px 24px rgba(16,43,70,.12)}
+body.app-shell main{max-width:1240px}
+body.app-shell .panel{border:1px solid #dce7ed;border-radius:18px;box-shadow:0 8px 28px rgba(16,43,70,.06)}
+body.app-shell h1,body.app-shell h2{font-family:var(--dn-head);letter-spacing:-.02em}
+body.app-shell input,body.app-shell select{min-height:40px;border-radius:11px}
+body.app-shell .btn{border-radius:11px;background:#176b9b;box-shadow:0 3px 8px rgba(23,107,155,.12)}
+body.app-shell nav a{border-radius:10px;transition:background .16s ease}
+body.app-shell nav a:hover{background:#ffffff30}
+body.app-shell .empty{border-radius:14px;background:#f7fbfd}
