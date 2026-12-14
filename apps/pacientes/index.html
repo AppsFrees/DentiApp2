@@ -777,9 +777,9 @@
 </div>
 </div>
 </div>
-</main>
 <div id="viewBudget" class="hidden space-y-4 no-print"><div class="flex items-center justify-between flex-wrap gap-2"><div><h2 class="text-lg font-bold text-slate-800">Presupuestos</h2><p class="text-xs text-slate-500">Gestión de presupuestos del paciente activo.</p></div><button type="button" onclick="switchTab('clinical')" class="text-xs text-indigo-700 font-semibold">Volver a ficha clínica</button></div><div id="budgetSectionHost"></div></div>
 <div id="viewVisits" class="hidden space-y-4 no-print"><div class="flex items-center justify-between flex-wrap gap-2"><div><h2 class="text-lg font-bold text-slate-800">Historial de tratamientos realizados</h2><p class="text-xs text-slate-500">Consulta y registra los tratamientos del paciente activo.</p></div><button type="button" onclick="switchTab('clinical')" class="text-xs text-indigo-700 font-semibold">Volver a ficha clínica</button></div><div id="visitHistoryHost"></div></div>
+</main>
 <!-- MODAL NUEVA CITA -->
 <div class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4" id="newAppointmentModal">
 <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
@@ -1222,7 +1222,7 @@
         const childUpper = [55, 54, 53, 52, 51, 61, 62, 63, 64, 65];
         const childLower = [85, 84, 83, 82, 81, 71, 72, 73, 74, 75];
 
-        window.addEventListener('DOMContentLoaded', () => {
+        function initializePatientWorkspace() {
             loadSettingsFromStorage();
             loadLoyaltyConfigFromStorage();
             loadMarketingConfigFromStorage();
@@ -1238,7 +1238,9 @@
             renderMarketingCards();
             const requestedTab = new URLSearchParams(location.search).get('dentiTab');
             switchTab(['agenda','clinical','loyalty','marketing','budget','visits'].includes(requestedTab) ? requestedTab : 'dashboard');
-        });
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initializePatientWorkspace, { once: true });
+        else initializePatientWorkspace();
 
         function focusClinicalSection(section) {
             const map = {
@@ -2677,14 +2679,21 @@
         }
 
         function addBudgetItem() {
+            if (!patientData || typeof patientData !== 'object') {
+                showAlert('Selecciona un paciente', 'Abre o registra un paciente antes de agregar tratamientos al presupuesto.');
+                return;
+            }
+            if (!Array.isArray(patientData.budgetItems)) patientData.budgetItems = [];
+            const firstTariff = Array.isArray(appSettings.tariffs) && appSettings.tariffs.length ? appSettings.tariffs[0] : null;
             patientData.budgetItems.push({
-                id: 'b_' + Date.now(),
-                description: appSettings.tariffs.length > 0 ? appSettings.tariffs[0].name : 'Tratamiento Dental',
+                id: 'b_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
+                description: firstTariff ? firstTariff.name : 'Tratamiento Dental',
                 qty: 1,
-                price: appSettings.tariffs.length > 0 ? appSettings.tariffs[0].price : 0
+                price: firstTariff ? Number(firstTariff.price) || 0 : 0
             });
             renderBudgetTable();
             updateTotals();
+            if (typeof savePatientData === 'function') savePatientData();
         }
 
         function removeBudgetItem(id) {
