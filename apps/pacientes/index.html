@@ -2548,6 +2548,7 @@
             const stateObj = appSettings.clinicalStates.find(s => s.id === stateRecord.stateId) || appSettings.clinicalStates[appSettings.clinicalStates.length - 1];
             const colorConfig = COLOR_OPTIONS.find(c => c.id === stateObj.color) || COLOR_OPTIONS[0];
             const isSelected = selectedToothNum === num;
+            const surfaceRecords = patientData.toothSurfaces?.[num] || {};
             const surfaceGrid = '<div class="grid grid-cols-3 grid-rows-3 gap-px w-7 h-7 sm:w-8 sm:h-8">'+'<span></span>'+surfaceFaceMini('vestibular',surfaceRecords.vestibular)+'<span></span>'+surfaceFaceMini('mesial',surfaceRecords.mesial)+surfaceFaceMini('oclusal',surfaceRecords.oclusal)+surfaceFaceMini('distal',surfaceRecords.distal)+'<span></span>'+surfaceFaceMini('palatina',surfaceRecords.palatina)+'<span></span></div>';
 
             const wrap = document.createElement('div');
@@ -3066,7 +3067,7 @@
             const digitPattern = '(?:\\d|cero|uno|una|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve)';
             const toothMatch = text.match(new RegExp('(?:pieza|diente|empieza)\\s+(' + digitPattern + '(?:\\s+' + digitPattern + '){0,2})'));
             if (!toothMatch) return {ok:false,message:'No identifiqué la pieza dental. Prueba «pieza 45», «pieza cuatro cinco» o «pieza cuatro ocho».'};
-            let toothText = toothMatch[1].trim().split(/\\s+/).map(token=>digitWords[token]??token).join('');
+            let toothText = toothMatch[1].trim().split(/\s+/).map(token=>digitWords[token]??token).join('');
             if (toothText.length===3 && toothText[0]===toothText[1]) toothText=toothText.slice(1);
             if (toothText.length!==2) return {ok:false,message:'El número FDI debe tener dos dígitos. Di «pieza cuatro cinco» para la 45.'};
             const tooth = parseInt(toothText,10);
@@ -3124,13 +3125,14 @@
 
         // Permite dictar varias piezas: "pieza 16 caries y pieza 17 endodoncia en buen estado".
         window.dentiVoicePrepareOdontogramBatch = function(rawText) {
-            let text = normalizeText(String(rawText || '')).replace(/[.,;:]/g, ' ').replace(/\s+/g, ' ').trim();
+            let text = normalizeText(String(rawText || '')).replace(/[.,;:]/g, ' ').replace(/\s+/g, ' ').trim().replace(/\bempieza\s+/g, 'pieza ');
             // Algunos reconocedores transcriben «en pieza 42» como «empieza 42».
             // También aceptamos diagnóstico primero: «caries en pieza 42» o «caries empieza 42».
             if (!/\b(?:pieza|diente)\s+/.test(text)) {
                 const digitWords = {cero:'0',uno:'1',una:'1',un:'1',dos:'2',tres:'3',cuatro:'4',cinco:'5',seis:'6',siete:'7',ocho:'8',nueve:'9'};
-                const diagnosisFirst = text.match(/^(.*?)(?:\s+)(?:en\s+)?(?:la\s+)?(?:pieza|diente|empieza)\s+(.+?)\s*$/);
-                if (diagnosisFirst && diagnosisFirst[1].trim()) { let digits=diagnosisFirst[2].trim().split(/\s+/).map(t=>digitWords[t]??t).join(''); if(digits.length===3&&digits[0]===digits[1])digits=digits.slice(1); if(/^\d{2}$/.test(digits))text='pieza '+digits+' '+diagnosisFirst[1].trim(); }
+                const spokenDigit = '(?:\\d|cero|uno|una|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve)';
+                const diagnosisFirst = text.match(/^(.*?)(?:\s+)(?:en\s+)?(?:la\s+)?(?:pieza|diente|empieza)\s+((?:\d|cero|uno|una|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve)(?:\s+(?:\d|cero|uno|una|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve)){0,2})(?:\s|$)/);
+                if (diagnosisFirst && diagnosisFirst[1].trim()) { let digits=diagnosisFirst[2].trim().split(/\s+/).map(t=>digitWords[t]??t).join(''); if(digits.length===3&&digits[0]===digits[1])digits=digits.slice(1); if(/^\d{2}$/.test(digits))text='pieza '+digits+' '+diagnosisFirst[1].trim()+' '+text.slice(diagnosisFirst[0].length).trim(); }
             }
             const starts = [...text.matchAll(/\b(?:pieza|diente)\s+/g)].map(m => m.index);
             if (!starts.length) return {ok:false,message:'Indica cada pieza con su número FDI y su condición.'};
