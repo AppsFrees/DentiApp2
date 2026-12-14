@@ -732,6 +732,7 @@
 <thead>
 <tr class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200 text-[11px]">
 <th class="py-2 px-3">Tratamiento / Concepto</th>
+<th class="py-2 px-3 text-center w-24">Pieza(s) FDI</th>
 <th class="py-2 px-3 text-center w-20">Cant.</th>
 <th class="py-2 px-3 text-right w-28">Precio (<span class="currencySymbolDisplay">$</span>)</th>
 <th class="py-2 px-3 text-right w-28">Total (<span class="currencySymbolDisplay">$</span>)</th>
@@ -2654,7 +2655,7 @@
                     <td class="py-2.5 px-3 font-medium text-slate-800">${f.stateName}</td>
                     <td class="py-2.5 px-3 text-slate-500">${f.note || '-'}</td>
                     <td class="py-2.5 px-3 text-center no-print">
-                        <button onclick="transferFindingToBudget('${f.stateName}')" class="text-[10px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold px-2 py-1 rounded-md cursor-pointer transition">
+                        <button onclick="transferFindingToBudget('${f.stateName}', '${f.tooth}')" class="text-[10px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold px-2 py-1 rounded-md cursor-pointer transition">
                             + A Presupuesto
                         </button>
                     </td>
@@ -2663,17 +2664,21 @@
             });
         }
 
-        function transferFindingToBudget(treatmentName) {
+        function transferFindingToBudget(treatmentName, toothNumber) {
             const tariff = appSettings.tariffs.find(t => t.name.toLowerCase() === treatmentName.toLowerCase());
+            const tooth = String(toothNumber || selectedToothNum || '').trim();
+            if (!Array.isArray(patientData.budgetItems)) patientData.budgetItems = [];
             patientData.budgetItems.push({
-                id: 'b_' + Date.now(),
+                id: 'b_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
                 description: treatmentName,
+                toothNumbers: tooth,
                 qty: 1,
                 price: tariff ? tariff.price : 0
             });
             renderBudgetTable();
             updateTotals();
-            showAlert("Agregado a Presupuesto", `Se agregó "${treatmentName}" al presupuesto.`);
+            if (typeof savePatientData === 'function') savePatientData();
+            showAlert("Agregado a Presupuesto", `Se agregó "${treatmentName}" para la pieza ${tooth ? '#' + tooth : 'sin pieza asignada'} al presupuesto.`);
         }
 
         function addBudgetItem() {
@@ -2705,7 +2710,7 @@
             tbody.innerHTML = '';
 
             if (patientData.budgetItems.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-slate-400 italic">No hay tratamientos en el presupuesto.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-slate-400 italic">No hay tratamientos en el presupuesto.</td></tr>`;
                 return;
             }
 
@@ -2726,6 +2731,9 @@
                             <input type="text" value="${escapeHtml(item.description)}" oninput="updateBudgetItemDesc('${item.id}', this.value)" class="w-full border border-slate-200 rounded-md p-1 text-xs font-semibold">
                             
                         </div>
+                    </td>
+                    <td class="py-2 px-3 text-center">
+                        <input type="text" value="${escapeHtml(item.toothNumbers || '')}" oninput="updateBudgetItemTeeth('${item.id}', this.value)" placeholder="Ej. 16, 17" aria-label="Piezas FDI del tratamiento" class="w-20 text-center border border-sky-200 bg-sky-50 rounded-md p-1 text-xs font-semibold">
                     </td>
                     <td class="py-2 px-3 text-center">
                         <input type="number" min="1" value="${item.qty}" oninput="updateBudgetItemQty('${item.id}', this.value)" class="w-14 text-center border border-slate-300 rounded-md p-1 text-xs font-semibold">
