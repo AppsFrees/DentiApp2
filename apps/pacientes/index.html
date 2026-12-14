@@ -3356,6 +3356,9 @@ async function ofImportBackup(b){const previous={};BACKUP_STORAGE_KEYS.forEach(k
 (()=>{const role=DentiAccess.get(),label=DentiAccess.label(role),desc={admin:'Acceso administrativo completo en este dispositivo.',dentist:'Acceso clínico para gestionar pacientes, análisis y tratamientos.',assistant:'Consulta de fichas e historial y gestión de citas; sin edición clínica ni presupuestos.'};const a=document.getElementById('dentiRoleLabel'),b=document.getElementById('dentiRoleDescription');if(a)a.textContent=label;if(b)b.textContent=' · '+desc[role];})();
 </script><script src="../../core/denti-db.js"></script>
 <script src="../../core/denti-context.js"></script>
+<script>
+(function(){const tab=new URLSearchParams(location.search).get('dentiTab');if(!tab)return;const activate=()=>{if(typeof window.switchTab==='function'){window.switchTab(tab);return;}setTimeout(activate,180);};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',activate,{once:true});else activate();})();
+</script>
 <script src="../../core/denti-voice.js"></script>
 </body>
 </html>
