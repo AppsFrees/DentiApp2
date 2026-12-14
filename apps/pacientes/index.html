@@ -1408,7 +1408,7 @@
 
         function updatePillarField(pIdx, field, value) { if (loyaltyConfig[pIdx]) loyaltyConfig[pIdx][field] = value; }
         function addNewLoyaltyPillar() { const id = loyaltyConfig.reduce((max, item) => Math.max(max, Number(item.id) || 0), 0) + 1; loyaltyConfig.push({ id, name: `${id}. Nuevo pilar de fidelización`, badge: 'Personalizado', imageUrl: '', templates: ['¡Hola [PATIENT_NAME]! Tenemos una novedad de [CLINIC_NAME] para usted.'] }); openLoyaltyManagerModal(); }
-        function deleteLoyaltyPillar(pIdx) { const item = loyaltyConfig[pIdx]; if (!item) return; showConfirmModal('Eliminar pilar', `¿Desea eliminar “${item.name || 'este pilar'}”?`, () => { loyaltyConfig.splice(pIdx, 1); openLoyaltyManagerModal(); }); }
+        function deleteLoyaltyPillar(pIdx) {if(!DentiAccess.require('settings','update'))return; const item = loyaltyConfig[pIdx]; if (!item) return; showConfirmModal('Eliminar pilar', `¿Desea eliminar “${item.name || 'este pilar'}”?`, () => { loyaltyConfig.splice(pIdx, 1); openLoyaltyManagerModal(); }); }
 
         function saveLoyaltyCustomizations() {if(!DentiAccess.require('settings','update'))return;
             saveLoyaltyConfigToStorage();
@@ -1586,7 +1586,7 @@
 
         function updateMktField(pIdx, field, value) { if (marketingConfig[pIdx]) marketingConfig[pIdx][field] = value; }
         function addNewMarketingCampaign() { const id = marketingConfig.reduce((max, item) => Math.max(max, Number(item.id) || 0), 0) + 1; marketingConfig.push({ id, name: `${id}. Nueva campaña de marketing`, badge: 'Personalizada', imageUrl: '', templates: ['¡Hola [PATIENT_NAME]! Conozca esta promoción especial de [CLINIC_NAME].'] }); openMarketingManagerModal(); }
-        function deleteMarketingCampaign(pIdx) { const item = marketingConfig[pIdx]; if (!item) return; showConfirmModal('Eliminar campaña', `¿Desea eliminar “${item.name || 'esta campaña'}”?`, () => { marketingConfig.splice(pIdx, 1); openMarketingManagerModal(); }); }
+        function deleteMarketingCampaign(pIdx) {if(!DentiAccess.require('settings','update'))return; const item = marketingConfig[pIdx]; if (!item) return; showConfirmModal('Eliminar campaña', `¿Desea eliminar “${item.name || 'esta campaña'}”?`, () => { marketingConfig.splice(pIdx, 1); openMarketingManagerModal(); }); }
 
         function saveMarketingCustomizations() {if(!DentiAccess.require('settings','update'))return;
             saveMarketingConfigToStorage();
@@ -2586,7 +2586,7 @@
             document.getElementById('inputToothNote').value = toothRecord.note || '';
         }
 
-        function saveToothNote() {
+        function saveToothNote() {if(!DentiAccess.require('clinical','update'))return;
             if (!selectedToothNum) { showAlert("Selección Requerida", "Seleccione una pieza dental."); return; }
             const noteText = document.getElementById('inputToothNote').value;
             if (patientData.toothStates[selectedToothNum]) {
@@ -3098,7 +3098,7 @@
             renderSettingsStatesList();
         }
 
-        function deleteClinicalStateSetting(idx) {
+        function deleteClinicalStateSetting(idx) {if(!DentiAccess.require('settings','update'))return;
             if (appSettings.clinicalStates.length <= 1) { showAlert("Aviso", "Debe mantener al menos un estado."); return; }
             appSettings.clinicalStates.splice(idx, 1);
             renderSettingsStatesList();
@@ -3124,7 +3124,7 @@
             renderSettingsTariffsList();
         }
 
-        function deleteTariffSetting(idx) {
+        function deleteTariffSetting(idx) {if(!DentiAccess.require('settings','update'))return;
             appSettings.tariffs.splice(idx, 1);
             renderSettingsTariffsList();
         }
@@ -3158,7 +3158,7 @@
             });
         }
 
-        function confirmResetPatient() {
+        function confirmResetPatient() {if(!DentiAccess.require('patients','delete'))return;
             showConfirmModal("Nuevo Paciente", "¿Crear un nuevo paciente y limpiar la pantalla?", () => {
                 initEmptyPatient();
                 executeStorageSave();
