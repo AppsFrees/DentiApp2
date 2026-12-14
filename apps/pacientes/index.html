@@ -3060,6 +3060,27 @@
             }};
         };
 
+
+        // Permite dictar varias piezas: "pieza 16 caries y pieza 17 endodoncia en buen estado".
+        window.dentiVoicePrepareOdontogramBatch = function(rawText) {
+            const text = normalizeText(String(rawText || '')).replace(/[.,;:]/g, ' ').replace(/\\s+/g, ' ').trim();
+            const starts = [...text.matchAll(/\\b(?:pieza|diente)\\s+/g)].map(m => m.index);
+            if (!starts.length) return {ok:false,message:'Indica cada pieza con su número FDI y su condición.'};
+            const chunks = starts.map((start, i) => text.slice(start, starts[i+1] ?? text.length).replace(/\\s+(?:y luego|luego|despues|después|y ademas|ademas)\\s*$/,'').trim());
+            const prepared = [];
+            for (const chunk of chunks) {
+                const result = window.dentiVoicePrepareOdontogram(chunk);
+                if (!result || !result.ok) return {ok:false,message:result?.message || 'No pude interpretar todas las piezas. No se modificó el odontograma.'};
+                prepared.push(result);
+            }
+            const summary = prepared.map(x => x.message.replace(/^Voy a registrar /,'')).join('; ');
+            return {
+                ok:true,
+                message: prepared.length===1 ? prepared[0].message : 'Registraré '+prepared.length+' piezas: '+summary+'.',
+                commit: () => { prepared.forEach(item => item.commit()); }
+            };
+        };
+
         function openPatientListModal() {
             document.getElementById('patientListModal').classList.remove('hidden');
             document.getElementById('patientListModal').classList.add('flex');
