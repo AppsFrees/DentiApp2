@@ -76,7 +76,7 @@
 <i class="fa-solid fa-chart-pie"></i>
 <span data-primary-nav="true">Panel</span>
 </button>
-<button class="bg-indigo-800 hover:bg-indigo-900 text-white text-xs px-3.5 py-2 rounded-xl font-medium transition flex items-center gap-1.5 shadow-xs cursor-pointer" onclick="switchTab('clinical')">
+<button class="bg-indigo-800 hover:bg-indigo-900 text-white text-xs px-3.5 py-2 rounded-xl font-medium transition flex items-center gap-1.5 shadow-xs cursor-pointer" onclick="switchTab('patients')">
 <i class="fa-solid fa-notes-medical"></i>
 <span data-primary-nav="true">Ficha clínica</span>
 </button>
@@ -100,10 +100,7 @@
 <i class="fa-solid fa-sliders"></i>
 <span>Configuración</span>
 </button>
-<button class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-3 py-2 rounded-xl font-medium transition flex items-center gap-1.5 shadow-xs cursor-pointer" onclick="confirmResetPatient()" data-permission="patients:delete">
-<i class="fa-solid fa-plus"></i>
-<span>Nuevo paciente</span>
-</button>
+
 <a href="../../index.html" class="bg-slate-700 hover:bg-slate-800 text-white text-xs px-3.5 py-2 rounded-xl font-medium transition inline-flex items-center gap-1.5 shadow-xs">
 <i class="fa-solid fa-house"></i><span>Inicio</span>
 </a>
@@ -111,6 +108,7 @@
 </header>
 <main class="flex-1 max-w-7xl w-full mx-auto p-3 md:p-6 overflow-y-auto">
 <div id="dentiRoleNotice" class="mb-4 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-xs text-sky-900 flex flex-wrap items-center justify-between gap-2"><span><strong id="dentiRoleLabel">Perfil de trabajo</strong><span id="dentiRoleDescription"> · Permisos aplicados a las acciones disponibles.</span></span><a href="../../index.html" class="font-bold underline">Cambiar perfil</a></div>
+<div class="hidden space-y-5 no-print" id="viewPatientDirectory"><div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm"><div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4"><div><h2 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-folder-open text-indigo-600 mr-2"></i>Fichas clínicas registradas</h2><p class="text-xs text-slate-500 mt-1">Busca un paciente para abrir su historia clínica o registra uno nuevo.</p></div><button type="button" onclick="createNewPatientFromDirectory()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm px-4 py-2.5 rounded-xl font-bold shadow-sm"><i class="fa-solid fa-user-plus mr-2"></i>Agregar nuevo paciente</button></div><div class="relative mb-3"><i class="fa-solid fa-search absolute left-3 top-3 text-slate-400 text-sm"></i><input id="patientDirectorySearch" type="search" oninput="filterPatientDirectory(this.value)" placeholder="Buscar por nombre, DNI, teléfono o número de HC..." class="w-full border border-slate-300 rounded-xl pl-9 pr-3 py-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500"></div><div class="flex justify-between items-center mb-2"><span class="text-xs text-slate-500">Pacientes registrados</span><span id="patientDirectoryCount" class="text-xs font-bold text-indigo-700">0 pacientes</span></div><div id="patientDirectoryContainer" class="space-y-2"></div></div></div>
 <!-- VISTA 1: DASHBOARD DE CONTROL -->
 <div class="hidden space-y-6 no-print" id="viewDashboard">
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -1221,7 +1219,7 @@
             renderLoyaltyCards();
             renderMarketingCards();
             const requestedTab = new URLSearchParams(location.search).get('dentiTab');
-            switchTab(['agenda','clinical','loyalty','marketing','budget','visits'].includes(requestedTab) ? requestedTab : 'dashboard');
+            switchTab(requestedTab === 'clinical' ? 'patients' : (['agenda','patients','loyalty','marketing','budget','visits'].includes(requestedTab) ? requestedTab : 'dashboard'));
         }
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initializePatientWorkspace, { once: true });
         else initializePatientWorkspace();
@@ -1265,15 +1263,16 @@
         }
         function switchTab(tabName) {
             detachPatientSections();
-            if (!['dashboard','agenda','clinical','budget','visits','loyalty','marketing'].includes(tabName)) tabName = 'dashboard';
+            if (!['dashboard','agenda','patients','clinical','budget','visits','loyalty','marketing'].includes(tabName)) tabName = 'dashboard';
             if (['clinical','budget','visits'].includes(tabName)) renderActivePatientWorkspace();
-            const views = ['viewDashboard','viewAgenda','viewLoyalty','viewClinical','viewBudget','viewVisits'];
+            const views = ['viewDashboard','viewAgenda','viewPatientDirectory','viewLoyalty','viewClinical','viewBudget','viewVisits'];
             views.forEach(id => { const el=document.getElementById(id); if(el){ el.classList.add('hidden'); el.style.setProperty('display','none','important'); }});
             const activePatient = document.getElementById('activePatientWorkspace');
             const sectionNav = document.getElementById('clinicalSectionNav');
             [activePatient,sectionNav].forEach(el => { if(el){ el.classList.toggle('hidden',tabName!=='clinical'); el.style.setProperty('display',tabName==='clinical'?'block':'none','important'); }});
             const activate = (id, display='block') => { const el=document.getElementById(id); if(el){el.classList.remove('hidden');el.style.setProperty('display',display,'important');} };
             if (tabName === 'dashboard') { updateDashboardData(); activate('viewDashboard'); }
+            else if (tabName === 'patients') { activate('viewPatientDirectory'); renderPatientDirectory(getMasterPatientsList()); }
             else if (tabName === 'agenda') { renderAppointmentsList(); activate('viewAgenda'); }
             else if (tabName === 'budget') { activate('viewBudget'); renderBudgetTable(); updateTotals(); renderSavedBudgets(); }
             else if (tabName === 'visits') { activate('viewVisits'); ofRenderVisits(); }
@@ -3103,6 +3102,39 @@
                 commit: () => { prepared.forEach(item => item.commit()); }
             };
         };
+
+        function renderPatientDirectory(list) {
+            const container=document.getElementById('patientDirectoryContainer');
+            if(!container)return;
+            container.innerHTML='';
+            const count=document.getElementById('patientDirectoryCount');
+            if(count)count.textContent=list.length+' paciente'+(list.length===1?'':'s');
+            if(!list.length){container.innerHTML='<div class="text-center py-10 text-slate-400"><i class="fa-solid fa-folder-open text-3xl mb-2"></i><p class="text-sm font-semibold">No hay fichas que mostrar</p><p class="text-xs mt-1">Registra un paciente nuevo o cambia tu búsqueda.</p></div>';return;}
+            list.forEach(p=>{
+                const card=document.createElement('div');
+                card.className='flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50/50';
+                const info=document.createElement('div');info.className='min-w-0';
+                const name=document.createElement('p');name.className='font-bold text-sm text-slate-800';name.textContent=p.name||'Sin nombre';
+                const meta=document.createElement('p');meta.className='text-xs text-slate-500 mt-1';meta.textContent=[p.id,p.dni?'DNI: '+p.dni:'',p.phone?'Tel.: '+p.phone:''].filter(Boolean).join(' · ');
+                info.append(name,meta);
+                const open=document.createElement('button');open.type='button';open.className='bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-lg';open.textContent='Abrir ficha';open.addEventListener('click',()=>loadPatientFromLocal(p.id));
+                card.append(info,open);container.appendChild(card);
+            });
+        }
+        function filterPatientDirectory(term) {
+            const q=normalizeText(String(term||'').trim());
+            const list=getMasterPatientsList().filter(p=>[p.name,p.id,p.dni,p.phone].some(v=>normalizeText(String(v||'')).includes(q)));
+            renderPatientDirectory(list);
+        }
+        function createNewPatientFromDirectory() {
+            initEmptyPatient();
+            executeStorageSave();
+            selectedToothNum=null;
+            updatePatientUIFields();
+            renderArches();renderFindingsTable();renderBudgetTable();updateTotals();
+            switchTab('clinical');
+            window.scrollTo({top:0,behavior:'auto'});
+        }
 
         function openPatientListModal() {
             document.getElementById('patientListModal').classList.remove('hidden');
