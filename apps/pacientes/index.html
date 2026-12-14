@@ -3374,37 +3374,18 @@
                 return;
             }
 
-            // Enlaces oficiales de Click to Chat: el número va sin +, espacios ni guiones.
             const encodedText = encodeURIComponent(message || '');
-            const webUrl = 'https://wa.me/' + phone + '?text=' + encodedText;
-            const apiUrl = 'https://api.whatsapp.com/send?phone=' + phone + '&text=' + encodedText;
-
-            const ua = navigator.userAgent || '';
-            const isAndroid = /Android/i.test(ua);
-            const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
-
-            if (isAndroid) {
-                // Pregunta qué edición abrir, porque el dispositivo tiene Messenger y Business.
-                // Cada Intent apunta al paquete elegido y conserva el número y el mensaje.
-                const useBusiness = window.confirm(
-                    '¿Deseas abrir WhatsApp Business?\\n\\nAceptar: WhatsApp Business\\nCancelar: WhatsApp Messenger'
-                );
-                const packageName = useBusiness ? 'com.whatsapp.w4b' : 'com.whatsapp';
-                const intentUrl = 'intent://send?phone=' + phone +
-                    '&text=' + encodedText +
-                    '#Intent;scheme=whatsapp;action=android.intent.action.VIEW;' +
-                    'category=android.intent.category.BROWSABLE;package=' + packageName +
-                    ';S.browser_fallback_url=' + encodeURIComponent(apiUrl) + ';end';
-                window.location.href = intentUrl;
-                return;
-            }
+            // Usar el enlace HTTPS oficial de Click to Chat. Android puede resolver
+            // este App Link hacia WhatsApp Messenger o Business sin un Intent manual.
+            const chatUrl = 'https://api.whatsapp.com/send?phone=' + phone + '&text=' + encodedText;
+            const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
 
             if (isMobile) {
-                window.location.href = webUrl;
+                window.location.assign(chatUrl);
                 return;
             }
 
-            const popup = window.open(webUrl, '_blank');
+            const popup = window.open(chatUrl, '_blank');
             if (!popup) {
                 showAlert('No se pudo abrir WhatsApp', 'El navegador bloqueó la ventana emergente. Permite las ventanas emergentes o abre WhatsApp Web manualmente.');
             } else {
