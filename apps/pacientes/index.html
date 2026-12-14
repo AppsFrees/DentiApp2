@@ -3089,7 +3089,14 @@
             else if (has('obturacion con resina','obturacion','resina','curacion','restauracion','empaste','calza','restauracion directa')) { type='resina'; label='Restauración / obturación con resina'; }
             else if (has('corona','funda','protesis fija')) { type='corona'; label='Corona'; }
             else if (has('caries','lesion cariosa','cavidad','picadura')) { type='caries'; label='Caries'; }
-            if (!type) return {ok:false,message:'No reconocí el diagnóstico. Indica caries, endodoncia, obturación con resina, diente extraído, diente ausente, corona, pulpotomía, pulpectomía, sellante o remanente radicular.'};
+            if (!type) return {ok:true,message:'Seleccionaré la pieza dental '+tooth+'.',commit:()=>{
+                if (window.DentiAccess && !DentiAccess.require('clinical','update')) return;
+                setDentitionType(isChild?'child':'adult');
+                selectedToothNum=tooth;
+                renderArches();
+                updateSelectedToothUI(tooth);
+                focusClinicalSection('odontogram');
+            }};
 
             let good = has('buen estado','en buen estado','esta bien','esta en buen estado','bien conservado','satisfactorio','correcto');
             const bad = has('mal estado','en mal estado','esta mal','deteriorado','defectuoso','insatisfactorio');
