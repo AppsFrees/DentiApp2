@@ -55,8 +55,8 @@ async function execute(raw){
  if(/^(cancelar|cancelar accion|no confirmar)$/.test(q)){pendingAction=null;speak('Acción cancelada.');return;}
  // Normaliza órdenes habladas con artículos y variantes naturales:
  // "abre la agenda", "Denti, abre agenda", "quiero ir a la agenda", etc.
- const routeCommand=q.replace(/^(?:por favor )?(?:abre|abrir|muestra|mostrar|entra(?:r)? a|ve a|ir a|quiero ir a|quiero abrir|accede a|acceder a)\\s+/,'')
-   .replace(/^(?:(?:el|la|los|las|un|una)\\s+)/,'').trim();
+ const routeCommand=q.replace(/^(?:por favor )?(?:abre|abrir|muestra|mostrar|entra(?:r)? a|ve a|ir a|quiero ir a|quiero abrir|accede a|acceder a)\s+/,'')
+   .replace(/^(?:(?:el|la|los|las|un|una)\s+)/,'').trim();
  const route=routes.find(r=>r.keys.some(k=>{
    const key=norm(k);
    return routeCommand===key || routeCommand.startsWith(key+' ') ||
