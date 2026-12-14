@@ -87,3 +87,43 @@ body.app-shell .btn{border-radius:11px;background:#176b9b;box-shadow:0 3px 8px r
 body.app-shell nav a{border-radius:10px;transition:background .16s ease}
 body.app-shell nav a:hover{background:#ffffff30}
 body.app-shell .empty{border-radius:14px;background:#f7fbfd}
+
+/* DentiApp2 · refinamiento global de interacción, lectura y móvil */
+:root{--dn-panel:#fff;--dn-text:#183247;--dn-muted:#657b8a;--dn-line:#dce7ed;--dn-primary:#176b9b;--dn-primary-dark:#102b46}
+:where(body.app-gestion,body.app-cefalo,body.app-ortho,body.app-shell){color:var(--dn-text)}
+:where(body.app-gestion,body.app-cefalo,body.app-ortho,body.app-shell) :focus-visible{outline:3px solid rgba(23,107,155,.38)!important;outline-offset:2px}
+:where(body.app-gestion,body.app-cefalo,body.app-ortho,body.app-shell) button,:where(body.app-gestion,body.app-cefalo,body.app-ortho,body.app-shell) a{ -webkit-tap-highlight-color:transparent}
+:where(body.app-gestion,body.app-cefalo,body.app-ortho,body.app-shell) button:not(:disabled):active{transform:translateY(1px)}
+:where(body.app-gestion,body.app-cefalo,body.app-ortho,body.app-shell) input::placeholder,:where(body.app-gestion,body.app-cefalo,body.app-ortho,body.app-shell) textarea::placeholder{color:#8aa0ad}
+:where(body.app-gestion,body.app-cefalo,body.app-ortho,body.app-shell) :where(input,select,textarea){color:var(--dn-text)}
+:where(body.app-gestion,body.app-cefalo,body.app-ortho,body.app-shell) :where(table){border-collapse:separate;border-spacing:0}
+:where(body.app-gestion,body.app-cefalo,body.app-ortho,body.app-shell) :where(img,svg,canvas){max-width:100%}
+body.app-gestion .overflow-x-auto,body.app-shell .overflow-x-auto{max-width:100%;overscroll-behavior-x:contain}
+body.app-ortho .denti-home,body.app-cefalo .denti-home,body.app-gestion .denti-home{border:1px solid rgba(16,43,70,.12)}
+body.app-ortho .denti-home:hover,body.app-cefalo .denti-home:hover,body.app-gestion .denti-home:hover{box-shadow:0 9px 22px rgba(15,41,51,.22)}
+body.app-shell .heading{gap:16px}
+body.app-shell .panel{background:var(--dn-panel)}
+body.app-shell .filters{align-items:end}
+body.app-shell .filters input:focus,body.app-shell .filters select:focus{outline:0;border-color:#6bb8d5;box-shadow:0 0 0 3px rgba(23,107,155,.14)}
+body.app-gestion .no-print button,body.app-cefalo .no-print button{min-height:40px}
+@media(max-width:760px){
+ body.app-shell main{margin:18px auto;padding:0 12px 76px}
+ body.app-shell header{padding:12px 14px}
+ body.app-shell nav{width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:3px}
+ body.app-shell nav a{white-space:nowrap;flex:0 0 auto}
+ body.app-shell .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.app-shell .heading{align-items:start;flex-direction:column}
+ body.app-ortho main,body.app-cefalo main{max-width:100%;padding-left:12px;padding-right:12px}
+ body.app-ortho .denti-home,body.app-cefalo .denti-home,body.app-gestion .denti-home{left:10px;bottom:10px}
+}
+@media(max-width:420px){
+ body.app-shell .filters{grid-template-columns:minmax(0,1fr)}
+ body.app-gestion>header{padding:12px}
+ body.app-gestion main{padding-left:10px;padding-right:10px}
+}
+@media print{
+ body.app-shell{background:#fff!important}
+ body.app-shell>header,body.app-shell nav{display:none!important}
+ body.app-shell main{max-width:none;margin:0;padding:0}
+ body.app-shell .panel{box-shadow:none;break-inside:avoid}
+}
