@@ -3371,9 +3371,24 @@
             const phone = normalizeWhatsAppPhone(rawPhone);
             if (!phone) { showAlert('Número no válido', 'Verifica el teléfono. Para Perú, ingresa el celular de 9 dígitos o el número con código internacional +51.'); return; }
             const url = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(message);
-            const popup = window.open('about:blank', '_blank');
-            if (popup) { popup.opener = null; popup.location.href = url; }
-            else showAlert('Ventana bloqueada', 'El navegador bloqueó WhatsApp. Permite las ventanas emergentes para este sitio e inténtalo nuevamente.');
+
+            // En móviles no abrir una pestaña en blanco: Safari/Chrome móvil y
+            // algunos navegadores integrados bloquean o no transfieren el enlace
+            // universal a la aplicación de WhatsApp. Navegar directamente desde
+            // el gesto del usuario permite que el sistema abra WhatsApp.
+            const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+            if (isMobile) {
+                window.location.href = url;
+                return;
+            }
+
+            // En escritorio se conserva la apertura en una pestaña nueva.
+            const popup = window.open(url, '_blank');
+            if (!popup) {
+                showAlert('No se pudo abrir WhatsApp', 'El navegador bloqueó la ventana emergente. Permite las ventanas emergentes o abre WhatsApp Web manualmente.');
+            } else {
+                popup.opener = null;
+            }
         }
 
         function sendBudgetWhatsApp() {
