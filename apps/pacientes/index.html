@@ -3084,7 +3084,13 @@
 
         // Permite dictar varias piezas: "pieza 16 caries y pieza 17 endodoncia en buen estado".
         window.dentiVoicePrepareOdontogramBatch = function(rawText) {
-            const text = normalizeText(String(rawText || '')).replace(/[.,;:]/g, ' ').replace(/\s+/g, ' ').trim();
+            let text = normalizeText(String(rawText || '')).replace(/[.,;:]/g, ' ').replace(/\s+/g, ' ').trim();
+            // Algunos reconocedores transcriben «en pieza 42» como «empieza 42».
+            // También aceptamos diagnóstico primero: «caries en pieza 42» o «caries empieza 42».
+            if (!/\b(?:pieza|diente)\s+/.test(text)) {
+                const diagnosisFirst = text.match(/^(.*?)(?:\s+)(?:en\s+)?(?:la\s+)?(?:pieza|diente|empieza)\s+(\d{2}|\d\s+\d)\s*$/);
+                if (diagnosisFirst && diagnosisFirst[1].trim()) text = 'pieza ' + diagnosisFirst[2].replace(/\s+/g, '') + ' ' + diagnosisFirst[1].trim();
+            }
             const starts = [...text.matchAll(/\b(?:pieza|diente)\s+/g)].map(m => m.index);
             if (!starts.length) return {ok:false,message:'Indica cada pieza con su número FDI y su condición.'};
             const chunks = starts.map((start, i) => text.slice(start, starts[i+1] ?? text.length).replace(/\s+(?:y luego|luego|despues|después|y ademas|ademas)\s*$/,'').trim());
