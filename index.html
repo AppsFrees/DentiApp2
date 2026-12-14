@@ -63,6 +63,8 @@ button,a{font:inherit}.layout{min-height:100vh;display:grid;grid-template-column
   <section class="lower"><div class="panel"><h2>Accesos rápidos</h2><div class="quick-list"><div class="quick"><span>＋</span> Abrir gestión de pacientes</div><div class="quick"><span>⌁</span> Iniciar un análisis ortodóntico</div><div class="quick"><span>◉</span> Abrir análisis cefalométrico</div></div></div><div class="panel"><h2>Privacidad y funcionamiento</h2><div class="notice"><b>Diseñado con enfoque Free First</b>Esta primera versión no utiliza servicios de IA ni APIs de pago. La información clínica debe manejarse con medidas de seguridad y copias de respaldo adecuadas.</div></div></section>
 </main>
 </div>
+<script src="core/denti-db.js"></script>
+<script src="core/denti-context.js"></script>
 <script src="core/denti-access.js"></script>
 <script>
 const profileSelect=document.getElementById("profileSelect");profileSelect.value=DentiAccess.get();function applyProfile(){const id=DentiAccess.get();profileSelect.value=id;document.getElementById("profileAvatar").textContent=DentiAccess.label(id).charAt(0);document.querySelectorAll("[data-access]").forEach(el=>{el.hidden=!DentiAccess.can(el.dataset.access,id);});}profileSelect.addEventListener("change",()=>{DentiAccess.set(profileSelect.value);applyProfile();});applyProfile();if(new URLSearchParams(location.search).get("access")==="denied")alert("Tu perfil actual no tiene permiso para abrir ese módulo.");
