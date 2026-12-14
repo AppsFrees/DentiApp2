@@ -49,10 +49,23 @@ async function execute(raw){
  let q=norm(raw);if(!q)return;
  const wake=q.match(/^(?:oye )?denti[ ,]*(.*)$/);if(!wake){speak('Di «Denti» seguido de tu orden.');return;}q=norm(wake[1]);if(!q){speak('Te escucho. ¿Qué necesitas?');return;}
  if(/^(confirmar|confirmar accion|confirmar accion por voz)$/.test(q)){
-  if(!pendingAction||!pendingAction.isConnected||!visible(pendingAction)){pendingAction=null;speak('No hay una acción pendiente.');return;}
-  const el=pendingAction;pendingAction=null;el.click();speak('Acción ejecutada. Verifica el resultado en pantalla.');return;
+  if(!pendingAction){speak('No hay una acción pendiente.');return;}
+  const action=pendingAction;pendingAction=null;
+  if(typeof action.run==='function'){action.run();speak('Odontograma actualizado. Revisa la pieza y guarda la historia clínica para conservar los cambios.');return;}
+  if(!action.isConnected||!visible(action)){speak('La acción ya no está disponible.');return;}
+  action.click();speak('Acción ejecutada. Verifica el resultado en pantalla.');return;
  }
  if(/^(cancelar|cancelar accion|no confirmar)$/.test(q)){pendingAction=null;speak('Acción cancelada.');return;}
+ // Las modificaciones del odontograma se preparan primero y solo se aplican al confirmar.
+ if(/(?:pieza|diente)\\s|\\b(?:caries|endodoncia|obturacion|resina|extraido|ausente|corona|pulpotomia|pulpectomia|sellante|remanente radicular)\\b/.test(q) && typeof window.dentiVoicePrepareOdontogram==='function'){
+  const prepared=window.dentiVoicePrepareOdontogram(q);
+  if(prepared&&prepared.ok){
+   pendingAction={run:prepared.commit};
+   speak(prepared.message+' Di «confirmar acción» para aplicarlo o «cancelar acción» para descartarlo.');
+   return;
+  }
+  if(prepared&&prepared.message){speak(prepared.message);return;}
+ }
  // Normaliza órdenes habladas con artículos y variantes naturales:
  // "abre la agenda", "Denti, abre agenda", "quiero ir a la agenda", etc.
  const routeCommand=q.replace(/^(?:por favor )?(?:abre|abrir|muestra|mostrar|entra(?:r)? a|ve a|ir a|quiero ir a|quiero abrir|accede a|acceder a)\s+/,'')
