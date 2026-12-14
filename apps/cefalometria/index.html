@@ -76,7 +76,24 @@
         break-inside: avoid;
       }
     }
-  </style>
+  
+    @media(max-width:700px){
+      html,body,#root{width:100%;max-width:100%;min-width:0;overflow-x:hidden}
+      #root>div{min-width:0;width:100%}
+      body.app-cefalo main{width:100%;max-width:100%;min-width:0;padding-left:12px!important;padding-right:12px!important}
+      body.app-cefalo main>*,body.app-cefalo section,body.app-cefalo article{min-width:0;max-width:100%}
+      body.app-cefalo .grid{grid-template-columns:minmax(0,1fr)!important}
+      body.app-cefalo .flex{min-width:0}
+      body.app-cefalo input,body.app-cefalo select,body.app-cefalo textarea{min-width:0;max-width:100%;font-size:16px}
+      body.app-cefalo button{max-width:100%;white-space:normal}
+      body.app-cefalo .overflow-x-auto{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+      body.app-cefalo table{min-width:560px}
+      body.app-cefalo .grid-cols-3{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+      body.app-cefalo .px-4{padding-left:12px!important;padding-right:12px!important}
+      body.app-cefalo .p-6{padding:14px!important}body.app-cefalo .p-8{padding:16px!important}
+    }
+    @media(max-width:380px){body.app-cefalo main{padding-left:8px!important;padding-right:8px!important}body.app-cefalo .grid-cols-3{grid-template-columns:minmax(0,1fr)!important}body.app-cefalo .gap-6{gap:12px!important}}
+</style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../../theme/denti-theme.css"><script src="../../core/denti-access.js"></script><script>DentiAccess.guard();</script></head>
 <body class="app-cefalo">
   <div id="root"></div>
