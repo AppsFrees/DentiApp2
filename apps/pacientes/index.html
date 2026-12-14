@@ -54,7 +54,7 @@
         .dot-morado { background-color: #a855f7; }
         .dot-amarillo { background-color: #f59e0b; }
     </style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../../theme/denti-theme.css"><style>.tooth-face-cell{display:flex;align-items:center;justify-content:center;text-align:center;border:1px solid #94a3b8;border-radius:5px;background:#fff;font-size:9px;line-height:1.1;padding:3px;min-width:0;min-height:0;color:#334155}.tooth-face-cell.tooth-face-blue{background:#2563eb;color:#fff;border-color:#1d4ed8}.tooth-face-cell.tooth-face-red{background:#dc2626;color:#fff;border-color:#b91c1c}.tooth-face-cell.tooth-face-empty:hover{background:#e2e8f0}</style></head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../../theme/denti-theme.css"><style>.tooth-surface-diagram{display:block;overflow:visible;touch-action:manipulation}.tooth-surface-diagram polygon{transition:fill .15s ease}.tooth-surface-diagram polygon[data-tooth-surface]:hover{filter:brightness(.92)}</style></head>
 <body class="app-gestion h-full flex flex-col font-sans text-slate-800 antialiased">
 <header class="no-print bg-indigo-700 text-white shadow-lg p-4 flex flex-wrap justify-between items-center gap-4">
 <div class="flex items-center space-x-3">
@@ -675,10 +675,7 @@
 </div></div>
 <div class="no-print bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
 <h3 class="text-xs font-bold mb-2">Superficies de la pieza seleccionada</h3><p class="text-[11px] text-slate-500 mb-3">Selecciona una cara para aplicar el hallazgo activo.</p>
-<div class="flex flex-col items-center gap-2" id="toothSurfaceControls"><div class="grid grid-cols-3 grid-rows-3 gap-1 w-44 h-44" aria-label="Diagrama de cinco superficies dentales">
-<span></span><button type="button" data-tooth-surface="vestibular" onclick="setToothSurface('vestibular')" class="tooth-face-cell">Vestibular</button><span></span>
-<button type="button" data-tooth-surface="mesial" onclick="setToothSurface('mesial')" class="tooth-face-cell">Mesial</button><button type="button" data-tooth-surface="oclusal" onclick="setToothSurface('oclusal')" class="tooth-face-cell">Oclusal</button><button type="button" data-tooth-surface="distal" onclick="setToothSurface('distal')" class="tooth-face-cell">Distal</button>
-<span></span><button type="button" data-tooth-surface="palatina" onclick="setToothSurface('palatina')" class="tooth-face-cell">Palatina / lingual</button><span></span></div><p class="text-[10px] text-slate-500">Selecciona la cara. Azul: buen estado · Rojo: patológico / mal estado.</p></div><p id="toothSurfaceStatus" class="text-[11px] text-slate-500 mt-2 text-center">Selecciona una superficie.</p></div>
+<div class="flex flex-col items-center gap-2" id="toothSurfaceControls"><div class="w-44 h-44 flex items-center justify-center" aria-label="Diagrama clínico de cinco superficies dentales">'+surfaceDiagram({},176,true)+'</div><div class="grid grid-cols-2 gap-x-4 gap-y-1 text-[11px] text-slate-600"><span>Vestibular</span><span>Palatina / lingual</span><span>Mesial</span><span>Distal</span><span class="col-span-2 text-center font-semibold">Oclusal / incisal</span></div><p class="text-[10px] text-slate-500">Toca directamente cada cara. Azul: buen estado · Rojo: patológico / mal estado.</p></div><p id="toothSurfaceStatus" class="text-[11px] text-slate-500 mt-2 text-center">Selecciona una superficie.</p></div>
 <!-- HALLAZGOS DEL ODONTOGRAMA -->
 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
 <div class="flex justify-between items-center mb-3">
@@ -2541,7 +2538,21 @@
             });
         }
 
-        function surfaceFaceMini(face, record) { const color=record?(record.color==='rojo'?'bg-red-500':record.color==='azul'?'bg-blue-500':'bg-slate-400'):'bg-white'; return '<span title="'+face+'" class="inline-block w-1.5 h-1.5 border border-slate-400 rounded-[2px] '+color+'"></span>'; }
+        function surfaceFill(record) { return record ? (record.color === 'rojo' ? '#dc2626' : record.color === 'azul' ? '#2563eb' : '#94a3b8') : '#ffffff'; }
+        function surfaceDiagram(records = {}, size = 32, interactive = false) {
+            const faces = [
+                ['vestibular','10,10 90,10 70,30 30,30'],
+                ['distal','90,10 90,90 70,70 70,30'],
+                ['palatina','30,70 70,70 90,90 10,90'],
+                ['mesial','10,10 30,30 30,70 10,90'],
+                ['oclusal','30,30 70,30 70,70 30,70']
+            ];
+            const paths = faces.map(([face, points]) => {
+                const action = interactive ? ' onclick="setToothSurface(\''+face+'\')" role="button" tabindex="0" style="cursor:pointer"' : '';
+                return '<polygon data-tooth-surface="'+face+'" points="'+points+'" fill="'+surfaceFill(records[face])+'" stroke="#475569" stroke-width="2" stroke-linejoin="round"'+action+'><title>'+face+'</title></polygon>';
+            }).join('');
+            return '<svg class="tooth-surface-diagram" width="'+size+'" height="'+size+'" viewBox="0 0 100 100" role="group" aria-label="Diagrama de cinco superficies dentales">'+paths+'</svg>';
+        }
 
         function createToothNode(num) {
             const stateRecord = patientData.toothStates[num] || { stateId: 'sano', note: '' };
@@ -2549,7 +2560,7 @@
             const colorConfig = COLOR_OPTIONS.find(c => c.id === stateObj.color) || COLOR_OPTIONS[0];
             const isSelected = selectedToothNum === num;
             const surfaceRecords = patientData.toothSurfaces?.[num] || {};
-            const surfaceGrid = '<div class="grid grid-cols-3 grid-rows-3 gap-px w-7 h-7 sm:w-8 sm:h-8">'+'<span></span>'+surfaceFaceMini('vestibular',surfaceRecords.vestibular)+'<span></span>'+surfaceFaceMini('mesial',surfaceRecords.mesial)+surfaceFaceMini('oclusal',surfaceRecords.oclusal)+surfaceFaceMini('distal',surfaceRecords.distal)+'<span></span>'+surfaceFaceMini('palatina',surfaceRecords.palatina)+'<span></span></div>';
+            const surfaceGrid = surfaceDiagram(surfaceRecords, 32);
 
             const wrap = document.createElement('div');
             wrap.className = `tooth-box flex flex-col items-center p-1 rounded-xl border transition cursor-pointer ${colorConfig.bgClass} ${isSelected ? 'ring-2 ring-indigo-600 scale-105 shadow-md' : 'hover:scale-102'}`;
@@ -2601,10 +2612,11 @@
             const container = document.getElementById('toothSurfaceControls'); if (!container) return;
             const labels = {mesial:'Mesial',distal:'Distal',oclusal:'Oclusal / incisal',vestibular:'Vestibular',palatina:'Palatina / lingual'};
             const records = patientData.toothSurfaces?.[selectedToothNum] || {};
-            container.querySelectorAll('[data-tooth-surface]').forEach(button => {
-                const face = button.dataset.toothSurface, record = records[face];
-                button.className = 'tooth-face-cell '+(record?(record.color==='rojo'?'tooth-face-red':'tooth-face-blue'):'tooth-face-empty');
-                button.textContent = labels[face]+(record?' · '+record.name:'');
+            container.querySelectorAll('[data-tooth-surface]').forEach(shape => {
+                const face = shape.dataset.toothSurface, record = records[face];
+                shape.setAttribute('fill', surfaceFill(record));
+                shape.setAttribute('aria-label', labels[face]+(record?' · '+record.name:' · sin registro'));
+                const title = shape.querySelector('title'); if (title) title.textContent = labels[face]+(record?' · '+record.name:'');
             });
         }
 
