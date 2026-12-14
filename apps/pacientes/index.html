@@ -2764,12 +2764,47 @@
             return { items, subtotal, discount, total: subtotal - discount };
         }
 
+        function budgetComparableSignature(record) {
+            const normalizedItems = (record.items || []).map(item => ({
+                description: String(item.description || '').trim().toLowerCase(),
+                toothNumbers: String(item.toothNumbers || '').trim(),
+                qty: Number(item.qty || 0),
+                price: Number(item.price || 0)
+            }));
+            return JSON.stringify({
+                status: record.status || 'draft',
+                currencySymbol: record.currencySymbol || 'S/',
+                discountType: record.discountType || 'fixed',
+                discountValue: Number(record.discountValue || 0),
+                total: Number(record.total || 0),
+                items: normalizedItems
+            });
+        }
+
         async function saveBudgetToCentral() {if(!DentiAccess.require('budgets','create'))return;
             if (!window.DentiDB) { showAlert('Almacenamiento no disponible', 'No se encontró la base de datos compartida de DentiApp2.'); return; }
             if (!patientData || !patientData.id || !patientData.name) { showAlert('Selecciona un paciente', 'Guarda o abre una ficha de paciente antes de guardar el presupuesto.'); return; }
             const snapshot = calculateBudgetSnapshot();
             if (!snapshot.items.length) { showAlert('Presupuesto vacío', 'Agrega al menos un tratamiento antes de guardar.'); return; }
             const status = document.getElementById('budgetStatus')?.value || 'draft';
+            const candidate = {
+                status, currencySymbol: appSettings.currencySymbol || 'S/',
+                discountType: patientData.discountType || 'fixed',
+                discountValue: Number(patientData.discountVal) || 0,
+                total: snapshot.total, items: snapshot.items
+            };
+            try {
+                const existing = await DentiDB.findByIndex('budgets', 'patientId', String(patientData.id));
+                const signature = budgetComparableSignature(candidate);
+                const duplicate = existing.find(row => budgetComparableSignature(row) === signature);
+                if (duplicate) {
+                    showAlert('Presupuesto ya registrado', 'Ya existe un presupuesto idéntico para este paciente (' + (duplicate.createdAt ? new Date(duplicate.createdAt).toLocaleDateString('es-PE') : 'fecha no disponible') + '). No se creó una copia duplicada. Modifica un tratamiento o el estado si necesitas registrar una nueva versión.');
+                    return;
+                }
+            } catch (error) {
+                showAlert('No se pudo validar el presupuesto', 'No se guardó para evitar duplicados mientras se consulta el historial. ' + (error.message || ''));
+                return;
+            }
             const record = {
                 id: DentiDB.createId(), patientId: String(patientData.id), patientName: patientData.name,
                 title: 'Presupuesto odontológico', module: 'patients', recordType: 'dental-budget',
