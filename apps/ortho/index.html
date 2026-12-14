@@ -298,7 +298,7 @@
                     <h3 style="margin-bottom: 16px; color: var(--color-primary);">Gestión de Paciente</h3>
                     
                     <div class="patient-actions">
-                        <button class="btn btn-primary" style="flex: 2;" onclick="savePatientToLocal()">💾 Guardar Cambios</button>
+                        <button class="btn btn-primary" style="flex: 2;" onclick="savePatientToLocal()" data-permission="orthodontics:create">💾 Guardar Cambios</button>
                         <button class="btn btn-secondary" style="flex: 1;" onclick="nuevoPaciente()">➕ Nuevo</button>
                     </div>
 
@@ -492,7 +492,8 @@
             }
         }
 
-        function savePatientToLocal() {\n            if (!DentiAccess.require('orthodontics','create')) return;
+        function savePatientToLocal() {
+            if (!DentiAccess.require('orthodontics','create')) return;
             const name = document.getElementById('patient-name').value.trim();
             const age = document.getElementById('patient-age').value.trim();
             if (!name) { alert("Ingrese el nombre del paciente."); return; }
@@ -575,7 +576,8 @@
                 calculatePermanent(); document.getElementById('search-patient').value = ''; document.getElementById('patients-list').style.display = 'none';
             }
         }
-        function deletePatient(id, e) {\n            if (!DentiAccess.require('orthodontics','delete')) return;
+        function deletePatient(id, e) {
+            if (!DentiAccess.require('orthodontics','delete')) return;
             e.stopPropagation();
             if(confirm("¿Eliminar paciente?")) {
                 let db = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
