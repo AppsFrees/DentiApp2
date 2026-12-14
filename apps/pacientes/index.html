@@ -122,6 +122,7 @@
 </div>
 </header>
 <main class="flex-1 max-w-7xl w-full mx-auto p-3 md:p-6 overflow-y-auto">
+<div id="dentiRoleNotice" class="mb-4 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-xs text-sky-900 flex flex-wrap items-center justify-between gap-2"><span><strong id="dentiRoleLabel">Perfil de trabajo</strong><span id="dentiRoleDescription"> · Permisos aplicados a las acciones disponibles.</span></span><a href="../../index.html" class="font-bold underline">Cambiar perfil</a></div>
 <!-- VISTA 1: DASHBOARD DE CONTROL -->
 <div class="hidden space-y-6 no-print" id="viewDashboard">
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -3277,7 +3278,9 @@ handleDatabaseImport=async function(event){const f=event.target.files?.[0];event
 async function ofImportBackup(b){const previous={};BACKUP_STORAGE_KEYS.forEach(k=>previous[k]=localStorage.getItem(k));let changed=false;try{await ofDB;if(b.formatVersion===2){if(!window.DentiDB)throw new Error('No está disponible la base clínica central.');await DentiDB.importAll(b.centralDB);}changed=true;BACKUP_STORAGE_KEYS.forEach(k=>b.data[k]===null?localStorage.removeItem(k):localStorage.setItem(k,b.data[k]));await ofStore('readwrite',s=>{s.clear();(b.clinicalVisits||[]).forEach(row=>s.put(row));});window.location.reload();}catch(e){if(changed)try{BACKUP_STORAGE_KEYS.forEach(k=>previous[k]===null?localStorage.removeItem(k):localStorage.setItem(k,previous[k]));}catch(rollback){console.error(rollback);}showAlert('Error al importar','No se completó la importación. '+e.message);}}
 </script>
 
-<script src="../../core/denti-access.js"></script><script>DentiAccess.guard();</script><script src="../../core/denti-db.js"></script>
+<script src="../../core/denti-access.js"></script><script>DentiAccess.guard();</script><script>
+(()=>{const role=DentiAccess.get(),label=DentiAccess.label(role),desc={admin:'Acceso administrativo completo en este dispositivo.',dentist:'Acceso clínico para gestionar pacientes, análisis y tratamientos.',assistant:'Consulta de fichas e historial y gestión de citas; sin edición clínica ni presupuestos.'};const a=document.getElementById('dentiRoleLabel'),b=document.getElementById('dentiRoleDescription');if(a)a.textContent=label;if(b)b.textContent=' · '+desc[role];})();
+</script><script src="../../core/denti-db.js"></script>
 <script src="../../core/denti-context.js"></script>
 </body>
 </html>
