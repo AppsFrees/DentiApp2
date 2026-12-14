@@ -4,10 +4,12 @@
 if(window.DentiVoice)return;
 const routes=[
  {keys:['paciente','pacientes','ficha','ficha clinica','ficha clínica'],url:'/apps/pacientes/index.html',label:'Pacientes y ficha clínica'},
+ {keys:['agenda','cita','citas'],url:'/apps/pacientes/index.html?dentiTab=agenda',label:'Agenda y citas'},
+ {keys:['presupuesto','presupuestos','cotizacion','cotización'],url:'/apps/pacientes/index.html?dentiTab=clinical',label:'Presupuestos y ficha clínica'},
  {keys:['ortodoncia','analisis ortodontico','análisis ortodóntico'],url:'/apps/ortho/index.html',label:'Ortodoncia'},
  {keys:['cefalometria','cefalometría','analisis cefalometrico','análisis cefalométrico'],url:'/apps/cefalometria/index.html',label:'Cefalometría'},
  {keys:['historia clinica','historia clínica','historia','registros clinicos','registros clínicos'],url:'/apps/historia/index.html',label:'Historia clínica'},
- {keys:['auditoria','auditoría'],url:'/apps/auditoria/index.html',label:'Auditoría'},
+ {keys:['auditoria','auditoría','registro de actividad'],url:'/apps/auditoria/index.html',label:'Auditoría'},
  {keys:['inicio','menu principal','menú principal','panel principal'],url:'/index.html',label:'Inicio'}
 ];
 const base=()=>{const p=location.pathname;const marker='/apps/';const i=p.indexOf(marker);return i>=0?p.slice(0,i):p.replace(/\/[^/]*$/,'');};
@@ -36,6 +38,7 @@ wrap.querySelector('#denti-voice-close').onclick=()=>panel.hidden=true;
 function findPatient(query){if(!window.DentiContext)return Promise.resolve([]);return DentiContext.list().then(rows=>{const q=norm(query);return rows.filter(p=>norm(p.name).includes(q)||norm(p.id).includes(q)||norm(p.dni||p.document).includes(q));});}
 let pendingAction=null;
 function visible(el){return !!(el.offsetWidth||el.offsetHeight||el.getClientRects().length);}
+function cleanIntent(q){return q.replace(/^(?:por favor )?(?:abre|abrir|muestra|mostrar|entra a|ve a|ir a|selecciona|pulsa|presiona|haz clic en|ejecuta|activa)\s+/,'').trim();}
 function actionLabel(el){return norm([el.innerText,el.getAttribute('aria-label'),el.getAttribute('title')].filter(Boolean).join(' '));}
 function askConfirmation(el){
  pendingAction=el;
@@ -68,10 +71,24 @@ async function execute(raw){
   if(fields.length===1){fields[0].focus();fields[0].value=value;fields[0].dispatchEvent(new Event('input',{bubbles:true}));fields[0].dispatchEvent(new Event('change',{bubbles:true}));speak('He escrito '+value+' en el buscador visible.');return;}
   if(fields.length>1){speak('Hay varios buscadores en esta pantalla. Indica el módulo o utiliza el campo de búsqueda.');return;}
  }
- const candidates=[...document.querySelectorAll('button,a,[role=button]')].filter(visible).filter(el=>actionLabel(el)===q);
+ const sectionIntent=q.match(/^(?:abre|muestra|ve a|entra a) (?:la )?(?:seccion|apartado|pestana|panel) (.+)$/);
+ if(sectionIntent){
+  const target=norm(sectionIntent[1]);
+  const nodes=[...document.querySelectorAll('h1,h2,h3,h4,[data-clinical-nav],button,a,[role=tab]')].filter(visible);
+  const found=nodes.filter(el=>{const t=norm(el.innerText||el.textContent||el.getAttribute('aria-label')||'');return t===target||t.includes(target);});
+  if(found.length===1){const el=found[0];el.scrollIntoView({behavior:'smooth',block:'center'});if(el.matches('button,a,[role=tab]'))askConfirmation(el);else speak('Mostrando la sección '+(el.innerText||target));return;}
+  speak(found.length?'Hay varias secciones con ese nombre. Sé más específico.':'No encontré esa sección en este módulo.');return;
+ }
+ if(q.includes('calcula')||q.includes('recalcula')){
+  const tasks=[];if(typeof window.calculatePermanent==='function')tasks.push(window.calculatePermanent);if(typeof window.calculateBoltonAuto==='function')tasks.push(window.calculateBoltonAuto);
+  if(tasks.length){tasks.forEach(fn=>fn());speak('He actualizado los cálculos disponibles de ortodoncia. Revisa los resultados.');return;}
+  speak('En este módulo los resultados se actualizan al modificar los datos. No encontré un cálculo manual disponible.');return;
+ }
+ const target=cleanIntent(q);
+ const candidates=[...document.querySelectorAll('button,a,[role=button],[role=tab]')].filter(visible).filter(el=>{const label=actionLabel(el);return label===q||label===target||(target.length>2&&label.includes(target));});
  if(candidates.length===1){askConfirmation(candidates[0]);return;}
  if(candidates.length>1){speak('Hay varias acciones con ese nombre. Necesito que indiques cuál módulo o sección.');return;}
- speak('Aún no reconozco esa orden. Di «Denti» seguido de una orden para navegar o localizar pacientes. Las acciones clínicas requieren confirmación.');
+ speak('No reconozco esa orden en este módulo. Prueba: abre agenda, abre historia del paciente, abre la sección odontograma, calcula Bolton o indica el nombre exacto de un botón.');
 }
 wrap.querySelector('#denti-voice-send').onclick=()=>execute(input.value);
 input.addEventListener('keydown',e=>{if(e.key==='Enter')execute(input.value);});
