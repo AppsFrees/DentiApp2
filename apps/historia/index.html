@@ -54,4 +54,5 @@ async function load(){
  }catch(e){$('timeline').innerHTML='<div class="empty">No se pudo cargar el historial local: '+esc(e.message)+'</div>';}
 }
 $('refresh').addEventListener('click',load);window.addEventListener('dentiapp:patientselected',load);window.addEventListener('dentiapp:datachange',e=>{if(['clinicalRecords','budgets','appointments'].includes(e.detail?.store))load();});load();
-</script></body></html>
+</script><script src="../../core/denti-voice.js"></script>
+</body></html>
