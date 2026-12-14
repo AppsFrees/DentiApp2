@@ -672,8 +672,16 @@
 <div class="flex items-center gap-2 w-full sm:w-auto">
 <input class="text-xs border border-slate-300 rounded-lg px-3 py-1.5 flex-1 sm:w-64 focus:ring-2 focus:ring-indigo-500 outline-none" id="inputToothNote" placeholder="Añadir nota clínica a la pieza..." type="text"/>
 <button class="bg-slate-800 hover:bg-slate-900 text-white text-xs px-3.5 py-1.5 rounded-lg font-semibold transition cursor-pointer" onclick="saveToothNote()">Guardar Nota</button>
-</div>
-</div>
+</div></div>
+<div class="no-print bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+<h3 class="text-xs font-bold mb-2">Superficies de la pieza seleccionada</h3><p class="text-[11px] text-slate-500 mb-3">Selecciona una cara para aplicar el hallazgo activo.</p>
+<div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="toothSurfaceControls">
+<button type="button" data-tooth-surface="mesial" onclick="setToothSurface('mesial')" class="border rounded-xl p-3 text-xs">Mesial</button>
+<button type="button" data-tooth-surface="distal" onclick="setToothSurface('distal')" class="border rounded-xl p-3 text-xs">Distal</button>
+<button type="button" data-tooth-surface="oclusal" onclick="setToothSurface('oclusal')" class="border rounded-xl p-3 text-xs">Oclusal / incisal</button>
+<button type="button" data-tooth-surface="vestibular" onclick="setToothSurface('vestibular')" class="border rounded-xl p-3 text-xs">Vestibular</button>
+<button type="button" data-tooth-surface="palatina" onclick="setToothSurface('palatina')" class="border rounded-xl p-3 text-xs">Palatina / lingual</button>
+</div><p id="toothSurfaceStatus" class="text-[11px] text-slate-500 mt-3">Selecciona una superficie.</p></div>
 <!-- HALLAZGOS DEL ODONTOGRAMA -->
 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
 <div class="flex justify-between items-center mb-3">
@@ -1193,7 +1201,7 @@
                 bleedingGums: false, pusDischarge: false, toothMobility: false, highBite: false, sarro: false, periodontal: false,
                 sugarMoments: '', plaqueIndex: '', hygieneStatus: 'Bueno', presumptiveDiagnosis: ''
             },
-            toothStates: {}, findings: [], budgetItems: [],
+            toothStates: {}, toothSurfaces: {}, findings: [], budgetItems: [],
             discountVal: 0, discountType: 'fixed',
             updated_at: new Date().toISOString()
         };
@@ -1218,7 +1226,7 @@
             renderLoyaltyCards();
             renderMarketingCards();
             const requestedTab = new URLSearchParams(location.search).get('dentiTab');
-            switchTab(requestedTab === 'clinical' ? 'patients' : (['agenda','patients','loyalty','marketing','budget','visits'].includes(requestedTab) ? requestedTab : 'dashboard'));
+            switchTab(['agenda','patients','clinical','loyalty','marketing','budget','visits'].includes(requestedTab) ? requestedTab : 'dashboard');
         }
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initializePatientWorkspace, { once: true });
         else initializePatientWorkspace();
@@ -2080,6 +2088,8 @@
         }
 
         function updatePatientUIFields() {
+            if (!patientData.toothSurfaces || typeof patientData.toothSurfaces !== 'object') patientData.toothSurfaces = {};
+            if (!patientData.toothStates || typeof patientData.toothStates !== 'object') patientData.toothStates = {};
             renderActivePatientWorkspace();
             document.getElementById('inputPatientName').value = patientData.name || '';
             document.getElementById('inputPatientAge').value = patientData.age || '';
@@ -2185,7 +2195,7 @@
                     bleedingGums: false, pusDischarge: false, toothMobility: false, highBite: false, sarro: false, periodontal: false,
                     sugarMoments: '', plaqueIndex: '', hygieneStatus: 'Bueno', presumptiveDiagnosis: ''
                 },
-                toothStates: {}, findings: [], budgetItems: [],
+                toothStates: {}, toothSurfaces: {}, findings: [], budgetItems: [],
                 discountVal: 0, discountType: 'fixed',
                 updated_at: new Date().toISOString()
             };
@@ -2576,6 +2586,29 @@
             return 'fa-solid fa-tooth text-slate-300';
         }
 
+        function setToothSurface(surface, stateId = activeStateId, tooth = selectedToothNum) {
+            if (!tooth) { showAlert('Selecciona una pieza', 'Elige primero una pieza dental.'); return false; }
+            if (!['mesial','distal','oclusal','vestibular','palatina'].includes(surface)) return false;
+            if (!patientData.toothSurfaces || typeof patientData.toothSurfaces !== 'object') patientData.toothSurfaces = {};
+            if (!patientData.toothSurfaces[tooth]) patientData.toothSurfaces[tooth] = {};
+            const stateObj = appSettings.clinicalStates.find(s => s.id === stateId) || appSettings.clinicalStates[0];
+            patientData.toothSurfaces[tooth][surface] = {stateId:stateObj.id,name:stateObj.name,color:stateObj.color};
+            selectedToothNum = tooth; renderToothSurfaceControls(); renderFindingsTable();
+            const status = document.getElementById('toothSurfaceStatus');
+            if (status) status.textContent = 'Pieza '+tooth+' · '+surface+': '+stateObj.name+'. Guarda la ficha para conservarlo.';
+            return true;
+        }
+        function renderToothSurfaceControls() {
+            const container = document.getElementById('toothSurfaceControls'); if (!container) return;
+            const labels = {mesial:'Mesial',distal:'Distal',oclusal:'Oclusal / incisal',vestibular:'Vestibular',palatina:'Palatina / lingual'};
+            const records = patientData.toothSurfaces?.[selectedToothNum] || {};
+            container.querySelectorAll('[data-tooth-surface]').forEach(button => {
+                const face = button.dataset.toothSurface, record = records[face];
+                button.className = 'border rounded-xl p-3 text-xs font-semibold '+(record?(record.color==='rojo'?'bg-red-100 border-red-500 text-red-800':'bg-blue-100 border-blue-500 text-blue-800'):'bg-white border-slate-200 text-slate-700');
+                button.textContent = labels[face]+(record?' · '+record.name:'');
+            });
+        }
+
         function applyToothState(num, stateId, noteOverride = null) {
             selectedToothNum = num;
             const stateObj = appSettings.clinicalStates.find(s => s.id === stateId) || appSettings.clinicalStates[0];
@@ -2589,6 +2622,7 @@
             addFindingRecord(num, stateObj.name, stateObj.color, patientData.toothStates[num].note);
             updateSelectedToothUI(num);
             renderArches();
+            renderToothSurfaceControls();
             renderFindingsTable();
         }
 
@@ -2600,6 +2634,7 @@
             document.getElementById('selectedToothTitle').innerText = `Pieza Dental #${num} - ${stateObj.name}`;
             document.getElementById('selectedToothSubtitle').innerText = `Color: ${stateObj.color.toUpperCase()}`;
             document.getElementById('inputToothNote').value = toothRecord.note || '';
+            renderToothSurfaceControls();
         }
 
         function saveToothNote() {if(!DentiAccess.require('clinical','update'))return;
@@ -2627,6 +2662,7 @@
         }
 
         function renderFindingsTable() {
+            renderToothSurfaceControls();
             const tbody = document.getElementById('findingsTableBody');
             tbody.innerHTML = '';
             document.getElementById('findingsCount').innerText = `${patientData.findings.length} Hallazgos`;
@@ -3039,17 +3075,21 @@
             if (!allTeeth.includes(tooth)) return {ok:false,message:'La numeración '+toothText+' no corresponde a una pieza FDI válida.'};
 
             const has = (...terms) => terms.some(term => text.includes(term));
+            const faces = [['mesial',['mesial','mesio']],['distal',['distal','disto']],['oclusal',['oclusal','incisal','oclusiva']],['vestibular',['vestibular','bucal','labial']],['palatina',['palatina','palatino','palatal','lingual']]];
+            const surfaceMatches = faces.filter(([key,aliases]) => aliases.some(alias => text.includes(alias))).map(([key]) => key);
+            const surface = surfaceMatches.length===1 ? surfaceMatches[0] : null;
+            if (surfaceMatches.length>1) return {ok:false,message:'Mencionaste más de una superficie. Indícalas por separado para evitar marcar una cara incorrecta.'};
             let type = null, label = '';
-            if (has('remanente radicular','raiz residual','resto radicular')) { type='radicular'; label='Remanente radicular'; }
-            else if (has('diente extraido','pieza extraida','extraido','extraida')) { type='extracted'; label='Diente extraído'; }
+            if (has('remanente radicular','raiz residual','resto radicular','raiz remanente')) { type='radicular'; label='Remanente radicular'; }
+            else if (has('diente extraido','pieza extraida','extraido','extraida','exodoncia','exodonciado')) { type='extracted'; label='Diente extraído'; }
             else if (has('diente ausente','pieza ausente','ausente','agenesia')) { type='absent'; label='Diente ausente'; }
-            else if (has('pulpotomia')) { type='pulpotomy'; label='Pulpotomía'; }
-            else if (has('pulpectomia')) { type='pulpectomy'; label='Pulpectomía'; }
-            else if (has('sellante','sellado')) { type='sealant'; label='Sellante'; }
-            else if (has('endodoncia','tratamiento de conducto','conducto')) { type='endo'; label='Endodoncia'; }
-            else if (has('obturacion con resina','obturacion','resina')) { type='resina'; label='Obturación con resina'; }
-            else if (has('corona','funda')) { type='corona'; label='Corona'; }
-            else if (has('caries')) { type='caries'; label='Caries'; }
+            else if (has('pulpotomia','terapia pulpar vital')) { type='pulpotomy'; label='Pulpotomía'; }
+            else if (has('pulpectomia','tratamiento pulpar no vital')) { type='pulpectomy'; label='Pulpectomía'; }
+            else if (has('sellante','sellado','sellador','sellado de fosas y fisuras')) { type='sealant'; label='Sellante'; }
+            else if (has('endodoncia','tratamiento de conducto','conducto','tratamiento endodontico','tratamiento de canales')) { type='endo'; label='Endodoncia'; }
+            else if (has('obturacion con resina','obturacion','resina','curacion','restauracion','empaste','calza','restauracion directa')) { type='resina'; label='Restauración / obturación con resina'; }
+            else if (has('corona','funda','protesis fija')) { type='corona'; label='Corona'; }
+            else if (has('caries','lesion cariosa','cavidad','picadura')) { type='caries'; label='Caries'; }
             if (!type) return {ok:false,message:'No reconocí el diagnóstico. Indica caries, endodoncia, obturación con resina, diente extraído, diente ausente, corona, pulpotomía, pulpectomía, sellante o remanente radicular.'};
 
             const good = has('buen estado','en buen estado','esta bien','esta en buen estado','bien conservado','satisfactorio','correcto');
@@ -3065,7 +3105,7 @@
             }
             if (type==='caries' && good) return {ok:false,message:'La caries se registra como hallazgo patológico en rojo. Si te refieres a una restauración, indica obturación con resina en buen estado.'};
             const isChild = childUpper.includes(tooth)||childLower.includes(tooth);
-            const message='Voy a registrar la pieza '+tooth+': '+state.name+' ('+state.color+').';
+            const message='Voy a registrar la pieza '+tooth+': '+state.name+(surface?' en '+surface:'')+' ('+state.color+').';
             return {ok:true,message,commit:()=>{
                 if (window.DentiAccess && !DentiAccess.require('clinical','update')) return;
                 if (!appSettings.clinicalStates.some(s=>s.id===state.id)) appSettings.clinicalStates.push({...state,keywords:[normalizeText(state.name)]});
@@ -3074,7 +3114,8 @@
                 setDentitionType(isChild?'child':'adult');
                 activeStateId=state.id;
                 onStateSelectChange(state.id);
-                applyToothState(tooth,state.id);
+                if (surface) { setToothSurface(surface,state.id,tooth); updateSelectedToothUI(tooth); }
+                else applyToothState(tooth,state.id);
                 focusClinicalSection('odontogram');
                 const transcript=document.getElementById('voiceTranscriptText');
                 if(transcript)transcript.textContent=message;
