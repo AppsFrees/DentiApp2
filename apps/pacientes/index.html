@@ -3372,12 +3372,25 @@
             if (!phone) { showAlert('Número no válido', 'Verifica el teléfono. Para Perú, ingresa el celular de 9 dígitos o el número con código internacional +51.'); return; }
             const url = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(message);
 
-            // En móviles no abrir una pestaña en blanco: Safari/Chrome móvil y
-            // algunos navegadores integrados bloquean o no transfieren el enlace
-            // universal a la aplicación de WhatsApp. Navegar directamente desde
-            // el gesto del usuario permite que el sistema abra WhatsApp.
-            const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+            const ua = navigator.userAgent || '';
+            const isAndroid = /Android/i.test(ua);
+            const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+
+            if (isAndroid) {
+                // En la PWA instalada en Android usamos un Android Intent para
+                // solicitar explícitamente que el sistema abra WhatsApp Messenger.
+                // Si no está disponible, Chrome vuelve al enlace universal wa.me.
+                const intentUrl = 'intent://send?phone=' + phone +
+                    '&text=' + encodeURIComponent(message) +
+                    '#Intent;scheme=whatsapp;package=com.whatsapp;' +
+                    'S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+                window.location.href = intentUrl;
+                return;
+            }
+
             if (isMobile) {
+                // En otros móviles, el enlace universal oficial permite el traspaso
+                // a WhatsApp si está instalado y conserva el acceso web como respaldo.
                 window.location.href = url;
                 return;
             }
