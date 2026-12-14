@@ -3,9 +3,10 @@
 'use strict';
 if(window.DentiVoice)return;
 const routes=[
- {keys:['paciente','pacientes','ficha','ficha clinica','ficha clínica'],url:'/apps/pacientes/index.html',label:'Pacientes y ficha clínica'},
+ {keys:['ficha clinica','ficha clínica','paciente','pacientes','directorio'],url:'/apps/pacientes/index.html?dentiTab=patients',label:'Directorio de pacientes'},
+ {keys:['odontograma','examen dental','odontograma dental','atencion clinica','atención clínica'],url:'/apps/pacientes/index.html?dentiTab=clinical',label:'Ficha clínica y odontograma'},
  {keys:['agenda','cita','citas'],url:'/apps/pacientes/index.html?dentiTab=agenda',label:'Agenda y citas'},
- {keys:['presupuesto','presupuestos','cotizacion','cotización'],url:'/apps/pacientes/index.html?dentiTab=clinical',label:'Presupuestos'},
+ {keys:['presupuesto','presupuestos','cotizacion','cotización'],url:'/apps/pacientes/index.html?dentiTab=budget',label:'Presupuestos'},
  {keys:['ortodoncia','analisis ortodontico','análisis ortodóntico'],url:'/apps/ortho/index.html',label:'Ortodoncia'},
  {keys:['cefalometria','cefalometría','analisis cefalometrico','análisis cefalométrico'],url:'/apps/cefalometria/index.html',label:'Cefalometría'},
  {keys:['historia clinica','historia clínica','historia','registros clinicos','registros clínicos'],url:'/apps/historia/index.html',label:'Historia clínica'},
