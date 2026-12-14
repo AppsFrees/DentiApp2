@@ -1,0 +1,62 @@
+/* DentiApp2 · asistente de voz global. SpeechRecognition nativo, sin API ni suscripción. */
+(function(){
+'use strict';
+if(window.DentiVoice)return;
+const routes=[
+ {keys:['paciente','pacientes','ficha','historia clinica','historia clínica'],url:'/apps/pacientes/index.html',label:'Pacientes y ficha clínica'},
+ {keys:['ortodoncia','analisis ortodontico','análisis ortodóntico'],url:'/apps/ortho/index.html',label:'Ortodoncia'},
+ {keys:['cefalometria','cefalometría','analisis cefalometrico','análisis cefalométrico'],url:'/apps/cefalometria/index.html',label:'Cefalometría'},
+ {keys:['historia','registros clinicos','registros clínicos'],url:'/apps/historia/index.html',label:'Historia clínica'},
+ {keys:['auditoria','auditoría'],url:'/apps/auditoria/index.html',label:'Auditoría'},
+ {keys:['inicio','menu principal','menú principal','panel principal'],url:'/index.html',label:'Inicio'}
+];
+const base=()=>{const p=location.pathname;const marker='/apps/';const i=p.indexOf(marker);return i>=0?p.slice(0,i):p.replace(/\/[^/]*$/,'');};
+const go=url=>location.href=(base()+url).replace(/\/+/g,'/');
+let recognition=null,listening=false;
+const norm=s=>String(s||'').toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9ñ ]/g,' ').replace(/\s+/g,' ').trim();
+function speak(t){status.textContent=t;if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';speechSynthesis.speak(u);}}
+const wrap=document.createElement('div');wrap.id='denti-voice-assistant';wrap.innerHTML='<button type="button" id="denti-voice-toggle" aria-label="Asistente de voz">🎙️ <span>Hablar con DentiApp</span></button><div id="denti-voice-panel" hidden><div class="dv-head"><strong>Asistente DentiApp</strong><button type="button" id="denti-voice-close" aria-label="Cerrar">×</button></div><p id="denti-voice-status" aria-live="polite">Puedes hablar desde cualquier módulo.</p><div class="dv-row"><input id="denti-voice-text" type="text" placeholder="Ej. abre ortodoncia o busca a Ana"><button id="denti-voice-send" type="button">Enviar</button></div><small>Ejemplos: «abre pacientes», «entra a ortodoncia», «busca al paciente Juan Pérez».</small></div>';
+const style=document.createElement('style');style.textContent=`
+#denti-voice-assistant{position:fixed;right:18px;bottom:18px;z-index:99999;font:14px system-ui;color:#17364d}
+#denti-voice-toggle{border:0;border-radius:999px;padding:13px 18px;background:#123e5c;color:white;font-weight:700;box-shadow:0 8px 28px #102f493d;cursor:pointer}
+#denti-voice-toggle span{margin-left:6px}
+#denti-voice-panel{position:absolute;right:0;bottom:62px;width:min( min(360px, calc(100vw - 28px)), 360px);padding:16px;background:#fff;border:1px solid #d9e5ed;border-radius:18px;box-shadow:0 18px 55px #102f4940}
+#denti-voice-panel[hidden]{display:none}.dv-head,.dv-row{display:flex;align-items:center;gap:8px}.dv-head{justify-content:space-between}
+#denti-voice-close{border:0;background:#eef3f6;border-radius:8px;font-size:22px;width:32px;height:32px}
+#denti-voice-status{padding:10px;background:#f1f7fa;border-radius:10px;line-height:1.45}
+.dv-row input{min-width:0;flex:1;padding:11px;border:1px solid #cbd9e2;border-radius:10px;font:inherit}
+.dv-row button{padding:11px 13px;border:0;border-radius:10px;background:#176b9b;color:#fff;font-weight:700}
+#denti-voice-panel small{display:block;color:#637889;margin-top:10px;line-height:1.4}
+@media(max-width:600px){#denti-voice-assistant{right:12px;bottom:12px}#denti-voice-toggle{padding:12px 14px}#denti-voice-toggle span{display:inline}#denti-voice-panel{position:fixed;left:14px;right:14px;bottom:76px;width:auto}}
+`;
+document.head.appendChild(style);document.body.appendChild(wrap);
+const panel=wrap.querySelector('#denti-voice-panel'),status=wrap.querySelector('#denti-voice-status'),input=wrap.querySelector('#denti-voice-text');
+wrap.querySelector('#denti-voice-toggle').onclick=()=>{panel.hidden=!panel.hidden;if(!panel.hidden)input.focus();};
+wrap.querySelector('#denti-voice-close').onclick=()=>panel.hidden=true;
+function findPatient(query){if(!window.DentiContext)return Promise.resolve([]);return DentiContext.list().then(rows=>{const q=norm(query);return rows.filter(p=>norm(p.name).includes(q)||norm(p.id).includes(q)||norm(p.dni||p.document).includes(q));});}
+async function execute(raw){
+ const q=norm(raw);if(!q)return;
+ const route=routes.find(r=>r.keys.some(k=>q===norm(k)||q.includes('abre '+norm(k))||q.includes('ir a '+norm(k))||q.includes('entra a '+norm(k))||q.includes('ve a '+norm(k))));
+ if(route){speak('Abriendo '+route.label+'.');go(route.url);return;}
+ const patientMatch=q.match(/(?:busca|buscar|abre|selecciona|entra a la ficha de|ir al paciente|paciente)s+(?:al pacientes+)?(.+)/);
+ if(patientMatch){
+  const name=patientMatch[1].replace(/^(al paciente|paciente)s+/,'').trim();
+  const matches=await findPatient(name);
+  if(matches.length===1){const p=matches[0];DentiContext.setActive(p);speak('Paciente '+p.name+' seleccionado. Abriendo su ficha clínica.');go('/apps/pacientes/index.html');return;}
+  if(matches.length>1){speak('Encontré varios pacientes. Escribe el nombre completo para distinguirlos: '+matches.slice(0,4).map(x=>x.name).join(', '));return;}
+  speak('No encontré un paciente con ese nombre. Comprueba que esté registrado.');return;
+ }
+ const nav=routes.find(r=>r.keys.some(k=>q.includes(norm(k))));
+ if(nav){speak('Abriendo '+nav.label+'.');go(nav.url);return;}
+ // Ejecuta controles no destructivos visibles solo si la coincidencia es inequívoca.
+ const candidates=[...document.querySelectorAll('button,a,[role=button]')].filter(el=>el.offsetWidth||el.offsetHeight).filter(el=>norm(el.innerText||el.getAttribute('aria-label'))===q);
+ if(candidates.length===1&&!/eliminar|borrar|anular|cerrar sesion|cerrar sesión|guardar|sobrescribir|enviar/.test(q)){candidates[0].click();speak('He ejecutado '+(candidates[0].innerText||'la acción')+'.');return;}
+ speak('Todavía no tengo configurada esa acción por voz. Puedo abrir módulos y localizar pacientes; las acciones clínicas sensibles requieren confirmación y una integración específica.');
+}
+wrap.querySelector('#denti-voice-send').onclick=()=>execute(input.value);
+input.addEventListener('keydown',e=>{if(e.key==='Enter')execute(input.value);});
+wrap.querySelector('#denti-voice-toggle').addEventListener('contextmenu',e=>e.preventDefault());
+function start(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){speak('El reconocimiento de voz no está disponible en este navegador. Puedes escribir la orden en el cuadro.');return;}if(listening){recognition.stop();return;}recognition=new SR();recognition.lang='es-PE';recognition.interimResults=false;recognition.maxAlternatives=1;recognition.onstart=()=>{listening=true;speak('Te escucho. Dime qué deseas hacer.');wrap.querySelector('#denti-voice-toggle').classList.add('is-listening');};recognition.onresult=e=>{const said=e.results[0][0].transcript;input.value=said;execute(said);};recognition.onerror=e=>speak(e.error==='not-allowed'?'Debes permitir el acceso al micrófono.':'No pude reconocer la orden. Inténtalo nuevamente.');recognition.onend=()=>{listening=false;wrap.querySelector('#denti-voice-toggle').classList.remove('is-listening');};recognition.start();}
+wrap.querySelector('#denti-voice-toggle').addEventListener('click',()=>{if(!panel.hidden)start();});
+window.DentiVoice=Object.freeze({execute,start});
+})();
