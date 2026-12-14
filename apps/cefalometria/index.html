@@ -954,6 +954,7 @@
               <button
                 type="button"
                 onClick={onSave}
+                data-permission="cephalometry:create"
                 disabled={!hasPatient}
                 className="px-3 py-2 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed rounded-lg transition-colors"
                 title={hasPatient ? "Guardar análisis en la ficha clínica del paciente" : "Seleccione primero un paciente"}
