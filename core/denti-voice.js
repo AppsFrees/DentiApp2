@@ -34,24 +34,42 @@ const panel=wrap.querySelector('#denti-voice-panel'),status=wrap.querySelector('
 wrap.querySelector('#denti-voice-toggle').onclick=()=>{panel.hidden=!panel.hidden;if(!panel.hidden)input.focus();};
 wrap.querySelector('#denti-voice-close').onclick=()=>panel.hidden=true;
 function findPatient(query){if(!window.DentiContext)return Promise.resolve([]);return DentiContext.list().then(rows=>{const q=norm(query);return rows.filter(p=>norm(p.name).includes(q)||norm(p.id).includes(q)||norm(p.dni||p.document).includes(q));});}
+let pendingAction=null;
+function visible(el){return !!(el.offsetWidth||el.offsetHeight||el.getClientRects().length);}
+function actionLabel(el){return norm([el.innerText,el.getAttribute('aria-label'),el.getAttribute('title')].filter(Boolean).join(' '));}
+function askConfirmation(el){
+ pendingAction=el;
+ const label=(el.innerText||el.getAttribute('aria-label')||el.getAttribute('title')||'acción').trim().replace(/\s+/g,' ').slice(0,100);
+ speak('Vas a ejecutar: '+label+'. Para continuar di confirmar acción. Para cancelar di cancelar acción.');
+}
 async function execute(raw){
  const q=norm(raw);if(!q)return;
+ if(/^(confirmar|confirmar accion|confirmar accion por voz)$/.test(q)){
+  if(!pendingAction||!pendingAction.isConnected||!visible(pendingAction)){pendingAction=null;speak('No hay una acción pendiente.');return;}
+  const el=pendingAction;pendingAction=null;el.click();speak('Acción ejecutada. Verifica el resultado en pantalla.');return;
+ }
+ if(/^(cancelar|cancelar accion|no confirmar)$/.test(q)){pendingAction=null;speak('Acción cancelada.');return;}
  const route=routes.find(r=>r.keys.some(k=>q===norm(k)||q.includes('abre '+norm(k))||q.includes('ir a '+norm(k))||q.includes('entra a '+norm(k))||q.includes('ve a '+norm(k))));
- if(route){speak('Abriendo '+route.label+'.');go(route.url);return;}
+ if(route){pendingAction=null;speak('Abriendo '+route.label+'.');go(route.url);return;}
  const patientMatch=q.match(/^(?:busca(?:r)?|encuentra|localiza|selecciona|abre la ficha de|entra a la ficha de|ir al paciente|abre paciente)\s+(?:al\s+)?(?:paciente\s+)?(.+)$/);
  if(patientMatch){
   const name=patientMatch[1].replace(/^(al paciente|paciente)\s+/,'').trim();
   const matches=await findPatient(name);
-  if(matches.length===1){const p=matches[0];DentiContext.setActive(p);speak('Paciente '+p.name+' seleccionado. Abriendo su ficha clínica.');go('/apps/pacientes/index.html');return;}
+  if(matches.length===1){const p=matches[0];DentiContext.setActive(p);pendingAction=null;speak('Paciente '+p.name+' seleccionado. Abriendo su ficha clínica.');go('/apps/pacientes/index.html');return;}
   if(matches.length>1){speak('Encontré varios pacientes. Escribe el nombre completo para distinguirlos: '+matches.slice(0,4).map(x=>x.name).join(', '));return;}
   speak('No encontré un paciente con ese nombre. Comprueba que esté registrado.');return;
  }
- const nav=routes.find(r=>r.keys.some(k=>q.includes(norm(k))));
- if(nav){speak('Abriendo '+nav.label+'.');go(nav.url);return;}
- // Ejecuta controles no destructivos visibles solo si la coincidencia es inequívoca.
- const candidates=[...document.querySelectorAll('button,a,[role=button]')].filter(el=>el.offsetWidth||el.offsetHeight).filter(el=>norm(el.innerText||el.getAttribute('aria-label'))===q);
- if(candidates.length===1&&!/eliminar|borrar|anular|cerrar sesion|cerrar sesión|guardar|sobrescribir|enviar/.test(q)){candidates[0].click();speak('He ejecutado '+(candidates[0].innerText||'la acción')+'.');return;}
- speak('Todavía no tengo configurada esa acción por voz. Puedo abrir módulos y localizar pacientes; las acciones clínicas sensibles requieren confirmación y una integración específica.');
+ const searchIntent=q.match(/^(?:escribe|filtra|buscar en|busca en)\s+(.+)$/);
+ if(searchIntent){
+  const value=searchIntent[1].trim();
+  const fields=[...document.querySelectorAll('input[type="search"],input[placeholder],input[aria-label]')].filter(visible).filter(el=>/buscar|busca|search|paciente/i.test(norm([el.placeholder,el.getAttribute('aria-label'),el.id].join(' '))));
+  if(fields.length===1){fields[0].focus();fields[0].value=value;fields[0].dispatchEvent(new Event('input',{bubbles:true}));fields[0].dispatchEvent(new Event('change',{bubbles:true}));speak('He escrito '+value+' en el buscador visible.');return;}
+  if(fields.length>1){speak('Hay varios buscadores en esta pantalla. Indica el módulo o utiliza el campo de búsqueda.');return;}
+ }
+ const candidates=[...document.querySelectorAll('button,a,[role=button]')].filter(visible).filter(el=>actionLabel(el)===q);
+ if(candidates.length===1){askConfirmation(candidates[0]);return;}
+ if(candidates.length>1){speak('Hay varias acciones con ese nombre. Necesito que indiques cuál módulo o sección.');return;}
+ speak('Aún no reconozco esa orden. Puedo navegar, localizar pacientes, completar el buscador y ejecutar un control visible después de tu confirmación.');
 }
 wrap.querySelector('#denti-voice-send').onclick=()=>execute(input.value);
 input.addEventListener('keydown',e=>{if(e.key==='Enter')execute(input.value);});
