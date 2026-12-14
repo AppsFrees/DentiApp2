@@ -3099,7 +3099,8 @@
             else if (type==='absent') state={id:'voice_absent',name:'Diente ausente',color:'gris'};
             else if (type==='radicular') state={id:'voice_radicular',name:'Remanente radicular',color:'rojo'};
             else {
-                if (good===bad) return {ok:false,message:'Para '+label+' necesito que indiques «en buen estado» o «en mal estado».'};
+                if (good===bad && bad) return {ok:false,message:'No pude determinar el estado de '+label+'. Indica si está en buen estado o en mal estado.'};
+                if (!good && !bad) good = true;
                 state={id:'voice_'+type+'_'+(good?'good':'bad'),name:label+(good?' en buen estado':' en mal estado'),color:good?'azul':'rojo'};
             }
             if (type==='caries' && good) return {ok:false,message:'La caries se registra como hallazgo patológico en rojo. Si te refieres a una restauración, indica obturación con resina en buen estado.'};
