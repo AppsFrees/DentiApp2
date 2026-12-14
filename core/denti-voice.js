@@ -58,7 +58,7 @@ async function execute(raw){
  }
  if(/^(cancelar|cancelar accion|no confirmar)$/.test(q)){pendingAction=null;speak('Acción cancelada.');return;}
  // Registro directo por voz del odontograma: una o varias piezas en una sola orden.
- if(/(?:pieza|diente)\s|\b(?:caries|endodoncia|obturacion|resina|extraido|ausente|corona|pulpotomia|pulpectomia|sellante|remanente radicular|conducto|curacion|restauracion|empaste|calza|exodoncia|bucal|labial|mesial|distal|oclusal|vestibular|palatina|lingual)\b/.test(q) && typeof window.dentiVoicePrepareOdontogramBatch==='function'){
+ if(/(?:pieza|diente|empieza)\s|\b(?:caries|endodoncia|obturacion|resina|extraido|ausente|corona|pulpotomia|pulpectomia|sellante|remanente radicular|conducto|curacion|restauracion|empaste|calza|exodoncia|bucal|labial|mesial|distal|oclusal|vestibular|palatina|lingual)\b/.test(q) && typeof window.dentiVoicePrepareOdontogramBatch==='function'){
   const prepared=window.dentiVoicePrepareOdontogramBatch(q);
   if(prepared&&prepared.ok){
    pendingAction=null;
