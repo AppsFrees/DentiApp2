@@ -68,18 +68,7 @@ button,a{font:inherit}.layout{min-height:100vh;display:grid;grid-template-column
 <script src="core/denti-access.js"></script>
 <script>
 const profileSelect=document.getElementById("profileSelect");profileSelect.value=DentiAccess.get();function applyProfile(){const id=DentiAccess.get();profileSelect.value=id;document.getElementById("profileAvatar").textContent=DentiAccess.label(id).charAt(0);document.querySelectorAll("[data-access]").forEach(el=>{el.hidden=!DentiAccess.can(el.dataset.access,id);});}profileSelect.addEventListener("change",()=>{DentiAccess.set(profileSelect.value);applyProfile();});applyProfile();if(new URLSearchParams(location.search).get("access")==="denied")alert("Tu perfil actual no tiene permiso para abrir ese módulo.");
-const statusEl=document.getElementById('voiceStatus');
-document.getElementById('today').textContent=new Intl.DateTimeFormat('es-PE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
-const routes=[{terms:['paciente','pacientes','ficha'],url:'apps/pacientes/index.html',label:'Pacientes'},{terms:['agenda','cita','citas'],url:'apps/pacientes/index.html',label:'Agenda y citas'},{terms:['historia','historias','clinica','clínica'],url:'apps/historia/index.html',label:'Historia clínica'},{terms:['ortodoncia','ortoapp','bolton','discrepancia'],url:'apps/ortho/index.html',label:'OrtoApp'},{terms:['cefalometria','cefalometría','petrovic','lavergne'],url:'apps/cefalometria/index.html',label:'Cefalometría'}];
-function speak(t){if('speechSynthesis'in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t));}}
-document.getElementById('voiceBtn').addEventListener('click',()=>{
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){statusEl.textContent='Este navegador no ofrece reconocimiento de voz. Puedes usar los accesos de la pantalla.';return;}
- const rec=new SR();rec.lang='es-PE';rec.interimResults=false;rec.maxAlternatives=1;
- statusEl.textContent='Te escucho…';rec.onresult=e=>{const phrase=e.results[0][0].transcript.toLocaleLowerCase('es');statusEl.textContent='Has dicho: “'+phrase+'”.';const route=routes.find(r=>r.terms.some(t=>phrase.includes(t)));if(route){statusEl.textContent+=' Abriendo '+route.label+'…';speak('Abriendo '+route.label);setTimeout(()=>location.href=route.url,650);}else{statusEl.textContent+=' Aún no reconozco ese comando. Prueba: abrir pacientes, ortodoncia o cefalometría.';speak('No reconocí ese comando.');}};
- rec.onerror=e=>{statusEl.textContent=e.error==='not-allowed'?'Permite el acceso al micrófono en tu navegador.':'No pude reconocer la voz. Puedes intentarlo otra vez.';};
- rec.onend=()=>{};try{rec.start();}catch(e){statusEl.textContent='No se pudo iniciar el micrófono. Inténtalo nuevamente.';}
-});
+document.getElementById('voiceStatus').textContent='Modo manos libres disponible. Di «Denti» seguido de tu orden.';
 if('serviceWorker'in navigator){addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 </script>
 <script src="core/denti-voice.js"></script>
