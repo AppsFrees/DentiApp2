@@ -3330,6 +3330,11 @@ async function ofImportBackup(b){const previous={};BACKUP_STORAGE_KEYS.forEach(k
  summary.innerHTML='<i class="fa-solid fa-ellipsis"></i><span>Más opciones</span>';
  const menu=document.createElement('div');menu.className='denti-more-menu';
  more.append(summary,menu);actions.appendChild(more);
+ // En móvil, el panel se cierra al elegir una acción o pulsar Escape.
+ const closeMenu=()=>{more.open=false;};
+ more.addEventListener('toggle',()=>document.body.classList.toggle('denti-menu-open',more.open));
+ menu.addEventListener('click',event=>{if(event.target.closest('a,button'))closeMenu();});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&more.open)closeMenu();});
  const isPrimary=el=>!!el.querySelector('[data-primary-nav="true"]');
  const apply=()=>{
   const mobile=window.matchMedia('(max-width: 760px)').matches;
