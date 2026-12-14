@@ -127,3 +127,57 @@ body.app-gestion .no-print button,body.app-cefalo .no-print button{min-height:40
  body.app-shell main{max-width:none;margin:0;padding:0}
  body.app-shell .panel{box-shadow:none;break-inside:avoid}
 }
+
+
+/* DentiApp2 · navegación móvil legible y acciones agrupadas */
+@media(max-width:650px){
+  body:not(.app-gestion) .sidebar{padding:8px 10px;overflow-x:auto}
+  body:not(.app-gestion) .nav{display:flex;align-items:stretch;gap:6px;justify-content:flex-start;min-width:max-content}
+  body:not(.app-gestion) .nav-label{display:none}
+  body:not(.app-gestion) .nav a,body:not(.app-gestion) .nav a .label{display:flex!important;align-items:center}
+  body:not(.app-gestion) .nav a{justify-content:center;gap:6px;padding:9px 11px;min-height:42px;white-space:nowrap;font-size:12px;flex:0 0 auto}
+  body:not(.app-gestion) .nav .ico{font-size:15px;width:auto}
+  body:not(.app-gestion) .main{padding:16px 12px 30px}
+  body:not(.app-gestion) .topbar{align-items:flex-start;flex-wrap:wrap;gap:9px}
+  body:not(.app-gestion) .top-actions{width:100%;justify-content:space-between}
+  body:not(.app-gestion) .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body:not(.app-gestion) .card{min-height:132px}
+  body:not(.app-gestion) .card h3{font-size:14px}
+  body:not(.app-gestion) .assistant{grid-template-columns:1fr}
+  body.app-shell>header{position:sticky;top:0;z-index:20;padding:10px 12px;gap:9px}
+  body.app-shell>header nav{width:100%;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:2px;scrollbar-width:thin}
+  body.app-shell>header nav a{flex:0 0 auto;white-space:nowrap;padding:9px 11px;font-size:12px}
+  body.app-shell main{margin:16px auto;padding:0 12px 32px}
+  body.app-shell .heading{align-items:flex-start;gap:10px}
+  body.app-shell .toolbar{width:100%}
+  body.app-shell .toolbar .btn{flex:1 1 auto;text-align:center}
+  body.app-shell .panel{padding:13px}
+}
+@media(max-width:760px){
+  body.app-gestion>header{position:relative;padding:12px;gap:10px}
+  body.app-gestion>header>div:first-child{width:100%;min-width:0}
+  body.app-gestion>header>div:first-child h1{font-size:18px}
+  body.app-gestion>header>div:nth-child(2){width:100%;display:flex;flex-wrap:wrap;gap:7px}
+  body.app-gestion>header>div:nth-child(2)>button,body.app-gestion>header>div:nth-child(2)>a{min-height:40px;padding:9px 11px!important;font-size:12px!important;white-space:nowrap}
+  body.app-gestion main{padding:12px!important;overflow:visible}
+  body.app-gestion #clinicalSectionNav{position:sticky;top:0;z-index:12}
+  body.app-gestion #clinicalSectionNav>div:last-child{display:flex;overflow-x:auto;gap:7px;scrollbar-width:thin}
+  body.app-gestion #clinicalSectionNav button{flex:0 0 auto;white-space:nowrap}
+  body.app-gestion #activePatientWorkspace>div{align-items:flex-start}
+  body.app-gestion .overflow-x-auto{-webkit-overflow-scrolling:touch}
+  body.app-gestion table{min-width:620px}
+}
+@media(max-width:480px){
+  body:not(.app-gestion) .grid{grid-template-columns:1fr 1fr;gap:8px}
+  body:not(.app-gestion) .card{padding:12px;min-height:124px}
+  body:not(.app-gestion) .card p{font-size:11px}
+  body.app-gestion>header>div:nth-child(2)>button,body.app-gestion>header>div:nth-child(2)>a{font-size:11px!important;padding:8px 9px!important}
+  body.app-shell>header .brand small{font-size:10px}
+}
+/* Menú secundario del módulo de pacientes */
+.denti-more-actions{position:relative}
+.denti-more-actions>summary{list-style:none;display:flex;align-items:center;gap:7px;cursor:pointer;background:#244d68;color:#fff;border-radius:11px;padding:9px 12px;font-size:12px;font-weight:700;min-height:40px}
+.denti-more-actions>summary::-webkit-details-marker{display:none}
+.denti-more-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:50;min-width:220px;max-height:70vh;overflow:auto;padding:8px;background:#fff;border:1px solid var(--dn-border);border-radius:14px;box-shadow:0 14px 38px rgba(16,43,70,.18);display:grid;gap:6px}
+.denti-more-menu>button,.denti-more-menu>a{display:flex!important;justify-content:flex-start;align-items:center;width:100%;text-align:left;color:#24485e!important;background:#f4f8fb!important;border-radius:9px!important;min-height:40px}
+@media(min-width:761px){.denti-more-actions{display:none!important}}
