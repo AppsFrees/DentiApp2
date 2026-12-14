@@ -22,7 +22,8 @@ function currentRoute(){const p=location.pathname;return routeMap.find(x=>p.incl
 function guard(){const key=currentRoute();if(key&&!can(key)){const target=new URL('../../index.html',location.href);target.searchParams.set('access','denied');location.replace(target.href);return false;}return true;}
 function applyControls(root=document){root.querySelectorAll('[data-permission]').forEach(el=>{const [scope,action]=el.dataset.permission.split(':');const allowed=canDo(scope,action);el.hidden=!allowed;el.setAttribute('aria-hidden',String(!allowed));});}
 function refresh(){applyControls();document.documentElement.dataset.dentiProfile=get();}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',refresh,{once:true});else refresh();
+let observer=null;function observe(){if(!document.body||observer)return;observer=new MutationObserver(()=>applyControls());observer.observe(document.body,{childList:true,subtree:true});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{refresh();observe();},{once:true});else{refresh();observe();}
 w.addEventListener('dentiapp:profilechange',refresh);
 w.DentiAccess=Object.freeze({roles:ROLES,get,set,can,canDo,require,guard,label:id=>ROLES[id||get()]?.label||'Administrador',currentRoute,applyControls});
 })(window);
