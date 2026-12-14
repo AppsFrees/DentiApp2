@@ -103,14 +103,6 @@
 <i class="fa-solid fa-sliders"></i>
 <span>Configuración</span>
 </button>
-<button class="bg-emerald-800 hover:bg-emerald-900 text-white text-xs px-3 py-2 rounded-xl font-medium transition flex items-center gap-1 shadow-xs cursor-pointer" onclick="printClinicalHistoryOnly()" title="Imprimir Historia Clínica y Odontograma">
-<i class="fa-solid fa-print"></i>
-<span>Imprimir HC</span>
-</button>
-<button class="bg-slate-800 hover:bg-slate-900 text-white text-xs px-3 py-2 rounded-xl font-medium transition flex items-center gap-1 shadow-xs cursor-pointer" onclick="window.print()" title="Imprimir Informe con Odontograma y Presupuesto">
-<i class="fa-solid fa-print"></i>
-<span>Imprimir presupuesto</span>
-</button>
 <button class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3.5 py-2 rounded-xl font-medium transition flex items-center gap-1.5 shadow-xs cursor-pointer" onclick="sendWhatsApp()">
 <i class="fa-brands fa-whatsapp text-sm"></i><span>WhatsApp</span>
 </button>
@@ -329,7 +321,7 @@
 <section id="activePatientWorkspace" class="hidden mb-5 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm no-print">
 <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
 <div class="flex items-center gap-3 min-w-0"><div class="w-11 h-11 shrink-0 rounded-xl bg-indigo-50 text-indigo-700 grid place-items-center text-lg"><i class="fa-solid fa-user-check"></i></div><div class="min-w-0"><p class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Paciente en atención</p><h2 id="activePatientWorkspaceName" class="font-bold text-slate-800 truncate">Sin paciente seleccionado</h2><p id="activePatientWorkspaceMeta" class="text-xs text-slate-500"></p></div></div>
-<div class="flex flex-wrap gap-2"><button type="button" onclick="manualSavePatient()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm"><i class="fa-solid fa-floppy-disk mr-1"></i> Guardar paciente</button><button type="button" onclick="openPatientListModal()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold"><i class="fa-solid fa-users mr-1"></i> Cambiar paciente</button><a href="../historia/index.html" class="px-3 py-2 rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-semibold"><i class="fa-solid fa-clock-rotate-left mr-1"></i> Historia unificada</a><a href="../ortho/index.html" class="px-3 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold"><i class="fa-solid fa-tooth mr-1"></i> Ortodoncia</a><a href="../cefalometria/index.html" class="px-3 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold"><i class="fa-solid fa-chart-line mr-1"></i> Cefalometría</a></div>
+<div class="flex flex-wrap gap-2"><button type="button" onclick="manualSavePatient()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm"><i class="fa-solid fa-floppy-disk mr-1"></i> Guardar paciente</button><button type="button" onclick="printClinicalHistoryOnly()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold"><i class="fa-solid fa-print mr-1"></i> Imprimir HC</button><button type="button" onclick="openPatientListModal()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold"><i class="fa-solid fa-users mr-1"></i> Cambiar paciente</button><a href="../historia/index.html" class="px-3 py-2 rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-semibold"><i class="fa-solid fa-clock-rotate-left mr-1"></i> Historia unificada</a><a href="../ortho/index.html" class="px-3 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold"><i class="fa-solid fa-tooth mr-1"></i> Ortodoncia</a><a href="../cefalometria/index.html" class="px-3 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold"><i class="fa-solid fa-chart-line mr-1"></i> Cefalometría</a></div>
 </div></section>
 <div class="mb-5 bg-white border border-slate-200 rounded-2xl p-3 shadow-sm no-print" id="clinicalSectionNav">
 <div class="flex items-center justify-between gap-2 flex-wrap mb-2"><div><h2 class="text-sm font-bold text-slate-800">Secciones de la ficha</h2><p class="text-[11px] text-slate-500">Accede directamente al apartado que necesitas.</p></div><span class="text-[10px] text-slate-400">Navegación rápida</span></div>
@@ -722,6 +714,10 @@
 <i class="fa-solid fa-file-invoice-dollar text-emerald-600"></i> Hoja de Presupuesto
                             </h2>
 <p class="text-[11px] text-slate-400 no-print">Agregue y cotice los tratamientos a realizar para el paciente.</p>
+<div class="flex flex-wrap gap-2 mt-3 no-print">
+<button type="button" onclick="sendBudgetWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3.5 py-2 rounded-xl font-semibold flex items-center gap-1.5"><i class="fa-brands fa-whatsapp"></i> Enviar por WhatsApp</button>
+<button type="button" onclick="printBudgetOnly()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs px-3.5 py-2 rounded-xl font-semibold flex items-center gap-1.5"><i class="fa-solid fa-print"></i> Imprimir presupuesto</button>
+</div>
 </div>
 <button class="no-print bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-1.5 rounded-xl font-semibold transition flex items-center gap-1 shadow-xs cursor-pointer" onclick="addBudgetItem()">
 <i class="fa-solid fa-plus"></i> + Agregar Tratamiento
@@ -3323,6 +3319,52 @@
                 updateTotals();
                 showAlert("Nuevo Paciente", "Ficha clínica vacía creada.");
             });
+        }
+
+        function buildBudgetWhatsAppMessage() {
+            const snapshot = calculateBudgetSnapshot();
+            let msg = `🏥 *${appSettings.clinicName || 'Centro Odontológico'}*\n📄 *PRESUPUESTO ODONTOLÓGICO*\n👤 *Paciente:* ${patientData.name || 'Paciente'}\n📅 *Fecha:* ${new Date().toLocaleDateString('es-PE')}\n\n`;
+            snapshot.items.forEach(item => {
+                msg += `• *${item.description}*\n  Pieza(s): ${item.toothNumbers || 'No especificadas'}\n  Cantidad: ${item.qty} × ${appSettings.currencySymbol}${item.price.toFixed(2)} = ${appSettings.currencySymbol}${(item.qty * item.price).toFixed(2)}\n`;
+            });
+            msg += `\nSubtotal: ${appSettings.currencySymbol}${snapshot.subtotal.toFixed(2)}\nDescuento: -${appSettings.currencySymbol}${snapshot.discount.toFixed(2)}\n*TOTAL: ${appSettings.currencySymbol}${snapshot.total.toFixed(2)}*\n\nEste presupuesto está sujeto a evaluación clínica y aceptación del paciente.`;
+            return msg;
+        }
+
+        function sendBudgetWhatsApp() {
+            const phone = String(patientData.phone || '').replace(/[^0-9]/g, '');
+            const snapshot = calculateBudgetSnapshot();
+            if (!patientData.name) { showAlert('Paciente no seleccionado', 'Abre y guarda la ficha del paciente antes de enviar el presupuesto.'); return; }
+            if (!phone) { showAlert('Teléfono requerido', 'Registra el número de WhatsApp del paciente en sus datos personales.'); return; }
+            if (!snapshot.items.length) { showAlert('Presupuesto vacío', 'Agrega al menos un tratamiento antes de enviarlo.'); return; }
+            window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(buildBudgetWhatsAppMessage()), '_blank');
+        }
+
+        function printBudgetOnly() {
+            const snapshot = calculateBudgetSnapshot();
+            if (!patientData.name) { showAlert('Paciente no seleccionado', 'Selecciona un paciente antes de imprimir.'); return; }
+            if (!snapshot.items.length) { showAlert('Presupuesto vacío', 'Agrega al menos un tratamiento antes de imprimir.'); return; }
+            const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+            const rows = snapshot.items.map(item => `<tr><td>${esc(item.description)}</td><td>${esc(item.toothNumbers || 'No especificadas')}</td><td>${item.qty}</td><td>${appSettings.currencySymbol}${item.price.toFixed(2)}</td><td>${appSettings.currencySymbol}${(item.qty * item.price).toFixed(2)}</td></tr>`).join('');
+            const w = window.open('', '_blank');
+            if (!w) { showAlert('Ventana bloqueada', 'Permite las ventanas emergentes para imprimir el presupuesto.'); return; }
+            w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Presupuesto - ${esc(patientData.name)}</title><style>
+                @page{size:A4;margin:16mm}*{box-sizing:border-box}body{font:13px Arial,sans-serif;color:#1e293b;margin:0}
+                h1{font-size:22px;margin:0 0 5px;color:#123b5d}.muted{color:#64748b;font-size:11px}
+                .head{border-bottom:2px solid #0f766e;padding-bottom:14px;margin-bottom:18px}
+                .patient{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f8fafc;padding:12px;border-radius:8px}
+                table{width:100%;border-collapse:collapse;margin-top:18px}th,td{padding:10px 8px;border-bottom:1px solid #e2e8f0;text-align:left;font-size:12px}
+                th{background:#f1f5f9;color:#475569}.totals{width:260px;margin:18px 0 0 auto}.totals div{display:flex;justify-content:space-between;padding:5px 0}
+                .grand{font-size:17px;font-weight:bold;color:#047857;border-top:2px solid #cbd5e1;margin-top:6px;padding-top:10px}
+                .foot{margin-top:36px;font-size:10px;color:#64748b;border-top:1px solid #e2e8f0;padding-top:10px}
+            </style></head><body><div class="head"><h1>${esc(appSettings.clinicName || 'Centro Odontológico')}</h1><div class="muted">PRESUPUESTO ODONTOLÓGICO · ${new Date().toLocaleDateString('es-PE')}</div></div>
+            <div class="patient"><div><b>Paciente:</b> ${esc(patientData.name)}</div><div><b>Historia clínica:</b> ${esc(patientData.id)}</div><div><b>Documento:</b> ${esc(patientData.dni || '—')}</div><div><b>Teléfono:</b> ${esc(patientData.phone || '—')}</div></div>
+            <table><thead><tr><th>Tratamiento / concepto</th><th>Pieza(s) FDI</th><th>Cant.</th><th>Precio</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>
+            <div class="totals"><div><span>Subtotal</span><b>${appSettings.currencySymbol}${snapshot.subtotal.toFixed(2)}</b></div><div><span>Descuento</span><b>-${appSettings.currencySymbol}${snapshot.discount.toFixed(2)}</b></div><div class="grand"><span>TOTAL</span><span>${appSettings.currencySymbol}${snapshot.total.toFixed(2)}</span></div></div>
+            <div class="foot">Presupuesto elaborado para ${esc(patientData.name)}. Los procedimientos se realizarán previa evaluación y aceptación del paciente.</div></body></html>`);
+            w.document.close();
+            w.focus();
+            setTimeout(() => w.print(), 350);
         }
 
         function sendWhatsApp() {
