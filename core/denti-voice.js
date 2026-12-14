@@ -3,10 +3,10 @@
 'use strict';
 if(window.DentiVoice)return;
 const routes=[
- {keys:['paciente','pacientes','ficha','historia clinica','historia clínica'],url:'/apps/pacientes/index.html',label:'Pacientes y ficha clínica'},
+ {keys:['paciente','pacientes','ficha','ficha clinica','ficha clínica'],url:'/apps/pacientes/index.html',label:'Pacientes y ficha clínica'},
  {keys:['ortodoncia','analisis ortodontico','análisis ortodóntico'],url:'/apps/ortho/index.html',label:'Ortodoncia'},
  {keys:['cefalometria','cefalometría','analisis cefalometrico','análisis cefalométrico'],url:'/apps/cefalometria/index.html',label:'Cefalometría'},
- {keys:['historia','registros clinicos','registros clínicos'],url:'/apps/historia/index.html',label:'Historia clínica'},
+ {keys:['historia clinica','historia clínica','historia','registros clinicos','registros clínicos'],url:'/apps/historia/index.html',label:'Historia clínica'},
  {keys:['auditoria','auditoría'],url:'/apps/auditoria/index.html',label:'Auditoría'},
  {keys:['inicio','menu principal','menú principal','panel principal'],url:'/index.html',label:'Inicio'}
 ];
@@ -38,7 +38,7 @@ async function execute(raw){
  const q=norm(raw);if(!q)return;
  const route=routes.find(r=>r.keys.some(k=>q===norm(k)||q.includes('abre '+norm(k))||q.includes('ir a '+norm(k))||q.includes('entra a '+norm(k))||q.includes('ve a '+norm(k))));
  if(route){speak('Abriendo '+route.label+'.');go(route.url);return;}
- const patientMatch=q.match(/(?:busca|buscar|abre|selecciona|entra a la ficha de|ir al paciente|paciente)s+(?:al pacientes+)?(.+)/);
+ const patientMatch=q.match(/^(?:busca(?:r)?|encuentra|localiza|selecciona|abre la ficha de|entra a la ficha de|ir al paciente|abre paciente)\\s+(?:al\\s+)?(?:paciente\\s+)?(.+)$/);
  if(patientMatch){
   const name=patientMatch[1].replace(/^(al paciente|paciente)s+/,'').trim();
   const matches=await findPatient(name);
