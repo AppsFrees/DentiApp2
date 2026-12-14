@@ -492,7 +492,7 @@
             }
         }
 
-        function savePatientToLocal() {
+        function savePatientToLocal() {\n            if (!DentiAccess.require('orthodontics','create')) return;
             const name = document.getElementById('patient-name').value.trim();
             const age = document.getElementById('patient-age').value.trim();
             if (!name) { alert("Ingrese el nombre del paciente."); return; }
@@ -575,7 +575,7 @@
                 calculatePermanent(); document.getElementById('search-patient').value = ''; document.getElementById('patients-list').style.display = 'none';
             }
         }
-        function deletePatient(id, e) {
+        function deletePatient(id, e) {\n            if (!DentiAccess.require('orthodontics','delete')) return;
             e.stopPropagation();
             if(confirm("¿Eliminar paciente?")) {
                 let db = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
