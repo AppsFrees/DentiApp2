@@ -56,12 +56,13 @@ async function execute(raw){
   action.click();speak('Acción ejecutada. Verifica el resultado en pantalla.');return;
  }
  if(/^(cancelar|cancelar accion|no confirmar)$/.test(q)){pendingAction=null;speak('Acción cancelada.');return;}
- // Las modificaciones del odontograma se preparan primero y solo se aplican al confirmar.
- if(/(?:pieza|diente)\s|\b(?:caries|endodoncia|obturacion|resina|extraido|ausente|corona|pulpotomia|pulpectomia|sellante|remanente radicular)\b/.test(q) && typeof window.dentiVoicePrepareOdontogram==='function'){
-  const prepared=window.dentiVoicePrepareOdontogram(q);
+ // Registro directo por voz del odontograma: una o varias piezas en una sola orden.
+ if(/(?:pieza|diente)\s|\b(?:caries|endodoncia|obturacion|resina|extraido|ausente|corona|pulpotomia|pulpectomia|sellante|remanente radicular)\b/.test(q) && typeof window.dentiVoicePrepareOdontogramBatch==='function'){
+  const prepared=window.dentiVoicePrepareOdontogramBatch(q);
   if(prepared&&prepared.ok){
-   pendingAction={run:prepared.commit};
-   speak(prepared.message+' Di «confirmar acción» para aplicarlo o «cancelar acción» para descartarlo.');
+   pendingAction=null;
+   prepared.commit();
+   speak(prepared.message+' Los cambios ya se aplicaron al odontograma. Guarda la historia clínica para conservarlos.');
    return;
   }
   if(prepared&&prepared.message){speak(prepared.message);return;}
