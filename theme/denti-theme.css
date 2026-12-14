@@ -290,3 +290,41 @@ body.app-gestion #viewClinical [id="budgetTableBody"]{scroll-margin-top:105px}
   #viewClinical .grid.grid-cols-2 label{min-height:34px}
   #activePatientWorkspace>div>div:last-child{grid-template-columns:1fr}
 }
+
+
+/* Menú "Más opciones": panel modal centrado en móviles */
+@media(max-width:760px){
+  .denti-more-actions[open]{position:static;z-index:1200}
+  .denti-more-actions[open]::before{
+    content:"";
+    position:fixed;inset:0;z-index:1198;
+    background:rgba(8,25,42,.58);
+    backdrop-filter:blur(3px);
+  }
+  .denti-more-actions[open]>summary{position:relative;z-index:1201}
+  .denti-more-actions .denti-more-menu,
+  .denti-more-actions[open] .denti-more-menu{
+    position:fixed!important;
+    left:50%!important;right:auto!important;top:50%!important;
+    transform:translate(-50%,-50%)!important;
+    width:min( min(90vw,420px), calc(100vw - 28px) )!important;
+    min-width:0!important;max-height:min(76dvh,620px)!important;
+    overflow-y:auto;overscroll-behavior:contain;
+    padding:16px!important;gap:9px!important;
+    border:1px solid #dce7ef!important;border-radius:20px!important;
+    box-shadow:0 24px 70px rgba(0,0,0,.28)!important;
+    z-index:1200!important;
+    display:none;
+  }
+  .denti-more-actions[open] .denti-more-menu{display:grid}
+  .denti-more-actions[open] .denti-more-menu::before{
+    content:"Más opciones";
+    display:block;color:#183e59;font-size:16px;font-weight:800;
+    padding:2px 4px 10px;border-bottom:1px solid #e6edf2;margin-bottom:3px;
+  }
+  .denti-more-menu>button,.denti-more-menu>a{
+    min-height:48px!important;padding:12px 14px!important;
+    font-size:14px!important;border-radius:12px!important;
+  }
+  body.denti-menu-open{overflow:hidden;touch-action:none}
+}
