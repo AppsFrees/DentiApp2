@@ -214,7 +214,25 @@
             .text-error { color: var(--color-error); font-weight: bold; }
             .text-success { color: var(--color-success); font-weight: bold; }
         }
-    </style>
+    
+        @media(max-width:700px){
+          html,body{width:100%;max-width:100%;overflow-x:hidden}
+          .container,.app-container{width:100%;max-width:100%;padding:10px}
+          .header{flex-wrap:wrap;align-items:flex-start;gap:10px}.header h1{font-size:clamp(19px,5vw,24px)}
+          .content-grid{display:grid;grid-template-columns:minmax(0,1fr);width:100%;gap:12px}
+          .card,.arch-section{min-width:0;width:100%;padding:14px;margin-bottom:14px}
+          .patient-row{flex-wrap:wrap;align-items:stretch;gap:10px}
+          .patient-row .form-group,.patient-row .form-group.small{flex:1 1 100%;min-width:0}
+          .patient-actions,.backup-row{flex-wrap:wrap}.patient-actions>*,.backup-row>*{flex:1 1 130px;min-width:0}
+          .card-header,.arch-header{flex-wrap:wrap;gap:8px}
+          .space-input-wrapper{max-width:100%}.space-input-wrapper input{width:min(80px,25vw)}
+          .teeth-row{justify-content:flex-start;overflow-x:auto;max-width:100%;padding:8px 2px 12px}
+          .tooth-col{flex:0 0 48px}.tooth-col input{width:44px}
+          .bolton-molars-row,.molar-group{flex-wrap:wrap}.results-panel{min-width:0;width:100%}
+          .btn{max-width:100%;white-space:normal}table{display:block;max-width:100%;overflow-x:auto}
+        }
+        @media(max-width:380px){.container,.app-container{padding:7px}.card,.arch-section{padding:11px}.form-input{font-size:16px}.btn{padding:10px 12px;font-size:13px}}
+</style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../../theme/denti-theme.css"><script src="../../core/denti-access.js"></script><script>DentiAccess.guard();</script></head>
 <body class="app-ortho">
 
