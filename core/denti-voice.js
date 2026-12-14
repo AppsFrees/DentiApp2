@@ -99,7 +99,7 @@ async function execute(raw){
   const target=norm(sectionIntent[1]);
   const nodes=[...document.querySelectorAll('h1,h2,h3,h4,[data-clinical-nav],button,a,[role=tab]')].filter(visible);
   const found=nodes.filter(el=>{const t=norm(el.innerText||el.textContent||el.getAttribute('aria-label')||'');return t===target||t.includes(target);});
-  if(found.length===1){const el=found[0];el.scrollIntoView({behavior:'smooth',block:'center'});if(el.matches('button,a,[role=tab]'))askConfirmation(el);else speak('Mostrando la sección '+(el.innerText||target));return;}
+  if(found.length===1){const el=found[0];el.scrollIntoView({behavior:'smooth',block:'center'});if(el.matches('button,a,[role=tab]')){if(/eliminar|borrar|anular|suprimir|delete|remove|destruir/i.test(actionLabel(el))){askConfirmation(el);}else{el.click();speak('Abriendo '+(el.innerText||target)+'.');}}else speak('Mostrando la sección '+(el.innerText||target));return;}
   speak(found.length?'Hay varias secciones con ese nombre. Sé más específico.':'No encontré esa sección en este módulo.');return;
  }
  if(q.includes('calcula')||q.includes('recalcula')){
@@ -109,7 +109,7 @@ async function execute(raw){
  }
  const target=cleanIntent(q);
  const candidates=[...document.querySelectorAll('button,a,[role=button],[role=tab]')].filter(visible).filter(el=>{const label=actionLabel(el);return label===q||label===target||(target.length>2&&label.includes(target));});
- if(candidates.length===1){askConfirmation(candidates[0]);return;}
+ if(candidates.length===1){const el=candidates[0];if(/eliminar|borrar|anular|suprimir|delete|remove|destruir/i.test(actionLabel(el))){askConfirmation(el);return;}el.click();speak('Acción ejecutada: '+(el.innerText||el.getAttribute('aria-label')||'comando')+'.');return;}
  if(candidates.length>1){speak('Hay varias acciones con ese nombre. Necesito que indiques cuál módulo o sección.');return;}
  speak('No reconozco esa orden en este módulo. Prueba: abre agenda, abre historia del paciente, abre la sección odontograma, calcula Bolton o indica el nombre exacto de un botón.');
 }
