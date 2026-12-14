@@ -3091,7 +3091,7 @@
             else if (has('caries','lesion cariosa','cavidad','picadura')) { type='caries'; label='Caries'; }
             if (!type) return {ok:false,message:'No reconocí el diagnóstico. Indica caries, endodoncia, obturación con resina, diente extraído, diente ausente, corona, pulpotomía, pulpectomía, sellante o remanente radicular.'};
 
-            const good = has('buen estado','en buen estado','esta bien','esta en buen estado','bien conservado','satisfactorio','correcto');
+            let good = has('buen estado','en buen estado','esta bien','esta en buen estado','bien conservado','satisfactorio','correcto');
             const bad = has('mal estado','en mal estado','esta mal','deteriorado','defectuoso','insatisfactorio');
             let state;
             if (type==='caries') state={id:'voice_caries',name:'Caries',color:'rojo'};
