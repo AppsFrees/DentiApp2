@@ -3335,6 +3335,9 @@ async function ofImportBackup(b){const previous={};BACKUP_STORAGE_KEYS.forEach(k
  more.addEventListener('toggle',()=>document.body.classList.toggle('denti-menu-open',more.open));
  menu.addEventListener('click',event=>{if(event.target.closest('a,button'))closeMenu();});
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&more.open)closeMenu();});
+ document.addEventListener('pointerdown',event=>{
+  if(more.open&&!menu.contains(event.target)&&!summary.contains(event.target))closeMenu();
+ },true);
  const isPrimary=el=>!!el.querySelector('[data-primary-nav="true"]');
  const apply=()=>{
   const mobile=window.matchMedia('(max-width: 760px)').matches;
