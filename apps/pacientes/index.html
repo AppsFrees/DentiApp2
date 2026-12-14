@@ -2559,7 +2559,7 @@
             const order = ['vestibular','distal','palatina','mesial','oclusal'];
             const labels = {vestibular:'Vestibular',distal:'Distal',palatina:'Palatina / lingual',mesial:'Mesial',oclusal:'Oclusal'};
             const paths = order.map(face => {
-                const action = interactive ? ' onclick="setToothSurface(\\''+face+'\\')" role="button" tabindex="0" style="cursor:pointer"' : '';
+                const action = interactive ? ' onclick="setToothSurface(&quot;'+face+'&quot;)" role="button" tabindex="0" style="cursor:pointer"' : '';
                 return '<polygon data-tooth-surface="'+face+'" points="'+mirrorY(geometry[face])+'" fill="'+surfaceFill(records[face])+'" stroke="#475569" stroke-width="2" stroke-linejoin="round"'+action+'><title>'+labels[face]+'</title></polygon>';
             }).join('');
             return '<svg class="tooth-surface-diagram" width="'+size+'" height="'+size+'" viewBox="0 0 100 100" role="group" aria-label="Pieza '+toothNum+': cinco superficies dentales">'+paths+'</svg>';
