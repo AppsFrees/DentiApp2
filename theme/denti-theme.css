@@ -223,3 +223,70 @@ body.app-gestion #viewClinical [id="budgetTableBody"]{scroll-margin-top:105px}
 @media(prefers-reduced-motion:reduce){
  body.app-gestion #clinicalSectionNav [data-clinical-nav]{transition:none}
 }
+
+
+/* DentiApp2 · ficha clínica: formularios más cómodos y legibles */
+#viewClinical{align-items:start}
+#viewClinical>div{min-width:0}
+#viewClinical input:not([type=checkbox]):not([type=radio]),
+#viewClinical select,
+#viewClinical textarea{
+  min-height:40px;
+  font-size:13px;
+  line-height:1.4;
+}
+#viewClinical textarea{min-height:76px;resize:vertical}
+#viewClinical label{line-height:1.45}
+#viewClinical input:focus,#viewClinical select:focus,#viewClinical textarea:focus{
+  outline:none;
+  border-color:#4588b5;
+  box-shadow:0 0 0 3px rgba(69,136,181,.13);
+}
+#viewClinical .bg-white.p-5.rounded-2xl.shadow-sm.border{
+  scroll-margin-top:148px;
+}
+#viewClinical button[onclick^="toggle"]{
+  min-height:42px;
+  gap:12px;
+  text-align:left;
+}
+#viewClinical button[onclick^="toggle"]>span{line-height:1.4}
+#viewClinical .grid.grid-cols-2{align-items:start}
+@media(max-width:760px){
+  #viewClinical{display:flex;flex-direction:column;gap:14px}
+  #viewClinical>.lg\\:col-span-4,
+  #viewClinical>.lg\\:col-span-8{width:100%;display:flex;flex-direction:column;gap:14px}
+  #viewClinical .bg-white.p-5.rounded-2xl.shadow-sm.border{
+    padding:14px;
+    border-radius:16px;
+    scroll-margin-top:154px;
+  }
+  #viewClinical .grid.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  #viewClinical .grid.grid-cols-3{grid-template-columns:1fr;gap:8px}
+  #viewClinical input:not([type=checkbox]):not([type=radio]),
+  #viewClinical select,
+  #viewClinical textarea{font-size:16px;min-height:44px}
+  #viewClinical input[type=checkbox],#viewClinical input[type=radio]{width:18px;height:18px;flex:0 0 auto}
+  #viewClinical label{font-size:12px;min-height:30px}
+  #viewClinical .space-y-3>*+*{margin-top:12px}
+  #viewClinical .space-y-4>*+*{margin-top:15px}
+  #clinicalSectionNav{
+    top:0;
+    z-index:30;
+    margin-bottom:14px;
+    padding:10px;
+    border-radius:0 0 14px 14px;
+    box-shadow:0 5px 18px rgba(15,40,65,.09);
+  }
+  #clinicalSectionNav>div:first-child{margin-bottom:8px}
+  #clinicalSectionNav>div:last-child{gap:7px;padding-bottom:4px}
+  #clinicalSectionNav button{min-height:42px;padding:10px 12px;font-size:12px}
+  #activePatientWorkspace{padding:12px}
+  #activePatientWorkspace>div>div:last-child{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  #activePatientWorkspace a,#activePatientWorkspace button{justify-content:center;min-height:42px}
+}
+@media(max-width:390px){
+  #viewClinical .grid.grid-cols-2{grid-template-columns:1fr}
+  #viewClinical .grid.grid-cols-2 label{min-height:34px}
+  #activePatientWorkspace>div>div:last-child{grid-template-columns:1fr}
+}
