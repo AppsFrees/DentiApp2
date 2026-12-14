@@ -181,3 +181,45 @@ body.app-gestion .no-print button,body.app-cefalo .no-print button{min-height:40
 .denti-more-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:50;min-width:220px;max-height:70vh;overflow:auto;padding:8px;background:#fff;border:1px solid var(--dn-border);border-radius:14px;box-shadow:0 14px 38px rgba(16,43,70,.18);display:grid;gap:6px}
 .denti-more-menu>button,.denti-more-menu>a{display:flex!important;justify-content:flex-start;align-items:center;width:100%;text-align:left;color:#24485e!important;background:#f4f8fb!important;border-radius:9px!important;min-height:40px}
 @media(min-width:761px){.denti-more-actions{display:none!important}}
+
+/* Ficha clínica: navegación compacta, legible y con estado activo. */
+body.app-gestion #clinicalSectionNav{
+  border-color:#dbe7f0;
+  box-shadow:0 8px 24px rgba(15,41,65,.08);
+  backdrop-filter:blur(12px);
+}
+body.app-gestion #clinicalSectionNav [data-clinical-nav]{
+  border:1px solid transparent;
+  transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease;
+}
+body.app-gestion #clinicalSectionNav [data-clinical-nav]:hover{transform:translateY(-1px)}
+body.app-gestion #clinicalSectionNav [data-clinical-nav].is-active{
+  color:#fff!important;background:#174e78!important;border-color:#174e78!important;
+  box-shadow:0 3px 10px rgba(23,78,120,.2);
+}
+body.app-gestion #viewClinical [id="anamnesisContainer"],
+body.app-gestion #viewClinical [id="odontoAnamnesisContainer"],
+body.app-gestion #viewClinical [id="softTissueContainer"]{scroll-margin-top:105px}
+body.app-gestion #viewClinical [id="inputPatientName"],
+body.app-gestion #viewClinical [id="selectedToothTitle"],
+body.app-gestion #viewClinical [id="budgetTableBody"]{scroll-margin-top:105px}
+@media(max-width:760px){
+ body.app-gestion #clinicalSectionNav{
+  top:8px;padding:10px;border-radius:15px;
+ }
+ body.app-gestion #clinicalSectionNav>div:first-child p{font-size:10px}
+ body.app-gestion #clinicalSectionNav>div:first-child>span{display:none}
+ body.app-gestion #clinicalSectionNav>div:last-child{
+  margin:0 -2px;padding:2px 2px 5px;
+  scroll-snap-type:x proximity;
+ }
+ body.app-gestion #clinicalSectionNav [data-clinical-nav]{
+  min-height:39px;padding:9px 11px;font-size:11px;
+  scroll-snap-align:start;
+ }
+ body.app-gestion #viewClinical{gap:14px}
+ body.app-gestion #viewClinical .bg-white.rounded-2xl{border-radius:15px}
+}
+@media(prefers-reduced-motion:reduce){
+ body.app-gestion #clinicalSectionNav [data-clinical-nav]{transition:none}
+}
