@@ -5,7 +5,7 @@ if(window.DentiVoice)return;
 const routes=[
  {keys:['paciente','pacientes','ficha','ficha clinica','ficha clínica'],url:'/apps/pacientes/index.html',label:'Pacientes y ficha clínica'},
  {keys:['agenda','cita','citas'],url:'/apps/pacientes/index.html?dentiTab=agenda',label:'Agenda y citas'},
- {keys:['presupuesto','presupuestos','cotizacion','cotización'],url:'/apps/pacientes/index.html?dentiTab=clinical',label:'Presupuestos y ficha clínica'},
+ {keys:['presupuesto','presupuestos','cotizacion','cotización'],url:'/apps/pacientes/index.html?dentiTab=clinical',label:'Presupuestos'},
  {keys:['ortodoncia','analisis ortodontico','análisis ortodóntico'],url:'/apps/ortho/index.html',label:'Ortodoncia'},
  {keys:['cefalometria','cefalometría','analisis cefalometrico','análisis cefalométrico'],url:'/apps/cefalometria/index.html',label:'Cefalometría'},
  {keys:['historia clinica','historia clínica','historia','registros clinicos','registros clínicos'],url:'/apps/historia/index.html',label:'Historia clínica'},
@@ -53,7 +53,15 @@ async function execute(raw){
   const el=pendingAction;pendingAction=null;el.click();speak('Acción ejecutada. Verifica el resultado en pantalla.');return;
  }
  if(/^(cancelar|cancelar accion|no confirmar)$/.test(q)){pendingAction=null;speak('Acción cancelada.');return;}
- const route=routes.find(r=>r.keys.some(k=>q===norm(k)||q.includes('abre '+norm(k))||q.includes('ir a '+norm(k))||q.includes('entra a '+norm(k))||q.includes('ve a '+norm(k))));
+ // Normaliza órdenes habladas con artículos y variantes naturales:
+ // "abre la agenda", "Denti, abre agenda", "quiero ir a la agenda", etc.
+ const routeCommand=q.replace(/^(?:por favor )?(?:abre|abrir|muestra|mostrar|entra(?:r)? a|ve a|ir a|quiero ir a|quiero abrir|accede a|acceder a)\\s+/,'')
+   .replace(/^(?:(?:el|la|los|las|un|una)\\s+)/,'').trim();
+ const route=routes.find(r=>r.keys.some(k=>{
+   const key=norm(k);
+   return routeCommand===key || routeCommand.startsWith(key+' ') ||
+     q===key || q.includes(' '+key);
+ }));
  if(route){pendingAction=null;speak('Abriendo '+route.label+'.');go(route.url);return;}
  const historyPatient=q.match(/^(?:abre|muestra|entra a|ve a) la historia (?:clinica )?del paciente (.+)$/);
  const patientMatch=historyPatient||q.match(/^(?:busca(?:r)?|encuentra|localiza|selecciona|abre la ficha de|entra a la ficha de|ir al paciente|abre paciente)\s+(?:al\s+)?(?:paciente\s+)?(.+)$/);
