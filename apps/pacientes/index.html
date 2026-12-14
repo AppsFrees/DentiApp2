@@ -3357,13 +3357,33 @@
             return msg;
         }
 
+        function normalizeWhatsAppPhone(rawPhone) {
+            let digits = String(rawPhone || '').replace(/\D/g, '');
+            if (digits.startsWith('00')) digits = digits.slice(2);
+            if (digits.length === 9 && digits.startsWith('9')) digits = '51' + digits;
+            else if (digits.length === 10 && digits.startsWith('0')) digits = '51' + digits.slice(1);
+            if (digits.startsWith('51') && digits.length === 11) return digits;
+            if (digits.length >= 8 && digits.length <= 15) return digits;
+            return '';
+        }
+
+        function openWhatsAppChat(rawPhone, message) {
+            const phone = normalizeWhatsAppPhone(rawPhone);
+            if (!phone) { showAlert('Número no válido', 'Verifica el teléfono. Para Perú, ingresa el celular de 9 dígitos o el número con código internacional +51.'); return; }
+            const url = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(message);
+            const popup = window.open('about:blank', '_blank');
+            if (popup) { popup.opener = null; popup.location.href = url; }
+            else showAlert('Ventana bloqueada', 'El navegador bloqueó WhatsApp. Permite las ventanas emergentes para este sitio e inténtalo nuevamente.');
+        }
+
         function sendBudgetWhatsApp() {
-            const phone = String(patientData.phone || '').replace(/[^0-9]/g, '');
+            const inputPhone = document.getElementById('inputPatientPhone');
+            const rawPhone = (inputPhone && inputPhone.value.trim()) || patientData.phone || '';
             const snapshot = calculateBudgetSnapshot();
             if (!patientData.name) { showAlert('Paciente no seleccionado', 'Abre y guarda la ficha del paciente antes de enviar el presupuesto.'); return; }
-            if (!phone) { showAlert('Teléfono requerido', 'Registra el número de WhatsApp del paciente en sus datos personales.'); return; }
+            if (!normalizeWhatsAppPhone(rawPhone)) { showAlert('Teléfono requerido o no válido', 'Revisa el número en Datos personales. Para Perú, puedes escribir 9 dígitos o incluir +51.'); return; }
             if (!snapshot.items.length) { showAlert('Presupuesto vacío', 'Agrega al menos un tratamiento antes de enviarlo.'); return; }
-            window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(buildBudgetWhatsAppMessage()), '_blank');
+            openWhatsAppChat(rawPhone, buildBudgetWhatsAppMessage());
         }
 
         function printBudgetOnly() {
@@ -3394,7 +3414,9 @@
         }
 
         function sendWhatsApp() {
-            if (!patientData.phone) { showAlert("Teléfono Requerido", "Ingrese el número de teléfono."); return; }
+            const inputPhone = document.getElementById('inputPatientPhone');
+            const rawPhone = (inputPhone && inputPhone.value.trim()) || patientData.phone || '';
+            if (!normalizeWhatsAppPhone(rawPhone)) { showAlert("Teléfono requerido o no válido", "Verifica el número en Datos personales. Para Perú, ingresa 9 dígitos o incluye +51."); return; }
             let msg = `🏥 *${appSettings.clinicName || 'OdontoFlow Studio'}*\n📋 *INFORME DE CONSULTA Y PRESUPUESTO*\n👤 *Paciente:* ${patientData.name || 'Cliente'}\n🆔 *HC:* ${patientData.id}\n\n`;
             if (patientData.findings.length > 0) {
                 msg += `🦷 *HALLAZGOS:*\n`;
@@ -3412,7 +3434,7 @@
                 let disc = patientData.discountType === 'percent' ? subtotal * (patientData.discountVal / 100) : patientData.discountVal;
                 msg += `*TOTAL FINAL:* ${appSettings.currencySymbol}${(subtotal - disc).toFixed(2)}\n`;
             }
-            window.open(`https://wa.me/${patientData.phone.replace(/[^0-9+]/g, '')}?text=${encodeURIComponent(msg)}`, '_blank');
+            openWhatsAppChat(rawPhone, msg);
         }
 
         function showAlert(title, msg) {
