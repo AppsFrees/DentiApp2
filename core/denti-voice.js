@@ -57,7 +57,7 @@ async function execute(raw){
  }
  if(/^(cancelar|cancelar accion|no confirmar)$/.test(q)){pendingAction=null;speak('Acción cancelada.');return;}
  // Las modificaciones del odontograma se preparan primero y solo se aplican al confirmar.
- if(/(?:pieza|diente)\\s|\\b(?:caries|endodoncia|obturacion|resina|extraido|ausente|corona|pulpotomia|pulpectomia|sellante|remanente radicular)\\b/.test(q) && typeof window.dentiVoicePrepareOdontogram==='function'){
+ if(/(?:pieza|diente)\s|\b(?:caries|endodoncia|obturacion|resina|extraido|ausente|corona|pulpotomia|pulpectomia|sellante|remanente radicular)\b/.test(q) && typeof window.dentiVoicePrepareOdontogram==='function'){
   const prepared=window.dentiVoicePrepareOdontogram(q);
   if(prepared&&prepared.ok){
    pendingAction={run:prepared.commit};
