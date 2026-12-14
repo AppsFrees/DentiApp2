@@ -41,6 +41,7 @@
         .color-rojo { background-color: #fef2f2; border-color: #ef4444; color: #b91c1c; }
         .color-azul { background-color: #eff6ff; border-color: #3b82f6; color: #1d4ed8; }
         .color-negro { background-color: #f1f5f9; border-color: #334155; color: #0f172a; }
+        .color-gris { background-color: #f3f4f6; border-color: #9ca3af; color: #4b5563; }
         .color-verde { background-color: #f0fdf4; border-color: #10b981; color: #047857; }
         .color-morado { background-color: #faf5ff; border-color: #a855f7; color: #6b21a8; }
         .color-amarillo { background-color: #fffbeb; border-color: #f59e0b; color: #b45309; }
@@ -1032,7 +1033,8 @@
         const COLOR_OPTIONS = [
             { id: 'rojo', label: 'Rojo (Caries / Alerta)', bgClass: 'color-rojo', dotClass: 'dot-rojo', hex: '#ef4444' },
             { id: 'azul', label: 'Azul (Realizado / Normal)', bgClass: 'color-azul', dotClass: 'dot-azul', hex: '#3b82f6' },
-            { id: 'negro', label: 'Negro (Ausente / Extraído)', bgClass: 'color-negro', dotClass: 'dot-negro', hex: '#1e293b' },
+            { id: 'negro', label: 'Negro (Diente extraído)', bgClass: 'color-negro', dotClass: 'dot-negro', hex: '#1e293b' },
+            { id: 'gris', label: 'Gris (Diente ausente)', bgClass: 'color-gris', dotClass: 'dot-gris', hex: '#9ca3af' },
             { id: 'verde', label: 'Verde (Sano / Control)', bgClass: 'color-verde', dotClass: 'dot-verde', hex: '#10b981' },
             { id: 'morado', label: 'Morado (Corona / Prótesis)', bgClass: 'color-morado', dotClass: 'dot-morado', hex: '#a855f7' },
             { id: 'amarillo', label: 'Amarillo (Observación)', bgClass: 'color-amarillo', dotClass: 'dot-amarillo', hex: '#f59e0b' }
@@ -2999,6 +3001,61 @@
             applyToothState(foundTooth, matchedState.id);
             showAlert("Comando Ejecutado", `Pieza #${foundTooth} actualizada a: ${matchedState.name}`);
         }
+
+        // Preparador de órdenes habladas para el odontograma. No modifica nada hasta confirmar.
+        window.dentiVoicePrepareOdontogram = function(rawText) {
+            const text = normalizeText(String(rawText || '')).replace(/[.,;:]/g, ' ').replace(/\\s+/g, ' ').trim();
+            const digitWords = {cero:'0', uno:'1', una:'1', un:'1', dos:'2', tres:'3', cuatro:'4', cinco:'5', seis:'6', siete:'7', ocho:'8', nueve:'9'};
+            const toothMatch = text.match(/(?:pieza|diente)\\s+(\\d{2}|\\d\\s+\\d|cero|uno|una|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve)(?:\\s+(cero|uno|una|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve))?/);
+            if (!toothMatch) return {ok:false,message:'No identifiqué la pieza dental. Di, por ejemplo: pieza uno seis, caries.'};
+            let toothText = toothMatch[1].trim();
+            if (digitWords[toothText] !== undefined) toothText = digitWords[toothText] + (digitWords[toothMatch[2]] || '');
+            else toothText = toothText.replace(/\\s+/g,'');
+            const tooth = parseInt(toothText,10);
+            const allTeeth = [...adultUpper,...adultLower,...childUpper,...childLower];
+            if (!allTeeth.includes(tooth)) return {ok:false,message:'La numeración '+toothText+' no corresponde a una pieza FDI válida.'};
+
+            const has = (...terms) => terms.some(term => text.includes(term));
+            let type = null, label = '';
+            if (has('remanente radicular','raiz residual','resto radicular')) { type='radicular'; label='Remanente radicular'; }
+            else if (has('diente extraido','pieza extraida','extraido','extraida')) { type='extracted'; label='Diente extraído'; }
+            else if (has('diente ausente','pieza ausente','ausente','agenesia')) { type='absent'; label='Diente ausente'; }
+            else if (has('pulpotomia')) { type='pulpotomy'; label='Pulpotomía'; }
+            else if (has('pulpectomia')) { type='pulpectomy'; label='Pulpectomía'; }
+            else if (has('sellante','sellado')) { type='sealant'; label='Sellante'; }
+            else if (has('endodoncia','tratamiento de conducto','conducto')) { type='endo'; label='Endodoncia'; }
+            else if (has('obturacion con resina','obturacion','resina')) { type='resina'; label='Obturación con resina'; }
+            else if (has('corona','funda')) { type='corona'; label='Corona'; }
+            else if (has('caries')) { type='caries'; label='Caries'; }
+            if (!type) return {ok:false,message:'No reconocí el diagnóstico. Indica caries, endodoncia, obturación con resina, diente extraído, diente ausente, corona, pulpotomía, pulpectomía, sellante o remanente radicular.'};
+
+            const good = has('buen estado','en buen estado','esta bien','esta en buen estado','bien conservado','satisfactorio','correcto');
+            const bad = has('mal estado','en mal estado','esta mal','deteriorado','defectuoso','insatisfactorio');
+            let state;
+            if (type==='caries') state={id:'voice_caries',name:'Caries',color:'rojo'};
+            else if (type==='extracted') state={id:'voice_extracted',name:'Diente extraído',color:'negro'};
+            else if (type==='absent') state={id:'voice_absent',name:'Diente ausente',color:'gris'};
+            else if (type==='radicular') state={id:'voice_radicular',name:'Remanente radicular',color:'rojo'};
+            else {
+                if (good===bad) return {ok:false,message:'Para '+label+' necesito que indiques «en buen estado» o «en mal estado».'};
+                state={id:'voice_'+type+'_'+(good?'good':'bad'),name:label+(good?' en buen estado':' en mal estado'),color:good?'azul':'rojo'};
+            }
+            if (type==='caries' && good) return {ok:false,message:'La caries se registra como hallazgo patológico en rojo. Si te refieres a una restauración, indica obturación con resina en buen estado.'};
+            const isChild = childUpper.includes(tooth)||childLower.includes(tooth);
+            const message='Voy a registrar la pieza '+tooth+': '+state.name+' ('+state.color+').';
+            return {ok:true,message,commit:()=>{
+                if (window.DentiAccess && !DentiAccess.require('clinical','update')) return;
+                if (!appSettings.clinicalStates.some(s=>s.id===state.id)) appSettings.clinicalStates.push({...state,keywords:[normalizeText(state.name)]});
+                renderStateSelectDropdown();
+                setDentitionType(isChild?'child':'adult');
+                activeStateId=state.id;
+                onStateSelectChange(state.id);
+                applyToothState(tooth,state.id);
+                focusClinicalSection('odontogram');
+                const transcript=document.getElementById('voiceTranscriptText');
+                if(transcript)transcript.textContent=message;
+            }};
+        };
 
         function openPatientListModal() {
             document.getElementById('patientListModal').classList.remove('hidden');
