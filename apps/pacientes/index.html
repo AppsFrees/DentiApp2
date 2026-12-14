@@ -80,9 +80,6 @@
 <i class="fa-solid fa-notes-medical"></i>
 <span data-primary-nav="true">Ficha clínica</span>
 </button>
-<button class="bg-indigo-800 hover:bg-indigo-900 text-white text-xs px-3.5 py-2 rounded-xl font-medium transition flex items-center gap-1.5 shadow-xs cursor-pointer" onclick="switchTab('budget')"><i class="fa-solid fa-file-invoice-dollar"></i><span>Presupuestos</span></button>
-<button class="bg-indigo-800 hover:bg-indigo-900 text-white text-xs px-3.5 py-2 rounded-xl font-medium transition flex items-center gap-1.5 shadow-xs cursor-pointer" onclick="switchTab('visits')"><i class="fa-solid fa-clock-rotate-left"></i><span>Tratamientos</span></button>
-<button class="bg-indigo-800 hover:bg-indigo-900 text-white text-xs px-3.5 py-2 rounded-xl font-medium transition flex items-center gap-1.5 shadow-xs cursor-pointer" onclick="openConsentModal()"><i class="fa-solid fa-file-signature"></i><span>Consentimientos</span></button>
 <button class="bg-indigo-800 hover:bg-indigo-900 text-white text-xs px-3.5 py-2 rounded-xl font-medium transition flex items-center gap-1.5 shadow-xs cursor-pointer" onclick="switchTab('agenda')">
 <i class="fa-solid fa-calendar-days"></i>
 <span data-primary-nav="true">Agenda</span>
@@ -103,18 +100,12 @@
 <i class="fa-solid fa-sliders"></i>
 <span>Configuración</span>
 </button>
-<button class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3.5 py-2 rounded-xl font-medium transition flex items-center gap-1.5 shadow-xs cursor-pointer" onclick="sendWhatsApp()">
-<i class="fa-brands fa-whatsapp text-sm"></i><span>WhatsApp</span>
-</button>
 <button class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-3 py-2 rounded-xl font-medium transition flex items-center gap-1.5 shadow-xs cursor-pointer" onclick="confirmResetPatient()" data-permission="patients:delete">
 <i class="fa-solid fa-plus"></i>
 <span>Nuevo paciente</span>
 </button>
 <a href="../../index.html" class="bg-slate-700 hover:bg-slate-800 text-white text-xs px-3.5 py-2 rounded-xl font-medium transition inline-flex items-center gap-1.5 shadow-xs">
 <i class="fa-solid fa-house"></i><span>Inicio</span>
-</a>
-<a href="../ortho/index.html" class="bg-teal-600 hover:bg-teal-700 text-white text-xs px-3.5 py-2 rounded-xl font-medium transition inline-flex items-center gap-1.5 shadow-xs">
-<i class="fa-solid fa-tooth"></i><span>Ortodoncia</span>
 </a>
 </div>
 </header>
@@ -332,6 +323,10 @@
 <button type="button" onclick="focusClinicalSection('exam')" class="shrink-0 px-3 py-2 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold hover:bg-emerald-100" data-clinical-nav="exam" aria-label="Ir a exam"><i class="fa-solid fa-stethoscope mr-1"></i> Examen clínico</button>
 <button type="button" onclick="focusClinicalSection('odontogram')" class="shrink-0 px-3 py-2 rounded-lg bg-sky-50 text-sky-700 text-xs font-semibold hover:bg-sky-100" data-clinical-nav="odontogram" aria-label="Ir a odontogram"><i class="fa-solid fa-teeth mr-1"></i> Odontograma</button>
 <button type="button" onclick="switchTab('budget')" class="shrink-0 px-3 py-2 rounded-lg bg-violet-50 text-violet-700 text-xs font-semibold hover:bg-violet-100" data-clinical-nav="budget" aria-label="Ir a budget"><i class="fa-solid fa-file-invoice-dollar mr-1"></i> Presupuesto</button>
+<button type="button" onclick="switchTab('visits')" class="shrink-0 px-3 py-2 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100" data-clinical-nav="visits"><i class="fa-solid fa-clock-rotate-left mr-1"></i> Tratamientos</button>
+<button type="button" onclick="openConsentModal()" class="shrink-0 px-3 py-2 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100" data-clinical-nav="consents"><i class="fa-solid fa-file-signature mr-1"></i> Consentimientos</button>
+<button type="button" onclick="sendWhatsApp()" class="shrink-0 px-3 py-2 rounded-lg bg-green-50 text-green-700 text-xs font-semibold hover:bg-green-100" data-clinical-nav="whatsapp"><i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp</button>
+<a href="../ortho/index.html" class="shrink-0 px-3 py-2 rounded-lg bg-teal-50 text-teal-700 text-xs font-semibold hover:bg-teal-100 inline-flex items-center" data-clinical-nav="orthodontics"><i class="fa-solid fa-tooth mr-1"></i> Ortodoncia</a>
 </div></div>
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6" id="viewClinical">
 <!-- PANEL IZQUIERDO: ANAMNESIS & DATOS -->
