@@ -2592,7 +2592,7 @@
             if (!patientData.toothSurfaces[tooth]) patientData.toothSurfaces[tooth] = {};
             const stateObj = appSettings.clinicalStates.find(s => s.id === stateId) || appSettings.clinicalStates[0];
             patientData.toothSurfaces[tooth][surface] = {stateId:stateObj.id,name:stateObj.name,color:stateObj.color};
-            selectedToothNum = tooth; renderToothSurfaceControls(); renderFindingsTable();
+            selectedToothNum = tooth; renderArches(); renderToothSurfaceControls(); renderFindingsTable();
             const status = document.getElementById('toothSurfaceStatus');
             if (status) status.textContent = 'Pieza '+tooth+' · '+surface+': '+stateObj.name+'. Guarda la ficha para conservarlo.';
             return true;
