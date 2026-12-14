@@ -1121,6 +1121,7 @@
       };
 
       const handleSave = async () => {
+          if (!window.DentiAccess?.require('cephalometry','create')) return;
         if (!activePatientId) { alert('Seleccione un paciente desde el módulo Pacientes antes de guardar.'); return; }
         if (!window.DentiDB) { alert('La base clínica compartida no está disponible.'); return; }
         try {
