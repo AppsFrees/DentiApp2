@@ -329,12 +329,12 @@
 <div class="mb-5 bg-white border border-slate-200 rounded-2xl p-3 shadow-sm no-print" id="clinicalSectionNav">
 <div class="flex items-center justify-between gap-2 flex-wrap mb-2"><div><h2 class="text-sm font-bold text-slate-800">Secciones de la ficha</h2><p class="text-[11px] text-slate-500">Accede directamente al apartado que necesitas.</p></div><span class="text-[10px] text-slate-400">Navegación rápida</span></div>
 <div class="flex gap-2 overflow-x-auto pb-1">
-<button type="button" onclick="focusClinicalSection('personal')" class="shrink-0 px-3 py-2 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100"><i class="fa-solid fa-id-card mr-1"></i> Datos personales</button>
-<button type="button" onclick="focusClinicalSection('medical')" class="shrink-0 px-3 py-2 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100"><i class="fa-solid fa-heart-pulse mr-1"></i> Antecedentes médicos</button>
-<button type="button" onclick="focusClinicalSection('dental')" class="shrink-0 px-3 py-2 rounded-lg bg-amber-50 text-amber-700 text-xs font-semibold hover:bg-amber-100"><i class="fa-solid fa-tooth mr-1"></i> Anamnesis dental</button>
-<button type="button" onclick="focusClinicalSection('exam')" class="shrink-0 px-3 py-2 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold hover:bg-emerald-100"><i class="fa-solid fa-stethoscope mr-1"></i> Examen clínico</button>
-<button type="button" onclick="focusClinicalSection('odontogram')" class="shrink-0 px-3 py-2 rounded-lg bg-sky-50 text-sky-700 text-xs font-semibold hover:bg-sky-100"><i class="fa-solid fa-teeth mr-1"></i> Odontograma</button>
-<button type="button" onclick="focusClinicalSection('budget')" class="shrink-0 px-3 py-2 rounded-lg bg-violet-50 text-violet-700 text-xs font-semibold hover:bg-violet-100"><i class="fa-solid fa-file-invoice-dollar mr-1"></i> Presupuesto</button>
+<button type="button" onclick="focusClinicalSection('personal')" class="shrink-0 px-3 py-2 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100" data-clinical-nav="personal" aria-label="Ir a personal"><i class="fa-solid fa-id-card mr-1"></i> Datos personales</button>
+<button type="button" onclick="focusClinicalSection('medical')" class="shrink-0 px-3 py-2 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100" data-clinical-nav="medical" aria-label="Ir a medical"><i class="fa-solid fa-heart-pulse mr-1"></i> Antecedentes médicos</button>
+<button type="button" onclick="focusClinicalSection('dental')" class="shrink-0 px-3 py-2 rounded-lg bg-amber-50 text-amber-700 text-xs font-semibold hover:bg-amber-100" data-clinical-nav="dental" aria-label="Ir a dental"><i class="fa-solid fa-tooth mr-1"></i> Anamnesis dental</button>
+<button type="button" onclick="focusClinicalSection('exam')" class="shrink-0 px-3 py-2 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold hover:bg-emerald-100" data-clinical-nav="exam" aria-label="Ir a exam"><i class="fa-solid fa-stethoscope mr-1"></i> Examen clínico</button>
+<button type="button" onclick="focusClinicalSection('odontogram')" class="shrink-0 px-3 py-2 rounded-lg bg-sky-50 text-sky-700 text-xs font-semibold hover:bg-sky-100" data-clinical-nav="odontogram" aria-label="Ir a odontogram"><i class="fa-solid fa-teeth mr-1"></i> Odontograma</button>
+<button type="button" onclick="focusClinicalSection('budget')" class="shrink-0 px-3 py-2 rounded-lg bg-violet-50 text-violet-700 text-xs font-semibold hover:bg-violet-100" data-clinical-nav="budget" aria-label="Ir a budget"><i class="fa-solid fa-file-invoice-dollar mr-1"></i> Presupuesto</button>
 </div></div>
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6" id="viewClinical">
 <!-- PANEL IZQUIERDO: ANAMNESIS & DATOS -->
@@ -1243,6 +1243,11 @@
             const id = map[section];
             const target = document.getElementById(id);
             if (!target) return;
+            document.querySelectorAll('[data-clinical-nav]').forEach(button => {
+                const active = button.dataset.clinicalNav === section;
+                button.classList.toggle('is-active', active);
+                button.setAttribute('aria-current', active ? 'location' : 'false');
+            });
             if (['anamnesisContainer','odontoAnamnesisContainer','softTissueContainer'].includes(id)) {
                 target.classList.remove('hidden');
                 const toggle = {anamnesisContainer: 'anamnesisChevron', odontoAnamnesisContainer: 'odontoAnamnesisChevron', softTissueContainer: 'softTissueChevron'}[id];
