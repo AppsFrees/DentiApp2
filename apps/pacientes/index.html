@@ -2539,19 +2539,30 @@
         }
 
         function surfaceFill(record) { return record ? (record.color === 'rojo' ? '#dc2626' : record.color === 'azul' ? '#2563eb' : '#94a3b8') : '#ffffff'; }
-        function surfaceDiagram(records = {}, size = 32, interactive = false) {
-            const faces = [
-                ['vestibular','10,10 90,10 70,30 30,30'],
-                ['distal','90,10 90,90 70,70 70,30'],
-                ['palatina','30,70 70,70 90,90 10,90'],
-                ['mesial','10,10 30,30 30,70 10,90'],
-                ['oclusal','30,30 70,30 70,70 30,70']
-            ];
-            const paths = faces.map(([face, points]) => {
-                const action = interactive ? ' onclick="setToothSurface(\''+face+'\')" role="button" tabindex="0" style="cursor:pointer"' : '';
-                return '<polygon data-tooth-surface="'+face+'" points="'+points+'" fill="'+surfaceFill(records[face])+'" stroke="#475569" stroke-width="2" stroke-linejoin="round"'+action+'><title>'+face+'</title></polygon>';
+        function surfaceDiagram(records = {}, size = 40, interactive = false, toothNum = selectedToothNum) {
+            // Vista profesional FDI: vestibular hacia fuera de la arcada y mesial hacia la línea media.
+            // Q1/Q4: mesial a la derecha; Q2/Q3: mesial a la izquierda.
+            const quadrant = Math.floor(Number(toothNum) / 10);
+            const lower = quadrant === 3 || quadrant === 4 || quadrant === 7 || quadrant === 8;
+            const mesialRight = quadrant === 1 || quadrant === 4 || quadrant === 5 || quadrant === 8;
+            const mirrorY = points => points.split(' ').map(pair => {
+                const [x,y] = pair.split(',').map(Number);
+                return x + ',' + (lower ? 100-y : y);
+            }).join(' ');
+            const geometry = {
+                vestibular: '10,10 90,10 70,30 30,30',
+                palatina: '30,70 70,70 90,90 10,90',
+                mesial: mesialRight ? '90,10 70,30 70,70 90,90' : '10,10 30,30 30,70 10,90',
+                distal: mesialRight ? '10,10 30,30 30,70 10,90' : '90,10 70,30 70,70 90,90',
+                oclusal: '30,30 70,30 70,70 30,70'
+            };
+            const order = ['vestibular','distal','palatina','mesial','oclusal'];
+            const labels = {vestibular:'Vestibular',distal:'Distal',palatina:'Palatina / lingual',mesial:'Mesial',oclusal:'Oclusal'};
+            const paths = order.map(face => {
+                const action = interactive ? ' onclick="setToothSurface(\\''+face+'\\')" role="button" tabindex="0" style="cursor:pointer"' : '';
+                return '<polygon data-tooth-surface="'+face+'" points="'+mirrorY(geometry[face])+'" fill="'+surfaceFill(records[face])+'" stroke="#475569" stroke-width="2" stroke-linejoin="round"'+action+'><title>'+labels[face]+'</title></polygon>';
             }).join('');
-            return '<svg class="tooth-surface-diagram" width="'+size+'" height="'+size+'" viewBox="0 0 100 100" role="group" aria-label="Diagrama de cinco superficies dentales">'+paths+'</svg>';
+            return '<svg class="tooth-surface-diagram" width="'+size+'" height="'+size+'" viewBox="0 0 100 100" role="group" aria-label="Pieza '+toothNum+': cinco superficies dentales">'+paths+'</svg>';
         }
 
         function createToothNode(num) {
@@ -2560,7 +2571,7 @@
             const colorConfig = COLOR_OPTIONS.find(c => c.id === stateObj.color) || COLOR_OPTIONS[0];
             const isSelected = selectedToothNum === num;
             const surfaceRecords = patientData.toothSurfaces?.[num] || {};
-            const surfaceGrid = surfaceDiagram(surfaceRecords, 32);
+            const surfaceGrid = surfaceDiagram(surfaceRecords, 40, false, num);
 
             const wrap = document.createElement('div');
             wrap.className = `tooth-box flex flex-col items-center p-1 rounded-xl border transition cursor-pointer ${colorConfig.bgClass} ${isSelected ? 'ring-2 ring-indigo-600 scale-105 shadow-md' : 'hover:scale-102'}`;
