@@ -38,9 +38,9 @@ async function execute(raw){
  const q=norm(raw);if(!q)return;
  const route=routes.find(r=>r.keys.some(k=>q===norm(k)||q.includes('abre '+norm(k))||q.includes('ir a '+norm(k))||q.includes('entra a '+norm(k))||q.includes('ve a '+norm(k))));
  if(route){speak('Abriendo '+route.label+'.');go(route.url);return;}
- const patientMatch=q.match(/^(?:busca(?:r)?|encuentra|localiza|selecciona|abre la ficha de|entra a la ficha de|ir al paciente|abre paciente)\\s+(?:al\\s+)?(?:paciente\\s+)?(.+)$/);
+ const patientMatch=q.match(/^(?:busca(?:r)?|encuentra|localiza|selecciona|abre la ficha de|entra a la ficha de|ir al paciente|abre paciente)\s+(?:al\s+)?(?:paciente\s+)?(.+)$/);
  if(patientMatch){
-  const name=patientMatch[1].replace(/^(al paciente|paciente)s+/,'').trim();
+  const name=patientMatch[1].replace(/^(al paciente|paciente)\s+/,'').trim();
   const matches=await findPatient(name);
   if(matches.length===1){const p=matches[0];DentiContext.setActive(p);speak('Paciente '+p.name+' seleccionado. Abriendo su ficha clínica.');go('/apps/pacientes/index.html');return;}
   if(matches.length>1){speak('Encontré varios pacientes. Escribe el nombre completo para distinguirlos: '+matches.slice(0,4).map(x=>x.name).join(', '));return;}
