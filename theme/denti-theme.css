@@ -54,3 +54,24 @@ body.app-cefalo header{background:linear-gradient(120deg,#fff,var(--dn-mint-50))
 
 /* DentiApp2 workspace palette */
 :root{--dn-ink:#183247;--dn-bg:#f4f8fb;--dn-mint-600:#176b9b;--dn-mint-700:#14577e;--dn-mint-900:#102b46;--dn-mint-50:#eef7fb;--dn-mint-100:#dff4fa}
+
+/* DentiApp2 · sistema UI/UX transversal */
+:root{--dn-radius:16px;--dn-shadow:0 8px 28px rgba(16,43,70,.07);--dn-border:#dce7ed;--dn-focus:#7ac8e4}
+body{scroll-behavior:smooth}
+button,a,input,select,textarea{transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+button{min-height:36px}
+input,select,textarea{max-width:100%}
+input:focus,select:focus,textarea:focus{outline:0;box-shadow:0 0 0 3px rgba(23,107,155,.14)!important;border-color:#6bb8d5!important}
+button:disabled{opacity:.52;cursor:not-allowed}
+body.app-gestion main{scrollbar-gutter:stable}
+body.app-gestion .bg-white,body.app-cefalo .bg-white{box-shadow:var(--dn-shadow);border-color:var(--dn-border)}
+body.app-gestion table th{font-size:10px;letter-spacing:.055em;text-transform:uppercase;color:#61798a}
+body.app-gestion table tbody tr:hover{background:#f2f8fb}
+body.app-gestion button,body.app-cefalo button{letter-spacing:.005em}
+body.app-ortho .card,body.app-ortho .arch-section,body.app-ortho .result-block{border-radius:18px}
+body.app-ortho .form-input,body.app-ortho input,body.app-ortho select,body.app-cefalo input,body.app-cefalo select{min-height:40px}
+body.app-gestion .modal,body.app-gestion [role=dialog]{backdrop-filter:blur(5px)}
+.dn-page-enter{animation:dnEnter .24s ease both}
+@keyframes dnEnter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(max-width:640px){body.app-gestion main{padding-left:12px;padding-right:12px}body.app-gestion>header{border-radius:0 0 18px 18px}body.app-gestion button{min-height:40px}}
+@media(prefers-reduced-motion:reduce){.dn-page-enter{animation:none}}
