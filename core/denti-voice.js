@@ -1,4 +1,4 @@
-/* DentiApp2 · asistente de voz global. SpeechRecognition nativo, sin API ni suscripción. */
+/* DentiApp2 · asistente de voz global con activación por comando y Gemini opcional. */
 (function(){
 'use strict';
 if(window.DentiVoice)return;
@@ -18,7 +18,7 @@ const go=url=>location.href=(base()+url).replace(/\/+/g,'/');
 let recognition=null,listening=false,autoWakeEnabled=true,restartTimer=null,wakeArmed=false,wakeTimer=null;
 const norm=s=>String(s||'').toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9ñ ]/g,' ').replace(/\s+/g,' ').trim();
 function speak(t){status.textContent=t;if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';speechSynthesis.speak(u);}}
-const wrap=document.createElement('div');wrap.id='denti-voice-assistant';wrap.innerHTML='<button type="button" id="denti-voice-toggle" aria-label="Asistente de voz">🎙️ <span>Hablar con DentiApp</span></button><div id="denti-voice-panel" hidden><div class="dv-head"><strong>Asistente DentiApp</strong><button type="button" id="denti-voice-close" aria-label="Cerrar">×</button></div><p id="denti-voice-status" aria-live="polite">Puedes hablar desde cualquier módulo.</p><div class="dv-row"><input id="denti-voice-text" type="text" placeholder="Ej. abre ortodoncia o busca a Ana"><button id="denti-voice-send" type="button">Enviar</button></div><button id="denti-voice-mic" type="button" style="width:100%;margin-top:9px;padding:11px;border:0;border-radius:10px;background:#123e5c;color:white;font-weight:700">🎙️ Escuchar orden</button><small>Ejemplos: «abre pacientes», «entra a ortodoncia», «busca al paciente Juan Pérez».</small></div>';
+const wrap=document.createElement('div');wrap.id='denti-voice-assistant';wrap.innerHTML='<button type="button" id="denti-voice-toggle" aria-label="Asistente de voz">🎙️ <span>Hablar con DentiApp</span></button><div id="denti-voice-panel" hidden><div class="dv-head"><strong>Asistente DentiApp</strong><button type="button" id="denti-voice-close" aria-label="Cerrar">×</button></div><p id="denti-voice-status" aria-live="polite">Puedes hablar desde cualquier módulo.</p><div class="dv-row"><input id="denti-voice-text" type="text" placeholder="Ej. abre ortodoncia o busca a Ana"><button id="denti-voice-send" type="button">Enviar</button></div><button id="denti-voice-mic" type="button" style="width:100%;margin-top:9px;padding:11px;border:0;border-radius:10px;background:#123e5c;color:white;font-weight:700">🎙️ Escuchar orden</button><small>Ejemplos: «abre pacientes», «entra a ortodoncia», «busca al paciente Juan Pérez».</small><button type="button" id="denti-gemini-config" style="margin-top:12px;padding:8px 10px;border:1px solid #d7e4eb;border-radius:9px;background:#f7fafc;color:#174d6c;font-weight:700;width:100%">⚙ Configurar Gemini</button><small id="denti-gemini-state">Motor local activo. Configura tu Worker para activar la IA.</small></div>';
 const style=document.createElement('style');style.textContent=`
 #denti-voice-assistant{position:fixed;right:18px;bottom:18px;z-index:99999;font:14px system-ui;color:#17364d}
 #denti-voice-toggle{border:0;border-radius:999px;padding:13px 18px;background:#123e5c;color:white;font-weight:700;box-shadow:0 8px 28px #102f493d;cursor:pointer}
@@ -36,6 +36,11 @@ document.head.appendChild(style);document.body.appendChild(wrap);
 const panel=wrap.querySelector('#denti-voice-panel'),status=wrap.querySelector('#denti-voice-status'),input=wrap.querySelector('#denti-voice-text');
 wrap.querySelector('#denti-voice-toggle').onclick=()=>{panel.hidden=!panel.hidden;if(!panel.hidden)input.focus();};
 wrap.querySelector('#denti-voice-close').onclick=()=>panel.hidden=true;
+const geminiConfig=wrap.querySelector('#denti-gemini-config');
+const geminiState=wrap.querySelector('#denti-gemini-state');
+function refreshGeminiState(){if(!geminiState)return;geminiState.textContent=window.DentiGemini&&DentiGemini.isConfigured()?'Gemini configurado · gemini-3.1-flash-lite':'Motor local activo · configura tu Worker de Gemini';}
+if(geminiConfig){geminiConfig.addEventListener('click',async()=>{if(!window.DentiGemini){speak('No se cargó el módulo de Gemini. Actualiza la aplicación.');return;}await DentiGemini.configure();refreshGeminiState();});refreshGeminiState();}
+
 function findPatient(query){if(!window.DentiContext)return Promise.resolve([]);return DentiContext.list().then(rows=>{const q=norm(query);return rows.filter(p=>norm(p.name).includes(q)||norm(p.id).includes(q)||norm(p.dni||p.document).includes(q));});}
 let pendingAction=null;
 function visible(el){return !!(el.offsetWidth||el.offsetHeight||el.getClientRects().length);}
@@ -46,9 +51,26 @@ function askConfirmation(el){
  const label=(el.innerText||el.getAttribute('aria-label')||el.getAttribute('title')||'acción').trim().replace(/\s+/g,' ').slice(0,100);
  speak('Vas a ejecutar: '+label+'. Para continuar di confirmar acción. Para cancelar di cancelar acción.');
 }
-async function execute(raw){
+async function execute(raw,skipGemini=false){
  let q=norm(raw);if(!q)return;
  const wake=q.match(/^(?:oye )?dent[iey][ ,]*(.*)$/);if(!wake){speak('Di «Denti» seguido de tu orden.');return;}q=norm(wake[1]);if(!q){speak('Te escucho. ¿Qué necesitas?');return;}
+ // Gemini interpreta una sola orden después de la activación. Si no está configurado
+ // o no responde, se conserva el motor local sin bloquear la operación.
+ if(!skipGemini && window.DentiGemini && DentiGemini.isConfigured()){
+  status.textContent='Gemini está interpretando tu orden…';
+  try{
+   const interpreted=await DentiGemini.interpret(q,{module:DentiGemini.moduleName()});
+   if(interpreted && interpreted.command && interpreted.confidence>=0.65){
+    status.textContent='Gemini entendió: '+interpreted.command;
+    await execute('Denti '+interpreted.command,true);
+    return;
+   }
+   if(interpreted && interpreted.clarification){speak(interpreted.clarification);return;}
+  }catch(error){
+   status.textContent='Gemini no está disponible; usaré el reconocimiento local.';
+   console.warn('DentiApp Gemini:',error);
+  }
+ }
  if(/^(confirmar|confirmar accion|confirmar accion por voz)$/.test(q)){
   if(!pendingAction){speak('No hay una acción pendiente.');return;}
   const action=pendingAction;pendingAction=null;
