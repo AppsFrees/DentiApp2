@@ -367,3 +367,27 @@ img,svg,canvas{max-width:100%}
 }
 @media(min-width:761px){.dn-mobile-dock,.dn-mobile-sheet,.dn-mobile-backdrop{display:none!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* DentiApp · Paleta alegre y profesional · coral, menta, lavanda y sol */
+:root{
+ --dn-ink:#30364b;--dn-ink-soft:#515a70;--dn-muted:#858da0;
+ --dn-primary:#ed6b61;--dn-primary-strong:#d95450;--dn-teal:#20b7a5;
+ --dn-accent:#e8f8f3;--dn-bg:#fff9f5;--dn-surface:#ffffff;
+ --dn-line:#f0e5e1;--dn-shadow:0 9px 28px rgba(113,79,83,.09);
+ --dn-radius:18px;--dn-radius-sm:12px;
+}
+body{background:var(--dn-bg);color:var(--dn-ink)}
+:where(h1,h2,h3){color:#30364b}
+:where(input,select,textarea):focus{border-color:#ed6b61!important;box-shadow:0 0 0 3px rgba(237,107,97,.15)!important}
+:where(button,a,input,select,textarea,[role=button]):focus-visible{outline-color:rgba(32,183,165,.42)}
+.dn-mobile-dock{border-color:#f3e3df!important;box-shadow:0 10px 34px rgba(130,76,72,.15)!important}
+.dn-dock-item{color:#777b8e!important}
+.dn-dock-item[aria-current=page]{background:#fff0ed!important;color:#d95450!important}
+.dn-dock-item:active{background:#ffebe7!important}
+.dn-mobile-backdrop{background:rgba(57,48,68,.34)!important}
+.dn-mobile-sheet{border-color:#f3e3df!important}
+.dn-sheet-title,.dn-sheet-close{color:#30364b!important}
+.dn-sheet-close{background:#fff0ed!important}
+.dn-sheet-link{border-color:#f1e5e1!important;background:#fffaf8!important;color:#30364b!important}
+.dn-sheet-link:active{background:#e8f8f3!important;border-color:#bce9df!important}
