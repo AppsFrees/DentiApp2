@@ -1,7 +1,7 @@
-const CACHE='dentiapp2-shell-v4';
+const CACHE='dentiapp2-shell-v5';
 const ASSETS=[
  './','./index.html','./theme/denti-theme.css','./icon.svg','./manifest.json','./sw.js',
- './core/denti-db.js','./core/denti-context.js','./core/denti-access.js','./core/denti-voice.js',
+ './core/denti-db.js','./core/denti-context.js','./core/denti-access.js','./core/denti-voice.js','./core/denti-gemini.js',
  './apps/pacientes/index.html','./apps/ortho/index.html','./apps/ortho/manifest.json','./apps/ortho/sw.js',
  './apps/cefalometria/index.html','./apps/historia/index.html','./apps/auditoria/index.html'
 ];
