@@ -2,7 +2,7 @@
   "name": "DentiApp2 · Consultorio odontológico",
   "short_name": "DentiApp2",
   "description": "Espacio de trabajo odontológico local.",
-  "start_url": "./index.html",
+  "start_url": "./apps/pacientes/index.html?dentiTab=dashboard",
   "display": "standalone",
   "background_color": "#f4f8fb",
   "theme_color": "#102b46",
