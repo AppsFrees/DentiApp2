@@ -3087,20 +3087,20 @@
         window.dentiVoicePrepareOdontogram = function(rawText) {
             const text = normalizeText(String(rawText || '')).replace(/[.,;:]/g, ' ').replace(/\s+/g, ' ').trim();
             const digitWords = {cero:'0',uno:'1',una:'1',un:'1',dos:'2',tres:'3',cuatro:'4',cinco:'5',seis:'6',siete:'7',ocho:'8',nueve:'9'};
-            const digitToken = '(?:\\d|cero|uno|una|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve)';
-            // Captura el número FDI aunque la orden incluya primero el tratamiento y la cara:
-            // «caries por distal pieza 41», «pieza cuatro uno caries distal» o «pieza 4 1».
-            const markerPattern = new RegExp('\\b(?:pieza|diente|empieza)\\s+(' + digitToken + '(?:\\s+(?:y\\s+)?' + digitToken + '){0,2})\\b','g');
+            const digitToken = '(?:\\\\d|cero|uno|una|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve)';
+            // Acepta FDI junto (41), separado (4 1) o dictado (cuatro uno).
+            const markerPattern = new RegExp('\\\\b(?:pieza|diente|empieza)\\\\s+((?:\\\\d{2}|'+digitToken+')(?:\\\\s+(?:y\\\\s+)?'+digitToken+'){0,2})(?=\\\\s|$)','g');
             const toothMatches = [...text.matchAll(markerPattern)];
             let toothMatch = toothMatches.length ? toothMatches[toothMatches.length-1] : null;
-            let toothText = toothMatch ? toothMatch[1].trim().replace(/\\s+y\\s+/g,' ').split(/\\s+/).map(token=>digitWords[token]??token).join('') : '';
-            // Respaldo para transcripciones del micrófono que omiten «pieza» pero conservan 41 o «cuatro uno».
+            let toothParts = toothMatch ? toothMatch[1].trim().replace(/\\s+y\\s+/g,' ').split(/\\s+/) : [];
+            let toothText = toothParts.map(token=>digitWords[token]??token).join('');
+            // Corrige tartamudeos habituales del dictado: «cuatro cuatro cinco» => 45.
+            if (toothText.length===3 && toothText[0]===toothText[1]) toothText=toothText.slice(1);
             if (!toothText) {
                 const numericPair = text.match(/\\b([1-4][1-8])\\b/);
                 if (numericPair) toothText=numericPair[1];
             }
-            if (toothText.length===3 && toothText[0]===toothText[1]) toothText=toothText.slice(1);
-            if (toothText.length!==2) return {ok:false,message:'No pude identificar los dos dígitos FDI. Prueba «caries por distal pieza 41» o «pieza cuatro uno».'};
+            if (toothText.length!==2) return {ok:false,message:'No pude identificar la pieza FDI. Prueba «caries por distal pieza 41», «pieza 4 1» o «pieza cuatro uno».'};
             const tooth = parseInt(toothText,10);
             const allTeeth = [...adultUpper,...adultLower,...childUpper,...childLower];
             if (!allTeeth.includes(tooth)) return {ok:false,message:'La numeración '+toothText+' no corresponde a una pieza FDI válida.'};
@@ -3174,7 +3174,11 @@
             }
             const starts = [...text.matchAll(/\b(?:pieza|diente)\s+/g)].map(m => m.index);
             if (!starts.length) return {ok:false,message:'Indica cada pieza con su número FDI y su condición.'};
-            const chunks = starts.map((start, i) => text.slice(start, starts[i+1] ?? text.length).replace(/\s+(?:y luego|luego|despues|después|y ademas|ademas)\s*$/,'').trim());
+            const prefix = starts.length ? text.slice(0, starts[0]).trim() : '';
+            const chunks = starts.map((start, i) => {
+                const segment = text.slice(start, starts[i+1] ?? text.length).replace(/\\s+(?:y luego|luego|despues|después|y ademas|ademas)\\s*$/,'').trim();
+                return (i===0 && prefix ? prefix+' ' : '') + segment;
+            });
             const prepared = [];
             for (const chunk of chunks) {
                 const result = window.dentiVoicePrepareOdontogram(chunk);
