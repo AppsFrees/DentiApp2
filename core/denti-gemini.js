@@ -3,6 +3,7 @@
 'use strict';
 if(global.DentiGemini)return;
 const KEY='dentiapp2.gemini.endpoint.v1';
+const TOKEN_KEY='dentiapp2.gemini.client-token.v1';
 const read=()=>{try{return localStorage.getItem(KEY)||'';}catch(_){return '';}};
 const normalize=url=>{const value=String(url||'').trim().replace(/\/+$/,'');if(!value)return '';try{const parsed=new URL(value);return parsed.protocol==='https:'?value:'';}catch(_){return '';}};
 async function configure(){
@@ -11,14 +12,17 @@ async function configure(){
  if(value===null)return false;
  const endpoint=normalize(value);
  if(!endpoint){global.alert('Introduce una URL HTTPS válida de tu Worker.');return false;}
+ const token=global.prompt('Introduce el token privado DENTI_CLIENT_TOKEN que configuraste como secreto en Cloudflare. No es la clave de Gemini.');
+ if(!token||token.trim().length<20){global.alert('El token debe tener al menos 20 caracteres.');return false;}
  localStorage.setItem(KEY,endpoint);
+ localStorage.setItem(TOKEN_KEY,token.trim());
  global.alert('Gemini quedó conectado en este navegador. Puedes probar una orden.');
  return true;
 }
 async function interpret(transcript,context={}){
  const endpoint=normalize(read());
  if(!endpoint)return null;
- const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+ const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','X-Denti-Token':localStorage.getItem(TOKEN_KEY)||''},body:JSON.stringify({
   transcript:String(transcript||'').slice(0,1200),
   alternatives:Array.isArray(context.alternatives)?context.alternatives.slice(0,5):[],
   module:String(context.module||'módulo actual').slice(0,80)
