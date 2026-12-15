@@ -1,5 +1,5 @@
 const CACHE_NAME = 'ortoapp-cache-v2';
-const ASSETS_TO_CACHE = [
+const ASSETS_TO_CACHE = ['../../theme/denti-theme.css','../../core/denti-mobile-ux.js',
     './',
     './index.html',
     './manifest.json',
