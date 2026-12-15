@@ -6,7 +6,7 @@
  const current=location.pathname;
  const items=[
   {label:'Inicio',icon:'⌂',path:'index.html',active:()=>current===new URL('index.html',base).pathname||current===base.pathname},
-  {label:'Pacientes',icon:'♙',path:'apps/pacientes/index.html',active:()=>current.includes('/apps/pacientes')},
+  {label:'Pacientes',icon:'♙',path:'apps/pacientes/index.html?tab=patients',active:()=>current.includes('/apps/pacientes')&&new URLSearchParams(location.search).get('tab')==='patients'},
   {label:'Agenda',icon:'▦',path:'apps/pacientes/index.html?tab=agenda',active:()=>current.includes('/apps/pacientes')&&new URLSearchParams(location.search).get('tab')==='agenda'},
   {label:'Más',icon:'•••',action:true}
  ];
