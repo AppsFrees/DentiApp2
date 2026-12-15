@@ -11,7 +11,7 @@ const routes=[
  {keys:['cefalometria','cefalometría','analisis cefalometrico','análisis cefalométrico'],url:'/apps/cefalometria/index.html',label:'Cefalometría'},
  {keys:['historia clinica','historia clínica','historia','registros clinicos','registros clínicos'],url:'/apps/historia/index.html',label:'Historia clínica'},
  {keys:['auditoria','auditoría','registro de actividad'],url:'/apps/auditoria/index.html',label:'Auditoría'},
- {keys:['inicio','menu principal','menú principal','panel principal'],url:'/index.html',label:'Inicio'}
+ {keys:['inicio','menu principal','menú principal','panel principal','dashboard','panel'],url:'/apps/pacientes/index.html?dentiTab=dashboard',label:'Panel principal'}
 ];
 const base=()=>{const p=location.pathname;const marker='/apps/';const i=p.indexOf(marker);return i>=0?p.slice(0,i):p.replace(/\/[^/]*$/,'');};
 const go=url=>location.href=(base()+url).replace(/\/+/g,'/');
@@ -102,7 +102,7 @@ async function execute(raw,skipGemini=false){
  const route=routes.find(r=>r.keys.some(k=>{
    const key=norm(k);
    return routeCommand===key || routeCommand.startsWith(key+' ') ||
-     q===key || q.includes(' '+key);
+     q===key;
  }));
  if(route){pendingAction=null;speak('Abriendo '+route.label+'.');go(route.url);return;}
  const historyPatient=q.match(/^(?:abre|muestra|entra a|ve a) la historia (?:clinica )?del paciente (.+)$/);
