@@ -53,4 +53,5 @@ async function load(){try{await DentiDB.ready();[allLogs,patients]=await Promise
 ['search','patient','action','entity','from','to'].forEach(id=>$(id).addEventListener('input',render));$('refresh').addEventListener('click',load);$('clear').addEventListener('click',()=>{['search','patient','action','entity','from','to'].forEach(id=>$(id).value='');render();});window.addEventListener('dentiapp:datachange',e=>{if(e.detail?.store==='auditLog'||e.detail?.store==='patients')load();});load();
 </script><script src="../../core/denti-gemini.js"></script>
 <script src="../../core/denti-voice.js"></script>
+<script src="../../core/denti-mobile-ux.js"></script>
 </body></html>
