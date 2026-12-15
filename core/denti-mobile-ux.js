@@ -7,14 +7,14 @@
  const items=[
   {label:'Inicio',icon:'⌂',path:'index.html',active:()=>current===new URL('index.html',base).pathname||current===base.pathname},
   {label:'Pacientes',icon:'♙',path:'apps/pacientes/index.html',active:()=>current.includes('/apps/pacientes')},
-  {label:'Ortodoncia',icon:'✦',path:'apps/ortho/index.html',active:()=>current.includes('/apps/ortho')},
+  {label:'Agenda',icon:'▦',path:'apps/pacientes/index.html?tab=agenda',active:()=>current.includes('/apps/pacientes')&&new URLSearchParams(location.search).get('tab')==='agenda'},
   {label:'Más',icon:'•••',action:true}
  ];
  const extra=[
+  {label:'Ortodoncia',icon:'✦',path:'apps/ortho/index.html'},
   {label:'Cefalometría',icon:'◉',path:'apps/cefalometria/index.html'},
   {label:'Historia clínica',icon:'▤',path:'apps/historia/index.html'},
-  {label:'Auditoría',icon:'✓',path:'apps/auditoria/index.html'},
-  {label:'Inicio',icon:'⌂',path:'index.html'}
+  {label:'Auditoría',icon:'✓',path:'apps/auditoria/index.html'}
  ];
  const dock=document.createElement('nav');dock.className='dn-mobile-dock';dock.setAttribute('aria-label','Navegación rápida');
  const moreButton=()=>dock.querySelector('[aria-haspopup=dialog]');
@@ -34,4 +34,5 @@
  document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
  window.addEventListener('resize',()=>{if(!matchMedia('(max-width:760px)').matches)close();});
  document.body.append(backdrop,sheet,dock);
+ if(current.includes('/apps/pacientes')&&new URLSearchParams(location.search).get('tab')==='agenda'){const go=()=>{if(typeof window.switchTab==='function')window.switchTab('agenda');};if(document.readyState==='complete')go();else window.addEventListener('load',go,{once:true});}
 })();
