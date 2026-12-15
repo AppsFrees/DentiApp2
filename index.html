@@ -71,5 +71,6 @@ const profileSelect=document.getElementById("profileSelect");profileSelect.value
 document.getElementById('voiceStatus').textContent='Modo manos libres disponible. Di «Denti» seguido de tu orden.';
 if('serviceWorker'in navigator){addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 </script>
+<script src="core/denti-gemini.js"></script>
 <script src="core/denti-voice.js"></script>
 </body></html>
