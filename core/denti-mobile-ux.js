@@ -6,8 +6,8 @@
  const current=location.pathname;
  const items=[
   {label:'Inicio',icon:'⌂',path:'index.html',active:()=>current===new URL('index.html',base).pathname||current===base.pathname},
-  {label:'Pacientes',icon:'♙',path:'apps/pacientes/index.html?tab=patients',active:()=>current.includes('/apps/pacientes')&&new URLSearchParams(location.search).get('tab')==='patients'},
-  {label:'Agenda',icon:'▦',path:'apps/pacientes/index.html?tab=agenda',active:()=>current.includes('/apps/pacientes')&&new URLSearchParams(location.search).get('tab')==='agenda'},
+  {label:'Pacientes',icon:'♙',path:'apps/pacientes/index.html?dentiTab=patients',active:()=>current.includes('/apps/pacientes')&&new URLSearchParams(location.search).get('dentiTab')==='patients'},
+  {label:'Agenda',icon:'▦',path:'apps/pacientes/index.html?dentiTab=agenda',active:()=>current.includes('/apps/pacientes')&&new URLSearchParams(location.search).get('dentiTab')==='agenda'},
   {label:'Más',icon:'•••',action:true}
  ];
  const extra=[
