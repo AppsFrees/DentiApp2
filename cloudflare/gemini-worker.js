@@ -3,6 +3,7 @@
  * Configure GEMINI_API_KEY as a Worker secret. Never put it in GitHub Pages.
  */
 const MODEL = "gemini-3.1-flash-lite";
+const recentRequests = new Map();
 const ALLOWED_ORIGINS = new Set([
   "https://appsfrees.github.io",
   "https://apps-frees.github.io"
@@ -10,7 +11,7 @@ const ALLOWED_ORIGINS = new Set([
 const cors = origin => ({
   "Access-Control-Allow-Origin": ALLOWED_ORIGINS.has(origin) ? origin : "https://appsfrees.github.io",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Allow-Headers": "Content-Type, X-Denti-Token",
   "Vary": "Origin"
 });
 const json = (data, status, origin) => new Response(JSON.stringify(data), {
@@ -23,6 +24,14 @@ export default {
     if (request.method !== "POST") return json({ error: "Método no permitido." }, 405, origin);
     if (!ALLOWED_ORIGINS.has(origin)) return json({ error: "Origen no autorizado." }, 403, origin);
     if (!env.GEMINI_API_KEY) return json({ error: "Falta configurar el secreto GEMINI_API_KEY en el Worker." }, 503, origin);
+    if (!env.DENTI_CLIENT_TOKEN || request.headers.get("X-Denti-Token") !== env.DENTI_CLIENT_TOKEN) return json({ error: "Token de acceso no válido. Configura el token del Worker en DentiApp." }, 401, origin);
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    const now = Date.now();
+    const bucket = recentRequests.get(ip) || { start: now, count: 0 };
+    if (now - bucket.start > 60000) { bucket.start = now; bucket.count = 0; }
+    bucket.count += 1; recentRequests.set(ip, bucket);
+    if (bucket.count > 20) return json({ error: "Límite temporal alcanzado. Espera un minuto antes de volver a dictar." }, 429, origin);
+    if (recentRequests.size > 5000) for (const [key, value] of recentRequests) if (now - value.start > 120000) recentRequests.delete(key);
     const length = Number(request.headers.get("Content-Length") || 0);
     if (length > 12000) return json({ error: "La orden es demasiado larga." }, 413, origin);
     let body;
