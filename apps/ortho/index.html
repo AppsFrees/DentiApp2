@@ -233,7 +233,12 @@
         }
         @media(max-width:380px){.container,.app-container{padding:7px}.card,.arch-section{padding:11px}.form-input{font-size:16px}.btn{padding:10px 12px;font-size:13px}}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../../theme/denti-theme.css"><script src="../../core/denti-access.js"></script><script>DentiAccess.guard();</script></head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../../theme/denti-theme.css"><script src="../../core/denti-access.js"></script><script>DentiAccess.guard();</script><style>
+/* Desplazamiento vertical táctil: mantener toda la pantalla accesible en móviles */
+html, body { height:auto !important; min-height:100% !important; overflow-x:hidden !important; overflow-y:auto !important; -webkit-overflow-scrolling:touch; }
+body.app-ortho, body.app-cefalo { min-height:100dvh !important; overflow-y:auto !important; touch-action:pan-y; }
+</style>
+</head>
 <body class="app-ortho">
 
     <!-- === VISTA DE IMPRESIÓN (OCULTA EN PANTALLA) === -->
