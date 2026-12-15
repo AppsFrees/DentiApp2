@@ -3513,7 +3513,8 @@
             <div class="patient"><div><b>Paciente:</b> ${esc(patientData.name)}</div><div><b>Historia clínica:</b> ${esc(patientData.id)}</div><div><b>Documento:</b> ${esc(patientData.dni || '—')}</div><div><b>Teléfono:</b> ${esc(patientData.phone || '—')}</div></div>
             <table><thead><tr><th>Tratamiento / concepto</th><th>Pieza(s) FDI</th><th>Cant.</th><th>Precio</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>
             <div class="totals"><div><span>Subtotal</span><b>${appSettings.currencySymbol}${snapshot.subtotal.toFixed(2)}</b></div><div><span>Descuento</span><b>-${appSettings.currencySymbol}${snapshot.discount.toFixed(2)}</b></div><div class="grand"><span>TOTAL</span><span>${appSettings.currencySymbol}${snapshot.total.toFixed(2)}</span></div></div>
-            <div class="foot">Presupuesto elaborado para ${esc(patientData.name)}. Los procedimientos se realizarán previa evaluación y aceptación del paciente.</div></body></html>`);
+            <div class="foot">Presupuesto elaborado para ${esc(patientData.name)}. Los procedimientos se realizarán previa evaluación y aceptación del paciente.</div><script src="../../core/denti-mobile-ux.js"></script>
+</body></html>`);
             w.document.close();
             w.focus();
             setTimeout(() => w.print(), 350);
