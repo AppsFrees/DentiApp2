@@ -2,6 +2,8 @@
 (function(){
 'use strict';
 if(window.DentiVoice)return;
+// Los módulos especializados se muestran dentro de un iframe: el micrófono global pertenece únicamente a la ventana principal.
+if(window.self!==window.top)return;
 const routes=[
  {keys:['ficha clinica','ficha clínica','paciente','pacientes','directorio'],url:'/apps/pacientes/index.html?dentiTab=patients',label:'Directorio de pacientes'},
  {keys:['odontograma','examen dental','odontograma dental','atencion clinica','atención clínica'],url:'/apps/pacientes/index.html?dentiTab=clinical',label:'Ficha clínica y odontograma'},
