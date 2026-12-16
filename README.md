@@ -20,3 +20,6 @@ El panel principal y el prototipo de voz permiten navegar a los módulos existen
 
 ## Ejecución
 Publica el repositorio con GitHub Pages o sírvelo desde un servidor local. Para micrófono y PWA se recomienda HTTPS o localhost. El reconocimiento de voz depende del navegador.
+
+
+Specialty modules: orthodontics and cephalometry are integrated into the patient workspace navigation.
