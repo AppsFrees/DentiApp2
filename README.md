@@ -23,3 +23,6 @@ Publica el repositorio con GitHub Pages o sírvelo desde un servidor local. Para
 
 
 Specialty modules: orthodontics and cephalometry are integrated into the patient workspace navigation.
+
+
+Mobile fixes (2026-12): embedded orthodontics and cephalometry report their content height to the parent workspace so the page owns vertical scrolling. The global Denti voice assistant is disabled inside embedded iframes to prevent competing microphone sessions; voice remains controlled by the main app.
