@@ -774,14 +774,14 @@
   <div><h2 class="font-bold text-slate-800">Ortodoncia</h2><p class="text-xs text-slate-500">Módulo integrado en DentiApp.</p></div>
   <button type="button" onclick="switchTab('clinical')" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Volver a ficha clínica</button>
  </div>
- <iframe id="integratedOrthodonticsFrame" title="Módulo de Ortodoncia" src="../ortho/index.html?embedded=1" loading="lazy" class="w-full rounded-2xl border border-slate-200 bg-white" style="height:calc(100dvh - 190px);min-height:720px" allow="microphone"></iframe>
+ <iframe id="integratedOrthodonticsFrame" title="Módulo de Ortodoncia" src="../ortho/index.html?embedded=1" loading="lazy" class="w-full rounded-2xl border border-slate-200 bg-white" style="display:block;width:100%;height:1100px;min-height:1100px;max-height:none;overflow:visible;touch-action:pan-y" allow="microphone"></iframe>
 </section>
 <section id="viewCephalometry" class="hidden no-print space-y-3">
  <div class="bg-white border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2 flex-wrap">
   <div><h2 class="font-bold text-slate-800">Cefalometría</h2><p class="text-xs text-slate-500">Análisis cefalométrico integrado en DentiApp.</p></div>
   <button type="button" onclick="switchTab('clinical')" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Volver a ficha clínica</button>
  </div>
- <iframe id="integratedCephalometryFrame" title="Módulo de Cefalometría" src="../cefalometria/index.html?embedded=1" loading="lazy" class="w-full rounded-2xl border border-slate-200 bg-white" style="height:calc(100dvh - 190px);min-height:720px" allow="microphone"></iframe>
+ <iframe id="integratedCephalometryFrame" title="Módulo de Cefalometría" src="../cefalometria/index.html?embedded=1" loading="lazy" class="w-full rounded-2xl border border-slate-200 bg-white" style="display:block;width:100%;height:1100px;min-height:1100px;max-height:none;overflow:visible;touch-action:pan-y" allow="microphone"></iframe>
 </section>
 <div id="viewVisits" class="hidden space-y-4 no-print"><div class="flex items-center justify-between flex-wrap gap-2"><div><h2 class="text-lg font-bold text-slate-800">Historial de tratamientos realizados</h2><p class="text-xs text-slate-500">Consulta y registra los tratamientos del paciente activo.</p></div><button type="button" onclick="switchTab('clinical')" class="text-xs text-indigo-700 font-semibold">Volver a ficha clínica</button></div><div id="visitHistoryHost"></div></div>
 </main>
@@ -3531,6 +3531,18 @@
             <div class="totals"><div><span>Subtotal</span><b>${appSettings.currencySymbol}${snapshot.subtotal.toFixed(2)}</b></div><div><span>Descuento</span><b>-${appSettings.currencySymbol}${snapshot.discount.toFixed(2)}</b></div><div class="grand"><span>TOTAL</span><span>${appSettings.currencySymbol}${snapshot.total.toFixed(2)}</span></div></div>
             <div class="foot">Presupuesto elaborado para ${esc(patientData.name)}. Los procedimientos se realizarán previa evaluación y aceptación del paciente.</div>
 
+
+<script>
+// Ajusta la altura de los módulos integrados según su contenido: evita scroll anidado en Android.
+(function(){
+ if(window.__dentiModuleResizeBound)return;window.__dentiModuleResizeBound=true;
+ window.addEventListener('message',function(event){
+  if(event.origin!==location.origin||!event.data||event.data.type!=='dentiapp:module-height')return;
+  const h=Math.max(650,Math.min(12000,Number(event.data.height)||0));
+  ['integratedOrthodonticsFrame','integratedCephalometryFrame'].forEach(id=>{const frame=document.getElementById(id);if(frame&&frame.contentWindow===event.source){frame.style.height=h+'px';frame.style.minHeight=h+'px';}});
+ });
+})();
+</script>
 </body></html>`);
             w.document.close();
             w.focus();
