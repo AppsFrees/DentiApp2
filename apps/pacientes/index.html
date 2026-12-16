@@ -309,7 +309,7 @@
 <section id="activePatientWorkspace" class="hidden mb-5 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm no-print">
 <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
 <div class="flex items-center gap-3 min-w-0"><div class="w-11 h-11 shrink-0 rounded-xl bg-indigo-50 text-indigo-700 grid place-items-center text-lg"><i class="fa-solid fa-user-check"></i></div><div class="min-w-0"><p class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Paciente en atención</p><h2 id="activePatientWorkspaceName" class="font-bold text-slate-800 truncate">Sin paciente seleccionado</h2><p id="activePatientWorkspaceMeta" class="text-xs text-slate-500"></p></div></div>
-<div class="flex flex-wrap gap-2"><button type="button" onclick="manualSavePatient()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm"><i class="fa-solid fa-floppy-disk mr-1"></i> Guardar paciente</button><button type="button" onclick="printClinicalHistoryOnly()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold"><i class="fa-solid fa-print mr-1"></i> Imprimir HC</button><button type="button" onclick="openPatientListModal()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold"><i class="fa-solid fa-users mr-1"></i> Cambiar paciente</button><a href="../historia/index.html" class="px-3 py-2 rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-semibold"><i class="fa-solid fa-clock-rotate-left mr-1"></i> Historia unificada</a><a href="../ortho/index.html" class="px-3 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold"><i class="fa-solid fa-tooth mr-1"></i> Ortodoncia</a><a href="../cefalometria/index.html" class="px-3 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold"><i class="fa-solid fa-chart-line mr-1"></i> Cefalometría</a></div>
+<div class="flex flex-wrap gap-2"><button type="button" onclick="manualSavePatient()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm"><i class="fa-solid fa-floppy-disk mr-1"></i> Guardar paciente</button><button type="button" onclick="printClinicalHistoryOnly()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold"><i class="fa-solid fa-print mr-1"></i> Imprimir HC</button><button type="button" onclick="openPatientListModal()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold"><i class="fa-solid fa-users mr-1"></i> Cambiar paciente</button><a href="../historia/index.html" class="px-3 py-2 rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-semibold"><i class="fa-solid fa-clock-rotate-left mr-1"></i> Historia unificada</a><button type="button" onclick="switchTab('orthodontics')" class="px-3 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold"><i class="fa-solid fa-tooth mr-1"></i> Ortodoncia</button><button type="button" onclick="switchTab('cephalometry')" class="px-3 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold"><i class="fa-solid fa-chart-line mr-1"></i> Cefalometría</button></div>
 </div></section>
 <div class="mb-5 bg-white border border-slate-200 rounded-2xl p-3 shadow-sm no-print" id="clinicalSectionNav">
 <div class="flex items-center justify-between gap-2 flex-wrap mb-2"><div><h2 class="text-sm font-bold text-slate-800">Secciones de la ficha</h2><p class="text-[11px] text-slate-500">Accede directamente al apartado que necesitas.</p></div><span class="text-[10px] text-slate-400">Navegación rápida</span></div>
@@ -769,6 +769,20 @@
 </div>
 </div>
 <div id="viewBudget" class="hidden space-y-4 no-print"><div class="flex items-center justify-between flex-wrap gap-2"><div><h2 class="text-lg font-bold text-slate-800">Presupuestos</h2><p class="text-xs text-slate-500">Gestión de presupuestos del paciente activo.</p></div><button type="button" onclick="switchTab('clinical')" class="text-xs text-indigo-700 font-semibold">Volver a ficha clínica</button></div><div id="budgetSectionHost"></div></div>
+<section id="viewOrthodontics" class="hidden no-print space-y-3">
+ <div class="bg-white border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2 flex-wrap">
+  <div><h2 class="font-bold text-slate-800">Ortodoncia</h2><p class="text-xs text-slate-500">Módulo integrado en DentiApp.</p></div>
+  <button type="button" onclick="switchTab('clinical')" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Volver a ficha clínica</button>
+ </div>
+ <iframe id="integratedOrthodonticsFrame" title="Módulo de Ortodoncia" src="../ortho/index.html?embedded=1" loading="lazy" class="w-full rounded-2xl border border-slate-200 bg-white" style="height:calc(100dvh - 190px);min-height:720px" allow="microphone"></iframe>
+</section>
+<section id="viewCephalometry" class="hidden no-print space-y-3">
+ <div class="bg-white border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2 flex-wrap">
+  <div><h2 class="font-bold text-slate-800">Cefalometría</h2><p class="text-xs text-slate-500">Análisis cefalométrico integrado en DentiApp.</p></div>
+  <button type="button" onclick="switchTab('clinical')" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Volver a ficha clínica</button>
+ </div>
+ <iframe id="integratedCephalometryFrame" title="Módulo de Cefalometría" src="../cefalometria/index.html?embedded=1" loading="lazy" class="w-full rounded-2xl border border-slate-200 bg-white" style="height:calc(100dvh - 190px);min-height:720px" allow="microphone"></iframe>
+</section>
 <div id="viewVisits" class="hidden space-y-4 no-print"><div class="flex items-center justify-between flex-wrap gap-2"><div><h2 class="text-lg font-bold text-slate-800">Historial de tratamientos realizados</h2><p class="text-xs text-slate-500">Consulta y registra los tratamientos del paciente activo.</p></div><button type="button" onclick="switchTab('clinical')" class="text-xs text-indigo-700 font-semibold">Volver a ficha clínica</button></div><div id="visitHistoryHost"></div></div>
 </main>
 <!-- MODAL NUEVA CITA -->
@@ -1264,9 +1278,9 @@
         }
         function switchTab(tabName) {
             detachPatientSections();
-            if (!['dashboard','agenda','patients','clinical','budget','visits','loyalty','marketing'].includes(tabName)) tabName = 'dashboard';
+            if (!['dashboard','agenda','patients','clinical','budget','visits','loyalty','marketing','orthodontics','cephalometry'].includes(tabName)) tabName = 'dashboard';
             if (['clinical','budget','visits'].includes(tabName)) renderActivePatientWorkspace();
-            const views = ['viewDashboard','viewAgenda','viewPatientDirectory','viewLoyalty','viewClinical','viewBudget','viewVisits'];
+            const views = ['viewDashboard','viewAgenda','viewPatientDirectory','viewLoyalty','viewClinical','viewBudget','viewVisits','viewOrthodontics','viewCephalometry'];
             views.forEach(id => { const el=document.getElementById(id); if(el){ el.classList.add('hidden'); el.style.setProperty('display','none','important'); }});
             const activePatient = document.getElementById('activePatientWorkspace');
             const sectionNav = document.getElementById('clinicalSectionNav');
@@ -1277,6 +1291,8 @@
             else if (tabName === 'agenda') { renderAppointmentsList(); activate('viewAgenda'); }
             else if (tabName === 'budget') { activate('viewBudget'); renderBudgetTable(); updateTotals(); renderSavedBudgets(); }
             else if (tabName === 'visits') { activate('viewVisits'); ofRenderVisits(); }
+            else if (tabName === 'orthodontics') { activate('viewOrthodontics'); }
+            else if (tabName === 'cephalometry') { activate('viewCephalometry'); }
             else if (tabName === 'loyalty' || tabName === 'marketing') { activate('viewLoyalty'); showLoyaltySection(tabName === 'marketing' ? 'marketing' : 'retention'); }
             else activate('viewClinical','grid');
             window.scrollTo({top:0,behavior:'auto'});
