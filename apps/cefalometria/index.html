@@ -1213,7 +1213,7 @@ body{position:relative!important}
             <div className="mt-2 pt-2 border-t border-slate-200 grid grid-cols-3 gap-2 text-xs">
               <div><span className="font-semibold">Edad:</span> {form.ageYears || '—'} años {form.ageMonths ? `${form.ageMonths} meses` : ''}</div>
               <div><span className="font-semibold">Dentición:</span> {dentitionLabel}</div>
-              <div><span className="font-semibold">Maduración Ósea:</span> {result?.stageLabel || '—'}</div>
+              <div><span className="font-semibold">Maduración Ósea:</span> {result?.appliances?.stageLabel || '—'}</div>
             </div>
           </div>
 
