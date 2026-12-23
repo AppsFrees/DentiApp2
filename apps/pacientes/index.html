@@ -2609,21 +2609,42 @@
         let recognition = null;
         let isListening = false;
 
+        function mapVoiceError(code) {
+            const errors = {
+                'not-allowed': 'Permiso de micrófono denegado. Habilítalo en la configuración del navegador.',
+                'service-not-allowed': 'El navegador bloqueó el servicio de voz (requiere HTTPS o localhost).',
+                'audio-capture': 'No se detectó ningún micrófono disponible en este dispositivo.',
+                'no-speech': 'No se escuchó voz. Intenta hablar más cerca del micrófono.',
+                'network': 'Error de red: el reconocimiento de voz requiere conexión a internet.',
+                'aborted': 'Escucha cancelada.'
+            };
+            return errors[code] || `No se pudo reconocer la voz (${code || 'error desconocido'}).`;
+        }
+
         function toggleVoiceRecognition() {
-            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-                showAlert("Navegador no compatible", "Utilice Google Chrome o Safari para el dictado por voz.");
+            if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+                showAlert("Conexión insegura", "El reconocimiento de voz requiere abrir la app mediante HTTPS o localhost.");
                 return;
             }
-            if (isListening) stopVoiceRecognition();
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                showAlert("Navegador no compatible", "Utilice Google Chrome, Edge o Safari para el dictado por voz.");
+                return;
+            }
+            if (isListening) stopVoiceRecognition(false);
             else startVoiceRecognition();
         }
 
         function startVoiceRecognition() {
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (recognition) {
+                try { recognition.stop(); } catch (_) {}
+                recognition = null;
+            }
             recognition = new SpeechRecognition();
-            recognition.lang = 'es-ES';
+            recognition.lang = 'es-PE';
             recognition.continuous = false;
             recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
 
             recognition.onstart = () => {
                 isListening = true;
@@ -2636,20 +2657,43 @@
             recognition.onresult = (event) => {
                 const text = event.results[0][0].transcript;
                 document.getElementById('voiceTranscriptText').innerText = `"${text}"`;
+                if (window.DentiXrayZoom && window.DentiXrayZoom.handleVoiceCommand(text)) return;
                 processVoiceCommand(text);
             };
 
-            recognition.onerror = () => { stopVoiceRecognition(); };
-            recognition.onend = () => { stopVoiceRecognition(); };
-            recognition.start();
+            recognition.onerror = (event) => {
+                const msg = mapVoiceError(event && event.error);
+                document.getElementById('voiceTranscriptText').innerText = msg;
+                document.getElementById('micStatusText').innerText = "Error de micrófono";
+                stopVoiceRecognition(true);
+            };
+
+            recognition.onend = () => {
+                if (isListening) stopVoiceRecognition(true);
+            };
+
+            try {
+                recognition.start();
+            } catch (err) {
+                document.getElementById('voiceTranscriptText').innerText = `No se pudo iniciar el micrófono (${err.name}).`;
+                document.getElementById('micStatusText').innerText = "Error al iniciar";
+                stopVoiceRecognition(true);
+            }
         }
 
-        function stopVoiceRecognition() {
+        function stopVoiceRecognition(keepStatusText = false) {
             isListening = false;
-            document.getElementById('micBtnLabel').innerText = "Iniciar Dictado";
-            document.getElementById('micStatusText').innerText = "Micrófono inactivo";
-            document.getElementById('micStatusDot').className = "w-3 h-3 rounded-full bg-slate-300";
-            if (recognition) recognition.stop();
+            const btnLabel = document.getElementById('micBtnLabel');
+            const statusText = document.getElementById('micStatusText');
+            const statusDot = document.getElementById('micStatusDot');
+            if (btnLabel) btnLabel.innerText = "Iniciar Dictado";
+            if (statusText && !keepStatusText) statusText.innerText = "Micrófono inactivo";
+            if (statusDot) statusDot.className = "w-3 h-3 rounded-full bg-slate-300";
+            if (recognition) {
+                const current = recognition;
+                recognition = null;
+                try { current.stop(); } catch (_) {}
+            }
         }
 
         function normalizeText(str) {
@@ -2977,7 +3021,7 @@ const ofDB=new Promise((resolve,reject)=>{const r=indexedDB.open('odontoflow_cli
 async function ofStore(mode,work){const db=await ofDB;return new Promise((resolve,reject)=>{const tx=db.transaction('patients',mode);let result;tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('Operación cancelada'));const r=work(tx.objectStore('patients'));if(r)r.onsuccess=()=>result=r.result;});}
 async function ofGetVisits(id){return(await ofStore('readonly',s=>s.get(id)))?.visits||[];}
 async function ofPutVisits(id,visits){await ofStore('readwrite',s=>s.put({patientId:id,visits}));}
-function ofPhotoMarkup(p){return /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.data||'')?`<img src="${p.data}" alt="Fotografía del tratamiento" style="max-width:100%;max-height:260px;object-fit:contain">`:'Imagen no válida';}
+function ofPhotoMarkup(p){return /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.data||'')?`<img src="${p.data}" alt="Fotografía del tratamiento" title="Toca para abrir con zoom (dedo, mouse o voz)" onclick="window.DentiXrayZoom && window.DentiXrayZoom.open(this.src, this.alt)" style="max-width:100%;max-height:260px;object-fit:contain;cursor:zoom-in;border-radius:8px">`:'Imagen no válida';}
 function ofVisitMarkup(v){return `<h3 class="font-bold text-indigo-700">${ofEscape(v.date)} ${ofEscape(v.time)} — ${ofEscape(v.type)}</h3><p>Piezas: ${ofEscape(v.teeth||'No especificadas')} · Profesional: ${ofEscape(v.doctor||'No especificado')}</p><p style="white-space:pre-wrap">${ofEscape(v.notes)}</p><details><summary>Fotografías (${(v.photos||[]).length})</summary>${(v.photos||[]).map(p=>`<div>${ofPhotoMarkup(p)}<p>${ofEscape(p.caption)}</p></div>`).join('')}</details>`;}
 async function ofRenderVisits(){const token=++ofRenderToken,id=patientData.id;try{const all=await ofGetVisits(id);if(token!==ofRenderToken||id!==patientData.id)return;const q=ofEl('ofVisitSearch').value.toLowerCase(),date=ofEl('ofVisitFilterDate').value,rows=all.filter(v=>(!date||v.date===date)&&[v.type,v.notes,v.teeth,v.doctor].join(' ').toLowerCase().includes(q)).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));ofEl('ofVisitList').innerHTML='';if(!rows.length)ofEl('ofVisitList').textContent='No hay tratamientos para mostrar.';rows.forEach(v=>{const card=document.createElement('article');card.className='border rounded-xl p-3 space-y-2';card.innerHTML=ofVisitMarkup(v);const button=document.createElement('button');button.type='button';button.textContent='Editar / agregar fotografías';button.className='text-indigo-700 underline';button.onclick=()=>ofOpenVisit(v.id);card.appendChild(button);ofEl('ofVisitList').appendChild(card);});}catch(e){if(token===ofRenderToken)ofEl('ofVisitList').textContent='No se pudo acceder al historial local.';}}
 async function ofOpenVisit(visitId){if(ofBusy)return;try{savePatientData();if(!patientData.name.trim()){showAlert('Falta el paciente','Abre un paciente o escribe su nombre.');return;}executeStorageSave();const id=patientData.id,visits=await ofGetVisits(id);if(id!==patientData.id)return;const found=visitId?visits.find(v=>v.id===visitId):null;if(visitId&&!found)return;const now=new Date(),local=new Date(now-now.getTimezoneOffset()*60000).toISOString();ofDraft=found?JSON.parse(JSON.stringify(found)):{id:ofID(),date:local.slice(0,10),time:local.slice(11,16),type:'',teeth:'',doctor:patientData.doctor||'',notes:'',photos:[],createdAt:now.toISOString()};ofDraft.patientId=id;for(const key of ['date','time','type','teeth','doctor','notes'])ofEl('ofVisit'+key[0].toUpperCase()+key.slice(1)).value=ofDraft[key]||'';ofEl('ofVisitPatient').textContent=patientData.name+' · '+id;ofEl('ofVisitTypes').innerHTML=[...new Set(['Curación','Control de ortodoncia','Carillas','Control de ortopedia maxilar',...(appSettings.tariffs||[]).map(t=>t.name)])].map(t=>`<option value="${ofEscape(t)}"></option>`).join('');ofRenderDraft();ofEl('ofVisitModal').classList.remove('hidden');ofEl('ofVisitModal').classList.add('flex');}catch(e){showAlert('Error','No se pudo abrir el formulario. '+e.message);}}
@@ -2997,5 +3041,6 @@ async function ofImportBackup(b){const previous={};BACKUP_STORAGE_KEYS.forEach(k
 </script>
 
 <script src="../../core/denti-db.js"></script>
+<script src="../../core/denti-xray-zoom.js"></script>
 </body>
 </html>
