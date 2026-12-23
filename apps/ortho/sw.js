@@ -3,7 +3,7 @@ const ASSETS_TO_CACHE = ['../../theme/denti-theme.css','../../core/denti-mobile-
     './',
     './index.html',
     './manifest.json',
-    'https://cdn-icons-png.flaticon.com/512/3063/3063189.png'
+    
 ];
 
 // Instalar y guardar en caché los archivos base
