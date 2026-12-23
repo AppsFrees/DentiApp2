@@ -68,13 +68,35 @@ const statusEl=document.getElementById('voiceStatus');
 document.getElementById('today').textContent=new Intl.DateTimeFormat('es-PE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
 const routes=[{terms:['paciente','pacientes','ficha'],url:'apps/pacientes/index.html',label:'Pacientes'},{terms:['agenda','cita','citas'],url:'apps/pacientes/index.html',label:'Agenda y citas'},{terms:['historia','historias','clinica','clínica'],url:'apps/pacientes/index.html',label:'Historias clínicas'},{terms:['ortodoncia','ortoapp','bolton','discrepancia'],url:'apps/ortho/index.html',label:'OrtoApp'},{terms:['cefalometria','cefalometría','petrovic','lavergne'],url:'apps/cefalometria/index.html',label:'Cefalometría'}];
 function speak(t){if('speechSynthesis'in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t));}}
-document.getElementById('voiceBtn').addEventListener('click',()=>{
+const voiceBtn=document.getElementById('voiceBtn');
+const voiceDefaultLabel=voiceBtn.innerHTML;
+let activeRec=null,isListening=false,keepVoiceStatus=false;
+const voiceErrors={
+ 'not-allowed':'Permiso de micrófono denegado. Habilítalo en la configuración del navegador.',
+ 'service-not-allowed':'El navegador bloqueó el servicio de voz (requiere HTTPS o localhost).',
+ 'audio-capture':'No se detectó ningún micrófono disponible en este dispositivo.',
+ 'no-speech':'No se escuchó voz. Intenta hablar más cerca del micrófono.',
+ 'network':'Error de red: el reconocimiento de voz requiere conexión a internet.',
+ 'aborted':'Escucha cancelada.'
+};
+function resetVoiceUI(keepStatus){
+ isListening=false;
+ voiceBtn.innerHTML=voiceDefaultLabel;
+ if(!keepStatus)statusEl.textContent='Pulsa el micrófono y di, por ejemplo: “Abrir pacientes”.';
+}
+voiceBtn.addEventListener('click',()=>{
+ if(isListening&&activeRec){try{activeRec.stop();}catch(_){}activeRec=null;resetVoiceUI(false);return;}
+ if(!window.isSecureContext&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'){statusEl.textContent='El reconocimiento de voz requiere abrir la app mediante HTTPS o localhost.';return;}
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){statusEl.textContent='Este navegador no ofrece reconocimiento de voz. Puedes usar los accesos de la pantalla.';return;}
- const rec=new SR();rec.lang='es-PE';rec.interimResults=false;rec.maxAlternatives=1;
- statusEl.textContent='Te escucho…';rec.onresult=e=>{const phrase=e.results[0][0].transcript.toLocaleLowerCase('es');statusEl.textContent='Has dicho: “'+phrase+'”.';const route=routes.find(r=>r.terms.some(t=>phrase.includes(t)));if(route){statusEl.textContent+=' Abriendo '+route.label+'…';speak('Abriendo '+route.label);setTimeout(()=>location.href=route.url,650);}else{statusEl.textContent+=' Aún no reconozco ese comando. Prueba: abrir pacientes, ortodoncia o cefalometría.';speak('No reconocí ese comando.');}};
- rec.onerror=e=>{statusEl.textContent=e.error==='not-allowed'?'Permite el acceso al micrófono en tu navegador.':'No pude reconocer la voz. Puedes intentarlo otra vez.';};
- rec.onend=()=>{};try{rec.start();}catch(e){statusEl.textContent='No se pudo iniciar el micrófono. Inténtalo nuevamente.';}
+ if(activeRec){try{activeRec.stop();}catch(_){}activeRec=null;}
+ const rec=new SR();activeRec=rec;keepVoiceStatus=false;
+ rec.lang='es-PE';rec.continuous=false;rec.interimResults=false;rec.maxAlternatives=1;
+ rec.onstart=()=>{isListening=true;voiceBtn.innerHTML='<span>■</span> Detener escucha';statusEl.textContent='Te escucho…';};
+ rec.onresult=e=>{const phrase=e.results[0][0].transcript.toLocaleLowerCase('es');keepVoiceStatus=true;statusEl.textContent='Has dicho: “'+phrase+'”.';const route=routes.find(r=>r.terms.some(t=>phrase.includes(t)));if(route){statusEl.textContent+=' Abriendo '+route.label+'…';speak('Abriendo '+route.label);setTimeout(()=>location.href=route.url,650);}else{statusEl.textContent+=' Aún no reconozco ese comando. Prueba: abrir pacientes, ortodoncia o cefalometría.';speak('No reconocí ese comando.');}};
+ rec.onerror=e=>{keepVoiceStatus=true;const code=e&&e.error;statusEl.textContent=voiceErrors[code]||`No se pudo reconocer la voz (${code||'error desconocido'}).`;resetVoiceUI(true);activeRec=null;};
+ rec.onend=()=>{if(activeRec===rec)activeRec=null;resetVoiceUI(keepVoiceStatus);};
+ try{rec.start();}catch(e){keepVoiceStatus=true;statusEl.textContent=`No se pudo iniciar el micrófono (${e.name}).`;resetVoiceUI(true);activeRec=null;}
 });
 if('serviceWorker'in navigator){addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 </script>
