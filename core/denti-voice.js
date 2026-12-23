@@ -41,7 +41,7 @@ const style=document.createElement('style');style.textContent=`
 `;
 document.head.appendChild(style);document.body.appendChild(wrap);
 const panel=wrap.querySelector('#denti-voice-panel'),status=wrap.querySelector('#denti-voice-status'),input=wrap.querySelector('#denti-voice-text');
-global.DentiVoiceStatus=t=>{status.textContent=t;};
+window.DentiVoiceStatus=t=>{status.textContent=t;};
 wrap.querySelector('#denti-voice-toggle').onclick=()=>{panel.hidden=false;manualCapture=true;autoWakeEnabled=true;if(!listening)start();};
 wrap.querySelector('#denti-voice-close').onclick=()=>panel.hidden=true;
 const geminiConfig=wrap.querySelector('#denti-gemini-config');
@@ -95,18 +95,18 @@ async function execute(raw,skipGemini=false){
   const type={panoramica:'panoramic',cefalometrica:'cephalometric',periapical:'periapical'}[radiograph[1]];
   let person=null;
   if(radiograph[2]){const matches=await findPatient(radiograph[2].trim());if(matches.length!==1){speak(matches.length?'Encontré varios pacientes. Di el nombre completo.':'No encontré ese paciente.');return;}person=matches[0];}
-  else if(global.DentiContext)person=DentiContext.getActive();
+  else if(window.DentiContext)person=DentiContext.getActive();
   if(!person){speak('Primero indica el nombre del paciente o selecciona su ficha.');return;}
-  if(location.pathname.includes('/apps/pacientes/')&&global.DentiPatientRadiology){const opened=await global.DentiPatientRadiology.openForPatient(person,type);speak(opened?'Abriendo la radiografía solicitada.':'Este paciente aún no tiene una radiografía de ese tipo. Puedes añadirla en su ficha.');return;}
-  if(global.DentiContext)DentiContext.setActive(person);sessionStorage.setItem('dentiapp2.radiologyRequest',JSON.stringify({patient:person,type}));go('/apps/pacientes/index.html?dentiTab=clinical');return;
+  if(location.pathname.includes('/apps/pacientes/')&&window.DentiPatientRadiology){const opened=await window.DentiPatientRadiology.openForPatient(person,type);speak(opened?'Abriendo la radiografía solicitada.':'Este paciente aún no tiene una radiografía de ese tipo. Puedes añadirla en su ficha.');return;}
+  if(window.DentiContext)DentiContext.setActive(person);sessionStorage.setItem('dentiapp2.radiologyRequest',JSON.stringify({patient:person,type}));go('/apps/pacientes/index.html?dentiTab=clinical');return;
  }
  if(/^(?:enumera|numera|muestra) (?:los )?(?:dientes|piezas(?: dentarias)?)(?: o (?:las )?piezas(?: dentarias)?)?(?: en| de)?(?: esa| esta)? radiografia?$/.test(q)){
-  if(global.DentiRadiology&&global.DentiRadiology.enumerate()){speak('Mostré la guía FDI. Verifica cada pieza directamente en la radiografía.');return;}
+  if(window.DentiRadiology&&window.DentiRadiology.enumerate()){speak('Mostré la guía FDI. Verifica cada pieza directamente en la radiografía.');return;}
   speak('Primero abre una radiografía del paciente.');return;
  }
  const radiographTooth=q.match(/^(?:agranda|amplia|acerca|enfoca) (?:la imagen de |la zona de la |la zona |la )?(?:pieza|diente) (\d{2})$/);
  if(radiographTooth){
-  if(global.DentiRadiology&&global.DentiRadiology.focusTooth(radiographTooth[1])){return;}
+  if(window.DentiRadiology&&window.DentiRadiology.focusTooth(radiographTooth[1])){return;}
   speak('Primero abre una radiografía para ampliar una pieza.');return;
  }
  // Registro directo por voz del odontograma: una o varias piezas en una sola orden.
