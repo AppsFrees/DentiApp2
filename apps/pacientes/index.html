@@ -319,6 +319,7 @@
 <button type="button" onclick="focusClinicalSection('dental')" class="shrink-0 px-3 py-2 rounded-lg bg-amber-50 text-amber-700 text-xs font-semibold hover:bg-amber-100" data-clinical-nav="dental" aria-label="Ir a dental"><i class="fa-solid fa-tooth mr-1"></i> Anamnesis dental</button>
 <button type="button" onclick="focusClinicalSection('exam')" class="shrink-0 px-3 py-2 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold hover:bg-emerald-100" data-clinical-nav="exam" aria-label="Ir a exam"><i class="fa-solid fa-stethoscope mr-1"></i> Examen clínico</button>
 <button type="button" onclick="focusClinicalSection('odontogram')" class="shrink-0 px-3 py-2 rounded-lg bg-sky-50 text-sky-700 text-xs font-semibold hover:bg-sky-100" data-clinical-nav="odontogram" aria-label="Ir a odontogram"><i class="fa-solid fa-teeth mr-1"></i> Odontograma</button>
+<button type="button" onclick="focusClinicalSection('radiology')" class="shrink-0 px-3 py-2 rounded-lg bg-violet-50 text-violet-700 text-xs font-semibold hover:bg-violet-100" data-clinical-nav="radiology" aria-label="Ir a radiology"><i class="fa-solid fa-x-ray mr-1"></i> Radiografías</button>
 <button type="button" onclick="switchTab('budget')" class="shrink-0 px-3 py-2 rounded-lg bg-violet-50 text-violet-700 text-xs font-semibold hover:bg-violet-100" data-clinical-nav="budget" aria-label="Ir a budget"><i class="fa-solid fa-file-invoice-dollar mr-1"></i> Presupuesto</button>
 <button type="button" onclick="switchTab('visits')" class="shrink-0 px-3 py-2 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100" data-clinical-nav="visits"><i class="fa-solid fa-clock-rotate-left mr-1"></i> Tratamientos</button>
 <button type="button" onclick="openConsentModal()" class="shrink-0 px-3 py-2 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100" data-clinical-nav="consents"><i class="fa-solid fa-file-signature mr-1"></i> Consentimientos</button>
@@ -700,6 +701,7 @@
 </div>
 </div>
 <section id="visitHistorySection" class="bg-white p-5 rounded-2xl border border-slate-200 no-print"><div class="flex justify-between flex-wrap gap-2 mb-3"><h2 class="font-bold text-sm">Historial de tratamientos realizados</h2><button type="button" onclick="ofOpenVisit()" class="bg-indigo-600 text-white px-3 py-2 rounded-lg text-xs">+ Nuevo tratamiento</button></div><div class="flex flex-wrap gap-2 mb-3"><input id="ofVisitSearch" oninput="ofRenderVisits()" placeholder="Buscar tratamiento o notas" class="border p-2 rounded text-xs"><input id="ofVisitFilterDate" type="date" onchange="ofRenderVisits()" class="border p-2 rounded text-xs"><button type="button" onclick="ofPrintVisits()" class="bg-slate-100 rounded px-3 text-xs">Imprimir historial</button></div><div id="ofVisitList" class="space-y-3 text-xs"></div></section>
+<div id="radiologySectionHost" class="no-print"></div>
 <!-- HOJA DE PRESUPUESTO -->
 <div id="budgetSection" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
 <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
@@ -1247,6 +1249,7 @@
                 dental: 'odontoAnamnesisContainer',
                 exam: 'softTissueContainer',
                 odontogram: 'selectedToothTitle',
+                radiology: 'denti-radiology',
                 budget: 'budgetTableBody'
             };
             const id = map[section];
@@ -3530,24 +3533,21 @@
             <table><thead><tr><th>Tratamiento / concepto</th><th>Pieza(s) FDI</th><th>Cant.</th><th>Precio</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>
             <div class="totals"><div><span>Subtotal</span><b>${appSettings.currencySymbol}${snapshot.subtotal.toFixed(2)}</b></div><div><span>Descuento</span><b>-${appSettings.currencySymbol}${snapshot.discount.toFixed(2)}</b></div><div class="grand"><span>TOTAL</span><span>${appSettings.currencySymbol}${snapshot.total.toFixed(2)}</span></div></div>
             <div class="foot">Presupuesto elaborado para ${esc(patientData.name)}. Los procedimientos se realizarán previa evaluación y aceptación del paciente.</div>
-
-
-<script>
-// Ajusta la altura de los módulos integrados según su contenido: evita scroll anidado en Android.
-(function(){
- if(window.__dentiModuleResizeBound)return;window.__dentiModuleResizeBound=true;
- window.addEventListener('message',function(event){
-  if(event.origin!==location.origin||!event.data||event.data.type!=='dentiapp:module-height')return;
-  const h=Math.max(650,Math.min(12000,Number(event.data.height)||0));
-  ['integratedOrthodonticsFrame','integratedCephalometryFrame'].forEach(id=>{const frame=document.getElementById(id);if(frame&&frame.contentWindow===event.source){frame.style.height=h+'px';frame.style.minHeight=h+'px';}});
- });
-})();
-</script>
-</body></html>`);
+            </body></html>`);
             w.document.close();
             w.focus();
             setTimeout(() => w.print(), 350);
         }
+
+        // Ajusta la altura de los módulos integrados según su contenido: evita scroll anidado en Android.
+        (function(){
+            if(window.__dentiModuleResizeBound)return;window.__dentiModuleResizeBound=true;
+            window.addEventListener('message',function(event){
+                if(event.origin!==location.origin||!event.data||event.data.type!=='dentiapp:module-height')return;
+                const h=Math.max(650,Math.min(12000,Number(event.data.height)||0));
+                ['integratedOrthodonticsFrame','integratedCephalometryFrame'].forEach(id=>{const frame=document.getElementById(id);if(frame&&frame.contentWindow===event.source){frame.style.height=h+'px';frame.style.minHeight=h+'px';}});
+            });
+        })();
 
         function sendWhatsApp() {
             const inputPhone = document.getElementById('inputPatientPhone');
@@ -3655,6 +3655,15 @@ async function ofDecryptBackup(envelope,password){if(envelope.encryption?.algori
 exportFullDatabase=async function(){try{if(!crypto?.subtle)throw new Error('El navegador debe usar HTTPS para crear respaldos cifrados.');const password=await ofAskBackupPassword(true);if(password===null)return;savePatientData();executeStorageSave();const data={};BACKUP_STORAGE_KEYS.forEach(k=>data[k]=localStorage.getItem(k));const clinicalVisits=await ofStore('readonly',s=>s.getAll());const centralDB=window.DentiDB?await DentiDB.exportAll():null;if(!centralDB)throw new Error('No está disponible la base clínica central. Recarga la aplicación e inténtalo de nuevo.');const backup={app:'OdontoFlow Studio Pro',formatVersion:2,exportedAt:new Date().toISOString(),data,clinicalVisits,centralDB};const encrypted=await ofEncryptBackup(backup,password),blob=new Blob([JSON.stringify(encrypted)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='odontoflow_respaldo_cifrado_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);showAlert('Respaldo cifrado generado','Incluye datos, historia y fotografías protegidos con AES-GCM. Si pierdes la contraseña, no será posible recuperar el archivo.');}catch(e){showAlert('Error al exportar','No se generó el respaldo cifrado. '+e.message);}};
 handleDatabaseImport=async function(event){const f=event.target.files?.[0];event.target.value='';if(!f)return;try{let b=JSON.parse(await f.text());if(b.formatVersion===3&&b.encryption){const password=await ofAskBackupPassword(false);if(password===null)return;b=await ofDecryptBackup(b,password);}if(b.app!=='OdontoFlow Studio Pro'||![1,2].includes(b.formatVersion)||!b.data)throw new Error('Formato incorrecto o contraseña equivocada.');BACKUP_STORAGE_KEYS.forEach(k=>{if(!Object.prototype.hasOwnProperty.call(b.data,k))throw new Error('Faltan datos');if(b.data[k]!==null){if(typeof b.data[k]!=='string')throw new Error('Datos incorrectos');JSON.parse(b.data[k]);}});if(b.clinicalVisits!==undefined){if(!Array.isArray(b.clinicalVisits))throw new Error('Historial incorrecto');const ids=new Set();b.clinicalVisits.forEach(row=>{if(typeof row.patientId!=='string'||!Array.isArray(row.visits)||ids.has(row.patientId))throw new Error('Paciente incorrecto');ids.add(row.patientId);row.visits.forEach(v=>{if(typeof v.id!=='string'||typeof v.date!=='string'||typeof v.time!=='string'||typeof v.type!=='string'||!Array.isArray(v.photos))throw new Error('Tratamiento incorrecto');v.photos.forEach(p=>{if(!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.data||''))throw new Error('Fotografía incorrecta');});});});}if(b.formatVersion===2){if(!b.centralDB||b.centralDB.app!=='DentiApp2'||b.centralDB.formatVersion!==1||!b.centralDB.stores)throw new Error('La copia de la base clínica central está incompleta.');const required=['patients','appointments','clinicalRecords','budgets','settings','auditLog','clinicalMedia'];required.forEach(name=>{if(!Array.isArray(b.centralDB.stores[name]))throw new Error('Falta el almacén '+name+' en la copia clínica.');});}showConfirmModal('Importar base completa','La importación reemplazará los datos locales incluidos en el respaldo. '+(b.formatVersion===1?'Este respaldo antiguo no contiene la base clínica central; esos registros se conservarán sin cambios. ':'El respaldo contiene la base clínica central, incluidos pacientes, presupuestos, historia y fotografías. Exporta primero una copia actual. ¿Continuar?'),()=>ofImportBackup(b));}catch(e){showAlert('Respaldo no válido','No se pudo abrir el respaldo. Comprueba la contraseña y la integridad del archivo. '+e.message);}};
 async function ofImportBackup(b){const previous={};BACKUP_STORAGE_KEYS.forEach(k=>previous[k]=localStorage.getItem(k));let changed=false;try{await ofDB;if(b.formatVersion===2){if(!window.DentiDB)throw new Error('No está disponible la base clínica central.');await DentiDB.importAll(b.centralDB);}changed=true;BACKUP_STORAGE_KEYS.forEach(k=>b.data[k]===null?localStorage.removeItem(k):localStorage.setItem(k,b.data[k]));await ofStore('readwrite',s=>{s.clear();(b.clinicalVisits||[]).forEach(row=>s.put(row));});window.location.reload();}catch(e){if(changed)try{BACKUP_STORAGE_KEYS.forEach(k=>previous[k]===null?localStorage.removeItem(k):localStorage.setItem(k,previous[k]));}catch(rollback){console.error(rollback);}showAlert('Error al importar','No se completó la importación. '+e.message);}}
+window.DentiPatientRadiology={
+ refresh(){if(window.DentiRadiology)window.DentiRadiology.mount(document.getElementById('radiologySectionHost'),patientData);},
+ openForPatient(person,type){
+  if(person&&person.id&&String(person.id)!==String(patientData.id)){const known=getMasterPatientsList().find(p=>String(p.id)===String(person.id));patientData=JSON.parse(JSON.stringify(known||person));localStorage.setItem(CURRENT_PATIENT_KEY,JSON.stringify(patientData));updatePatientUIFields();renderArches();renderFindingsTable();renderBudgetTable();}
+  if(window.DentiContext&&patientData.name)DentiContext.setActive(patientData);
+  switchTab('clinical');this.refresh();focusClinicalSection('radiology');
+  return window.DentiRadiology.openType(type||'panoramic');
+ }
+};
 </script>
 
 <script>
@@ -3699,6 +3708,8 @@ async function ofImportBackup(b){const previous={};BACKUP_STORAGE_KEYS.forEach(k
 
 </script>
 <script src="../../core/denti-gemini.js"></script>
+<script src="../../core/denti-radiology.js"></script>
+<script>window.DentiPatientRadiology&&window.DentiPatientRadiology.refresh();try{const request=JSON.parse(sessionStorage.getItem('dentiapp2.radiologyRequest')||'null');if(request){sessionStorage.removeItem('dentiapp2.radiologyRequest');setTimeout(()=>window.DentiPatientRadiology.openForPatient(request.patient,request.type),0);}}catch(_){sessionStorage.removeItem('dentiapp2.radiologyRequest');}</script>
 <script src="../../core/denti-voice.js"></script>
 <script src="../../core/denti-mobile-ux.js"></script>
 </body>
