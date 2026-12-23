@@ -42,7 +42,7 @@ const style=document.createElement('style');style.textContent=`
 document.head.appendChild(style);document.body.appendChild(wrap);
 const panel=wrap.querySelector('#denti-voice-panel'),status=wrap.querySelector('#denti-voice-status'),input=wrap.querySelector('#denti-voice-text');
 global.DentiVoiceStatus=t=>{status.textContent=t;};
-wrap.querySelector('#denti-voice-toggle').onclick=()=>{panel.hidden=false;manualCapture=true;if(!listening)start();};
+wrap.querySelector('#denti-voice-toggle').onclick=()=>{panel.hidden=false;manualCapture=true;autoWakeEnabled=true;if(!listening)start();};
 wrap.querySelector('#denti-voice-close').onclick=()=>panel.hidden=true;
 const geminiConfig=wrap.querySelector('#denti-gemini-config');
 const geminiState=wrap.querySelector('#denti-gemini-state');
@@ -79,8 +79,8 @@ async function execute(raw,skipGemini=false){
    console.warn('DentiApp Gemini:',error);
   }
  }
- if(/^(?:acerca|agranda|amplia|haz zoom|aumenta el zoom|zoom mas|zoom mas grande)$/.test(q)){if(window.DentiRadiology&&DentiRadiology.zoomBy(0.35))return;speak('Primero abre una radiografía.');return;}
- if(/^(?:aleja|reduce|disminuye|quita zoom|reduce el zoom|zoom menos|zoom mas pequeño)$/.test(q)){if(window.DentiRadiology&&DentiRadiology.zoomBy(-0.35))return;speak('Primero abre una radiografía.');return;}
+ if(/(?:tamano normal|tamaño normal|restablecer zoom|reiniciar zoom|reset zoom|zoom normal|zoom original|sin zoom|ajustar zoom)/.test(q)){if(window.DentiRadiology&&(DentiRadiology.resetZoom?DentiRadiology.resetZoom():DentiRadiology.zoomBy(-10)))return;speak('Primero abre una radiografía.');return;} if(/(?:\bacerca(?:r)?\b|\bagranda(?:r)?\b|\bamplia(?:r)?\b|haz zoom|aumenta(?:r)? (?:el )?zoom|zoom mas|mas zoom)/.test(q)){if(window.DentiRadiology&&DentiRadiology.zoomBy(0.35))return;speak('Primero abre una radiografía.');return;}
+ if(/(?:\baleja(?:r)?\b|\breduce|reducir|\bdisminuye|disminuir|quita(?:r)?(?: el)? zoom|reduce(?: el)? zoom|zoom menos|zoom mas pequen|zoom mas pequeñ|menos zoom)/.test(q)){if(window.DentiRadiology&&DentiRadiology.zoomBy(-0.35))return;speak('Primero abre una radiografía.');return;}
  if(/^(confirmar|confirmar accion|confirmar accion por voz)$/.test(q)){
   if(!pendingAction){speak('No hay una acción pendiente.');return;}
   const action=pendingAction;pendingAction=null;
