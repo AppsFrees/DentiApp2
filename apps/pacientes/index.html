@@ -641,6 +641,7 @@
 <button class="px-4 py-1.5 rounded-lg bg-white text-slate-800 shadow-xs transition cursor-pointer" id="btnAdult" onclick="setDentitionType('adult')">Permanente (Adultos)</button>
 <button class="px-4 py-1.5 rounded-lg text-slate-500 hover:text-slate-800 transition cursor-pointer" id="btnChild" onclick="setDentitionType('child')">Temporal (Niños)</button>
 </div>
+<div class="no-print w-full mb-5 p-3 rounded-xl border border-indigo-100 bg-indigo-50/50"><div class="flex flex-wrap items-end gap-2"><label class="flex-1 min-w-44 text-[11px] font-bold text-slate-600">Tratamiento o estado<select id="manualStateSelect" onchange="onStateSelectChange(this.value)" class="mt-1 w-full border border-indigo-200 bg-white rounded-lg p-2 text-xs font-semibold"></select></label><button type="button" onclick="applyManualStateToSelectedTooth()" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Aplicar a pieza</button></div><div class="flex flex-wrap items-center gap-2 mt-3"><span class="text-[11px] font-bold text-slate-600">Color para pieza o cara:</span><div id="manualColorPalette" class="flex gap-1.5"></div><span class="text-[10px] text-slate-500">Elige el estado y color, luego toca una pieza o una cara.</span></div></div>
 <div class="w-full flex justify-between items-center mb-2 px-2">
 <span class="text-[11px] font-bold text-indigo-600 uppercase tracking-wider">Arco Dental <span id="dentitionLabel">Permanente</span></span>
 <span class="text-[10px] text-slate-400 font-medium">Haga clic sobre una pieza para aplicar el estado activo</span>
@@ -2491,20 +2492,51 @@
 
         function renderStateSelectDropdown() {
             const dropdown = document.getElementById('stateSelectDropdown');
-            dropdown.innerHTML = '';
-            appSettings.clinicalStates.forEach(st => {
-                const opt = document.createElement('option');
-                opt.value = st.id;
-                opt.innerText = `${st.name} (${st.color.toUpperCase()})`;
-                if (st.id === activeStateId) opt.selected = true;
-                dropdown.appendChild(opt);
+            const manualDropdown = document.getElementById('manualStateSelect');
+            [dropdown, manualDropdown].filter(Boolean).forEach(select => {
+                select.innerHTML = '';
+                appSettings.clinicalStates.forEach(st => {
+                    const opt = document.createElement('option');
+                    opt.value = st.id;
+                    opt.innerText = `${st.name} (${st.color.toUpperCase()})`;
+                    if (st.id === activeStateId) opt.selected = true;
+                    select.appendChild(opt);
+                });
             });
+            renderManualColorPalette();
             updateActiveStateBadge();
         }
 
         function onStateSelectChange(val) {
             activeStateId = val;
+            ['stateSelectDropdown','manualStateSelect'].forEach(id => { const select=document.getElementById(id); if(select) select.value=val; });
+            renderManualColorPalette();
             updateActiveStateBadge();
+        }
+
+        function renderManualColorPalette() {
+            const palette = document.getElementById('manualColorPalette'); if (!palette) return;
+            const active = appSettings.clinicalStates.find(s => s.id === activeStateId);
+            palette.innerHTML = '';
+            COLOR_OPTIONS.forEach(color => {
+                const button = document.createElement('button'); button.type = 'button'; button.title = 'Usar color '+color.label;
+                button.className = 'w-7 h-7 rounded-full border-2 shadow-sm '+(active?.color===color.id?'ring-2 ring-indigo-500 ring-offset-2':'border-white');
+                button.style.backgroundColor = color.hex; button.setAttribute('aria-label','Usar '+color.label);
+                button.onclick = () => setManualStateColor(color.id); palette.appendChild(button);
+            });
+        }
+
+        function setManualStateColor(color) {
+            const current = appSettings.clinicalStates.find(s => s.id === activeStateId) || appSettings.clinicalStates[0];
+            if (current.color === color) return;
+            const id = 'manual_'+current.id+'_'+color;
+            if (!appSettings.clinicalStates.some(s => s.id === id)) appSettings.clinicalStates.push({ ...current, id, color, keywords: current.keywords || [] });
+            activeStateId = id; saveSettingsToStorage(); renderStateSelectDropdown();
+        }
+
+        function applyManualStateToSelectedTooth() {
+            if (!selectedToothNum) { showAlert('Selecciona una pieza','Primero toca la pieza que deseas editar en el odontograma.'); return; }
+            applyToothState(selectedToothNum, activeStateId);
         }
 
         function updateActiveStateBadge() {

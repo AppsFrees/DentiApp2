@@ -102,7 +102,7 @@ async function execute(raw,skipGemini=false){
   if(global.DentiRadiology&&global.DentiRadiology.enumerate()){speak('Mostré la guía FDI. Verifica cada pieza directamente en la radiografía.');return;}
   speak('Primero abre una radiografía del paciente.');return;
  }
- const radiographTooth=q.match(/^(?:agranda|amplia|acerca|enfoca) (?:la imagen de |la )?(?:pieza|diente) (\d{2})$/);
+ const radiographTooth=q.match(/^(?:agranda|amplia|acerca|enfoca) (?:la imagen de |la zona de la |la zona |la )?(?:pieza|diente) (\d{2})$/);
  if(radiographTooth){
   if(global.DentiRadiology&&global.DentiRadiology.focusTooth(radiographTooth[1])){return;}
   speak('Primero abre una radiografía para ampliar una pieza.');return;
