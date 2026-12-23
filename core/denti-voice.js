@@ -20,9 +20,9 @@ const go=url=>location.href=(base()+url).replace(/\/+/g,'/');
 let recognition=null,listening=false,autoWakeEnabled=true,restartTimer=null,wakeArmed=false,wakeTimer=null;
 const norm=s=>String(s||'').toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9ñ ]/g,' ').replace(/\s+/g,' ').trim();
 function speak(t){status.textContent=t;if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';speechSynthesis.speak(u);}}
-const wrap=document.createElement('div');wrap.id='denti-voice-assistant';wrap.innerHTML='<button type="button" id="denti-voice-toggle" aria-label="Abrir asistente de voz" title="Hablar con DentiApp">🎙️</button><div id="denti-voice-panel" hidden><div class="dv-head"><strong>Asistente DentiApp</strong><button type="button" id="denti-voice-close" aria-label="Cerrar">×</button></div><p id="denti-voice-status" aria-live="polite">Puedes hablar desde cualquier módulo.</p><div class="dv-row"><input id="denti-voice-text" type="text" placeholder="Ej. abre ortodoncia o busca a Ana"><button id="denti-voice-send" type="button">Enviar</button></div><button id="denti-voice-mic" type="button" style="width:100%;margin-top:9px;padding:11px;border:0;border-radius:10px;background:#123e5c;color:white;font-weight:700">🎙️ Escuchar orden</button><small>Ejemplos: «abre pacientes», «entra a ortodoncia», «busca al paciente Juan Pérez».</small><button type="button" id="denti-gemini-config" style="margin-top:12px;padding:8px 10px;border:1px solid #d7e4eb;border-radius:9px;background:#f7fafc;color:#174d6c;font-weight:700;width:100%">⚙ Configurar Gemini</button><small id="denti-gemini-state">Motor local activo. Configura tu Worker para activar la IA.</small></div>';
+const wrap=document.createElement('div');wrap.id='denti-voice-assistant';wrap.innerHTML='<button type="button" id="denti-voice-toggle" aria-label="Activar micrófono de Denti" title="Activar micrófono de Denti">🎙️</button><div id="denti-voice-panel" hidden><div class="dv-head"><strong>Asistente DentiApp</strong><button type="button" id="denti-voice-close" aria-label="Cerrar">×</button></div><p id="denti-voice-status" aria-live="polite">Pulsa el micrófono flotante y habla.</p><div class="dv-row"><input id="denti-voice-text" type="text" placeholder="Ej. abre ortodoncia o busca a Ana"><button id="denti-voice-send" type="button">Enviar</button></div><button id="denti-voice-mic" type="button" style="width:100%;margin-top:9px;padding:11px;border:0;border-radius:10px;background:#123e5c;color:white;font-weight:700">🎙️ Iniciar / detener escucha</button><small>Ejemplos: «abre pacientes», «entra a ortodoncia», «busca al paciente Juan Pérez».</small><button type="button" id="denti-gemini-config" style="margin-top:12px;padding:8px 10px;border:1px solid #d7e4eb;border-radius:9px;background:#f7fafc;color:#174d6c;font-weight:700;width:100%">⚙ Configurar Gemini</button><small id="denti-gemini-state">Motor local activo. Configura tu Worker para activar la IA.</small></div>';
 const style=document.createElement('style');style.textContent=`
-#denti-voice-assistant{position:fixed;right:18px;bottom:22px;z-index:99999;font:14px system-ui;color:#17364d}
+#denti-voice-assistant{position:fixed;right:18px;bottom:22px;z-index:100001;font:14px system-ui;color:#17364d}
 #denti-voice-toggle{width:60px;height:60px;display:grid;place-items:center;padding:0;border:3px solid #fff;border-radius:50%;background:#123e5c;color:white;font-size:27px;line-height:1;box-shadow:0 8px 26px #102f4948;cursor:pointer}
 #denti-voice-toggle.is-listening{background:#149b91;box-shadow:0 0 0 6px #149b9130,0 8px 26px #102f4948}
 #denti-voice-toggle:focus-visible{outline:3px solid #ffc93c;outline-offset:4px}
@@ -42,7 +42,7 @@ const style=document.createElement('style');style.textContent=`
 document.head.appendChild(style);document.body.appendChild(wrap);
 const panel=wrap.querySelector('#denti-voice-panel'),status=wrap.querySelector('#denti-voice-status'),input=wrap.querySelector('#denti-voice-text');
 global.DentiVoiceStatus=t=>{status.textContent=t;};
-wrap.querySelector('#denti-voice-toggle').onclick=()=>{panel.hidden=!panel.hidden;if(!panel.hidden)input.focus();};
+wrap.querySelector('#denti-voice-toggle').onclick=()=>{panel.hidden=false;if(!listening)start();};
 wrap.querySelector('#denti-voice-close').onclick=()=>panel.hidden=true;
 const geminiConfig=wrap.querySelector('#denti-gemini-config');
 const geminiState=wrap.querySelector('#denti-gemini-state');
@@ -193,6 +193,5 @@ function start(){
  try{recognition.start();}catch(e){status.textContent='No se pudo iniciar el micrófono. Comprueba los permisos del navegador.';}
 }
 wrap.querySelector('#denti-voice-mic').addEventListener('click',start);
-window.addEventListener('load',()=>{if(autoWakeEnabled)start();},{once:true});
 window.DentiVoice=Object.freeze({execute,start});
 })();
