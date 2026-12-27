@@ -25,7 +25,8 @@ async function interpret(transcript,context={}){
  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','X-Denti-Token':localStorage.getItem(TOKEN_KEY)||''},body:JSON.stringify({
   transcript:String(transcript||'').slice(0,1200),
   alternatives:Array.isArray(context.alternatives)?context.alternatives.slice(0,5):[],
-  module:String(context.module||'módulo actual').slice(0,80)
+  module:String(context.module||'módulo actual').slice(0,80),
+  availableActions:Array.isArray(context.availableActions)?context.availableActions.slice(0,60):[]
  })});
  let data={};try{data=await response.json();}catch(_){}
  if(!response.ok)throw new Error(data.error||'No se pudo conectar con Gemini.');
