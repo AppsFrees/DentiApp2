@@ -18,8 +18,9 @@ const routes=[
 const base=()=>{const p=location.pathname;const marker='/apps/';const i=p.indexOf(marker);return i>=0?p.slice(0,i):p.replace(/\/[^/]*$/,'');};
 const go=url=>location.href=(base()+url).replace(/\/+/g,'/');
 let recognition=null,listening=false,autoWakeEnabled=true,restartTimer=null,wakeArmed=false,wakeTimer=null,manualCapture=false;
+let ignoreUntil=0,lastCmd='',lastCmdAt=0;
 const norm=s=>String(s||'').toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9ñ ]/g,' ').replace(/\s+/g,' ').trim();
-function speak(t){status.textContent=t;if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';speechSynthesis.speak(u);}}
+function speak(t){status.textContent=t;ignoreUntil=Date.now()+Math.min(5000,Math.max(1800,String(t||'').length*75));if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.onend=()=>{ignoreUntil=Date.now()+600;};u.onerror=()=>{ignoreUntil=Date.now()+400;};speechSynthesis.speak(u);}}
 const wrap=document.createElement('div');wrap.id='denti-voice-assistant';wrap.innerHTML='<button type="button" id="denti-voice-toggle" aria-label="Activar micrófono de Denti" title="Activar micrófono de Denti">🎙️</button><div id="denti-voice-panel" hidden><div class="dv-head"><strong>Asistente DentiApp</strong><button type="button" id="denti-voice-close" aria-label="Cerrar">×</button></div><p id="denti-voice-status" aria-live="polite">Pulsa el micrófono flotante y habla.</p><div class="dv-row"><input id="denti-voice-text" type="text" placeholder="Ej. abre ortodoncia o busca a Ana"><button id="denti-voice-send" type="button">Enviar</button></div><button id="denti-voice-mic" type="button" style="width:100%;margin-top:9px;padding:11px;border:0;border-radius:10px;background:#123e5c;color:white;font-weight:700">🎙️ Iniciar / detener escucha</button><small>Ejemplos: «abre pacientes», «entra a ortodoncia», «busca al paciente Juan Pérez».</small><button type="button" id="denti-gemini-config" style="margin-top:12px;padding:8px 10px;border:1px solid #d7e4eb;border-radius:9px;background:#f7fafc;color:#174d6c;font-weight:700;width:100%">⚙ Configurar Gemini</button><small id="denti-gemini-state">Motor local activo. Configura tu Worker para activar la IA.</small></div>';
 const style=document.createElement('style');style.textContent=`
 #denti-voice-assistant{position:fixed;right:18px;bottom:22px;z-index:100001;font:14px system-ui;color:#17364d}
@@ -122,7 +123,7 @@ async function execute(raw,skipGemini=false){
  }
  // Normaliza órdenes habladas con artículos y variantes naturales:
  // "abre la agenda", "Denti, abre agenda", "quiero ir a la agenda", etc.
- const routeCommand=q.replace(/^(?:por favor )?(?:abre|abrir|habre|habrir|muestra|mostrar|entra(?:r)? a|ingresa(?:r)? a|ve a|ir a|llevame a|ponme en|quiero ir a|quiero abrir|quiero ver|quiero entrar a|accede a|acceder a)\s+/,'')
+ const routeCommand=q.replace(/^(?:por favor )?(?:abre|abrir|habre|habrir|muestra|mostrar|entra(?:r)? (?:a la|al|a)|ingresa(?:r)? (?:a la|al|a)|ve (?:a la|al|a)|ir (?:a la|al|a)|llevame (?:a la|al|a)|ponme en|quiero ver|quiero entrar (?:a la|al|a)|quiero ir (?:a la|al|a)|quiero abrir|accede (?:a la|al|a)|acceder (?:a la|al|a))\s+/,'')
    .replace(/^(?:(?:el|la|los|las|un|una)\s+)/,'').trim();
  const route=routes.find(r=>r.keys.some(k=>{
    const key=norm(k);
@@ -134,6 +135,7 @@ async function execute(raw,skipGemini=false){
  const patientMatch=historyPatient||q.match(/^(?:busca(?:r)?|encuentra|localiza|selecciona|ingresa(?:r)? a(?: la ficha(?: clinica)? de)?|abre(?: la)?(?: ficha(?: clinica)?| odontograma| expediente)? de(?:l| la)?(?: paciente)?|entra(?:r)? a(?: la ficha(?: clinica)? de)?|ir al paciente|abre(?: al)? paciente|ver(?: al)? paciente)\s+(?:al\s+)?(?:paciente\s+)?(.+)$/);
  if(patientMatch){
   const name=patientMatch[1].replace(/^(?:al paciente|del paciente|de la paciente|a la paciente|la paciente|el paciente|paciente|del|de la|de|al|a la|a)\s+/,'').trim();
+  if(!name || /^(?:este|esta|ese|esa|presupuesto|presupuestos|agenda|citas|odontograma|ortodoncia|cefalometria|historia|auditoria|inicio|panel|ficha)$/.test(name))return;
   const matches=await findPatient(name);
   if(matches.length===1){const p=matches[0];DentiContext.setActive(p);pendingAction=null;if(historyPatient){speak('Paciente '+p.name+' seleccionado. Abriendo su historia clínica.');go('/apps/historia/index.html');}else if(location.pathname.includes('/apps/pacientes/')&&typeof window.loadPatientFromLocal==='function'){window.loadPatientFromLocal(p.id);if(typeof window.switchTab==='function')window.switchTab('clinical');speak('Paciente '+p.name+' abierto en su ficha clínica.');}else{speak('Paciente '+p.name+' seleccionado. Abriendo su ficha clínica.');go('/apps/pacientes/index.html');}return;}
   if(matches.length>1){speak('Encontré varios pacientes. Escribe el nombre completo para distinguirlos: '+matches.slice(0,4).map(x=>x.name).join(', '));return;}
@@ -180,7 +182,10 @@ function start(){
    const alternatives=[];for(let a=0;a<result.length;a++)alternatives.push(norm(result[a].transcript));
    const spoken=alternatives.find(x=>x.length>0)||'';
    if(!spoken)continue;
-   if(manualCapture){input.value=spoken;execute('Denti '+spoken,false);continue;}
+if(Date.now()<ignoreUntil)continue;
+if(spoken===lastCmd && Date.now()-lastCmdAt<2500)continue;
+lastCmd=spoken;lastCmdAt=Date.now();
+   if(manualCapture){manualCapture=false;input.value=spoken;execute('Denti '+spoken,false);continue;}
    const wake=spoken.match(/^(?:oye\s+)?dent[iey](?:\s+(.*))?$/);
    if(wake){
     const command=(wake[1]||'').trim();
