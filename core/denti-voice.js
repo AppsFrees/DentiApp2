@@ -67,7 +67,7 @@ async function execute(raw,skipGemini=false){
  if(!skipGemini && window.DentiGemini && DentiGemini.isConfigured()){
   status.textContent='Gemini está interpretando tu orden…';
   try{
-   const interpreted=await DentiGemini.interpret(q,{module:DentiGemini.moduleName()});
+   const availableActions=[...new Set([...document.querySelectorAll('button,a,[role=tab],[data-clinical-nav]')].filter(visible).map(el=>(el.innerText||el.getAttribute('aria-label')||el.getAttribute('title')||'').trim().replace(/\s+/g,' ').slice(0,90)).filter(Boolean))].slice(0,60);const interpreted=await DentiGemini.interpret(q,{module:DentiGemini.moduleName(),availableActions});
    if(interpreted && interpreted.command && interpreted.confidence>=0.65){
     status.textContent='Gemini entendió: '+interpreted.command;
     await execute('Denti '+interpreted.command,true);
@@ -122,7 +122,7 @@ async function execute(raw,skipGemini=false){
  }
  // Normaliza órdenes habladas con artículos y variantes naturales:
  // "abre la agenda", "Denti, abre agenda", "quiero ir a la agenda", etc.
- const routeCommand=q.replace(/^(?:por favor )?(?:abre|abrir|muestra|mostrar|entra(?:r)? a|ve a|ir a|quiero ir a|quiero abrir|accede a|acceder a)\s+/,'')
+ const routeCommand=q.replace(/^(?:por favor )?(?:abre|abrir|habre|habrir|muestra|mostrar|entra(?:r)? a|ingresa(?:r)? a|ve a|ir a|llevame a|ponme en|quiero ir a|quiero abrir|quiero ver|quiero entrar a|accede a|acceder a)\s+/,'')
    .replace(/^(?:(?:el|la|los|las|un|una)\s+)/,'').trim();
  const route=routes.find(r=>r.keys.some(k=>{
    const key=norm(k);
@@ -130,12 +130,12 @@ async function execute(raw,skipGemini=false){
      q===key;
  }));
  if(route){pendingAction=null;speak('Abriendo '+route.label+'.');go(route.url);return;}
- const historyPatient=q.match(/^(?:abre|muestra|entra a|ve a) la historia (?:clinica )?del paciente (.+)$/);
- const patientMatch=historyPatient||q.match(/^(?:busca(?:r)?|encuentra|localiza|selecciona|abre la ficha de|entra a la ficha de|ir al paciente|abre paciente)\s+(?:al\s+)?(?:paciente\s+)?(.+)$/);
+ const historyPatient=q.match(/^(?:abre|abrir|muestra|mostrar|entra(?:r)? a|ingresa(?:r)? a|ve a|ir a|ver) (?:la )?historia(?: clinica)?(?: del paciente| de la paciente| de)? (.+)$/);
+ const patientMatch=historyPatient||q.match(/^(?:busca(?:r)?|encuentra|localiza|selecciona|ingresa(?:r)? a(?: la ficha(?: clinica)? de)?|abre(?: la)?(?: ficha(?: clinica)?| odontograma| expediente)? de(?:l| la)?(?: paciente)?|entra(?:r)? a(?: la ficha(?: clinica)? de)?|ir al paciente|abre(?: al)? paciente|ver(?: al)? paciente)\s+(?:al\s+)?(?:paciente\s+)?(.+)$/);
  if(patientMatch){
-  const name=patientMatch[1].replace(/^(al paciente|paciente)\s+/,'').trim();
+  const name=patientMatch[1].replace(/^(?:al paciente|del paciente|de la paciente|a la paciente|la paciente|el paciente|paciente|del|de la|de|al|a la|a)\s+/,'').trim();
   const matches=await findPatient(name);
-  if(matches.length===1){const p=matches[0];DentiContext.setActive(p);pendingAction=null;if(historyPatient){speak('Paciente '+p.name+' seleccionado. Abriendo su historia clínica.');go('/apps/historia/index.html');}else{speak('Paciente '+p.name+' seleccionado. Abriendo su ficha clínica.');go('/apps/pacientes/index.html');}return;}
+  if(matches.length===1){const p=matches[0];DentiContext.setActive(p);pendingAction=null;if(historyPatient){speak('Paciente '+p.name+' seleccionado. Abriendo su historia clínica.');go('/apps/historia/index.html');}else if(location.pathname.includes('/apps/pacientes/')&&typeof window.loadPatientFromLocal==='function'){window.loadPatientFromLocal(p.id);if(typeof window.switchTab==='function')window.switchTab('clinical');speak('Paciente '+p.name+' abierto en su ficha clínica.');}else{speak('Paciente '+p.name+' seleccionado. Abriendo su ficha clínica.');go('/apps/pacientes/index.html');}return;}
   if(matches.length>1){speak('Encontré varios pacientes. Escribe el nombre completo para distinguirlos: '+matches.slice(0,4).map(x=>x.name).join(', '));return;}
   speak('No encontré un paciente con ese nombre. Comprueba que esté registrado.');return;
  }
@@ -180,7 +180,7 @@ function start(){
    const alternatives=[];for(let a=0;a<result.length;a++)alternatives.push(norm(result[a].transcript));
    const spoken=alternatives.find(x=>x.length>0)||'';
    if(!spoken)continue;
-   if(manualCapture){input.value=spoken;execute('Denti '+spoken,true);continue;}
+   if(manualCapture){input.value=spoken;execute('Denti '+spoken,false);continue;}
    const wake=spoken.match(/^(?:oye\s+)?dent[iey](?:\s+(.*))?$/);
    if(wake){
     const command=(wake[1]||'').trim();
