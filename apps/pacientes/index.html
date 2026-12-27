@@ -2796,7 +2796,38 @@
             updateTotals();
             if (typeof savePatientData === 'function') savePatientData();
         }
-
+window.dentiVoiceAddBudgetItem = function (payload) {
+        if (!patientData || typeof patientData !== 'object' || !patientData.name) {
+return { ok: false, message: 'Primero abre o selecciona un paciente antes de agregar al presupuesto.' };
+        }
+        if (!Array.isArray(patientData.budgetItems)) patientData.budgetItems = [];
+const desc = String(payload && payload.description || '').trim();
+if (!desc) return { ok: false, message: 'Indica el nombre del tratamiento para agregar al presupuesto.' };
+const qty = Math.max(1, Number(payload.qty) || 1);
+let price = Number(payload.price);
+if (!Number.isFinite(price) || price < 0) {
+const tariff = Array.isArray(appSettings.tariffs)
+? appSettings.tariffs.find(t => String(t.name || '').toLowerCase().includes(desc.toLowerCase()) || desc.toLowerCase().includes(String(t.name || '').toLowerCase()))
+: null;
+price = tariff ? Number(tariff.price) || 0 : 0;
+}
+const item = {
+id: 'b_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+description: desc.charAt(0).toUpperCase() + desc.slice(1),
+toothNumbers: String(payload.toothNumbers || '').trim().slice(0, 100),
+qty,
+price
+};
+patientData.budgetItems.push(item);
+if (typeof switchTab === 'function') switchTab('budget');
+renderBudgetTable();
+updateTotals();
+if (typeof savePatientData === 'function') savePatientData();
+const sym = (appSettings && appSettings.currencySymbol) || 'S/';
+const total = (qty * price).toFixed(2);
+return { ok: true, message: `Agregué ${qty} ${item.description} a ${sym}${price.toFixed(2)} cada uno al presupuesto. Total de esta línea: ${sym}${total}.` };
+};
+        
         function removeBudgetItem(id) {
             patientData.budgetItems = patientData.budgetItems.filter(item => item.id !== id);
             renderBudgetTable();
