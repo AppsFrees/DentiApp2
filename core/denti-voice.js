@@ -110,6 +110,26 @@ async function execute(raw,skipGemini=false){
   if(window.DentiRadiology&&window.DentiRadiology.focusTooth(radiographTooth[1])){return;}
   speak('Primero abre una radiografía para ampliar una pieza.');return;
  }
+// Agregar ítems directamente al presupuesto por voz: ej. "agregale al presupuesto 5 restauraciones con resina a 50 soles cada uno"
+const budgetCmd=q.match(/(?:agrega(?:le|r)?|anade(?:le|r)?|añade(?:le|r)?|pon(?:le|er)?|incluye|incluir|mete(?:r)?|suma(?:r)?)(?:\s+(?:al|en el|a la|en))?\s+(?:presupuesto|cotizacion)(?:\s+de este paciente)?\s+(.+)$/);
+const budgetCmd2=!budgetCmd && q.match(/(?:agrega(?:le|r)?|anade(?:le|r)?|añade(?:le|r)?|pon(?:le|er)?|incluye|incluir)\s+(.+?)\s+(?:al|en el)\s+(?:presupuesto|cotizacion)/);
+const rawBudget=(budgetCmd&&budgetCmd[1])||(budgetCmd2&&budgetCmd2[1])||'';
+if(rawBudget && typeof window.dentiVoiceAddBudgetItem==='function'){
+ const wordNums={un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,quince:15,veinte:20,veinticinco:25,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90,cien:100,ciento:100};
+ let text=rawBudget.trim();
+ let qty=1;
+ const qm=text.match(/^(\d+|un|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|quince|veinte)\s+(.+)$/);
+ if(qm){qty=Number(qm[1])||wordNums[qm[1]]||1;text=qm[2].trim();}
+ let price=NaN;
+ const pm=text.match(/(?:a|en|por|precio(?: de)?)\s+(?:s\s*\/\s*)?(\d+(?:[.,]\d{1,2})?|cincuenta|sesenta|setenta|ochenta|noventa|cien|veinte|treinta|cuarenta)(?:\s+(?:soles?|dolares?|pesos?))?(?:\s+(?:cada\s+un[oa]|c\/u|por\s+unidad|la\s+unidad))?\s*$/);
+ if(pm){price=Number(String(pm[1]).replace(',','.'))||wordNums[pm[1]];text=text.slice(0,pm.index).trim();}
+ const tm=text.match(/(?:piezas?|dientes?)\s+([\d ,y]+)$/);
+ let toothNumbers='';
+ if(tm){toothNumbers=tm[1].replace(/\s+y\s+/g,',').replace(/\s+/g,',').replace(/,+/g,', ').trim();text=text.slice(0,tm.index).trim();}
+ const res=window.dentiVoiceAddBudgetItem({description:text,qty,price,toothNumbers});
+ speak(res.message);return;
+}
+ 
  // Registro directo por voz del odontograma: una o varias piezas en una sola orden.
  if(/(?:pieza|diente|empieza)\s|\b(?:caries|endodoncia|obturacion|resina|extraido|ausente|corona|pulpotomia|pulpectomia|sellante|remanente radicular|conducto|curacion|restauracion|empaste|calza|exodoncia|bucal|labial|mesial|distal|oclusal|vestibular|palatina|lingual)\b/.test(q) && typeof window.dentiVoicePrepareOdontogramBatch==='function'){
   const prepared=window.dentiVoicePrepareOdontogramBatch(q);
@@ -215,5 +235,11 @@ lastCmd=spoken;lastCmdAt=Date.now();
  try{recognition.start();}catch(e){status.textContent='No se pudo iniciar el micrófono. Comprueba los permisos del navegador.';}
 }
 wrap.querySelector('#denti-voice-mic').addEventListener('click',()=>{if(listening){manualCapture=false;autoWakeEnabled=false;recognition?.stop();status.textContent='Micrófono detenido.';}else{manualCapture=true;autoWakeEnabled=true;start();}});
-window.DentiVoice=Object.freeze({execute,start});
+function autoArmWake(){
+ if(listening||!autoWakeEnabled)return;
+ start();
+}
+setTimeout(autoArmWake,600);
+['pointerdown','keydown'].forEach(ev=>window.addEventListener(ev,()=>{if(!listening&&autoWakeEnabled)autoArmWake();},{once:true,passive:true}));
+ window.DentiVoice=Object.freeze({execute,start});
 })();
