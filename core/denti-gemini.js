@@ -26,11 +26,13 @@ async function interpret(transcript,context={}){
   transcript:String(transcript||'').slice(0,1200),
   alternatives:Array.isArray(context.alternatives)?context.alternatives.slice(0,5):[],
   module:String(context.module||'módulo actual').slice(0,80),
-  availableActions:Array.isArray(context.availableActions)?context.availableActions.slice(0,60):[]
+  availableActions:Array.isArray(context.availableActions)?context.availableActions.slice(0,60):[],
+  tariffs:Array.isArray(context.tariffs)?context.tariffs.slice(0,60):[],
+  hasActivePatient:Boolean(context.hasActivePatient)
  })});
  let data={};try{data=await response.json();}catch(_){}
  if(!response.ok)throw new Error(data.error||'No se pudo conectar con Gemini.');
- return {command:String(data.command||'').trim(),clarification:String(data.clarification||'').trim(),confidence:Number(data.confidence)||0,model:data.model||''};
+ return {command:String(data.command||'').trim(),clarification:String(data.clarification||'').trim(),confidence:Number(data.confidence)||0,actions:Array.isArray(data.actions)?data.actions:[],model:data.model||''};
 }
 function moduleName(){
  const path=location.pathname;
