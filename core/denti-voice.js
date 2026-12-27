@@ -17,7 +17,7 @@ const routes=[
 ];
 const base=()=>{const p=location.pathname;const marker='/apps/';const i=p.indexOf(marker);return i>=0?p.slice(0,i):p.replace(/\/[^/]*$/,'');};
 const go=url=>location.href=(base()+url).replace(/\/+/g,'/');
-let recognition=null,listening=false,autoWakeEnabled=true,restartTimer=null,wakeArmed=false,wakeTimer=null,manualCapture=false;
+let recognition=null,listening=false,autoWakeEnabled=true,restartTimer=null,wakeArmed=false,wakeTimer=null,silenceTimer=null,manualCapture=false;
 let ignoreUntil=0,lastCmd='',lastCmdAt=0;
 const norm=s=>String(s||'').toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9ñ ]/g,' ').replace(/\s+/g,' ').trim();
 function speak(t){status.textContent=t;ignoreUntil=Date.now()+Math.min(5000,Math.max(1800,String(t||'').length*75));if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.onend=()=>{ignoreUntil=Date.now()+600;};u.onerror=()=>{ignoreUntil=Date.now()+400;};speechSynthesis.speak(u);}}
@@ -130,6 +130,10 @@ async function execute(raw,skipGemini=false){
    return routeCommand===key || routeCommand.startsWith(key+' ') ||
      q===key;
  }));
+ if(route && location.pathname.includes('/apps/pacientes/') && route.url.includes('dentiTab=') && typeof window.switchTab==='function'){
+  const tab=new URL(route.url,'https://local').searchParams.get('dentiTab');
+  if(tab){pendingAction=null;window.switchTab(tab);speak('Abriendo '+route.label+'.');return;}
+ }
  if(route){pendingAction=null;speak('Abriendo '+route.label+'.');go(route.url);return;}
  const historyPatient=q.match(/^(?:abre|abrir|muestra|mostrar|entra(?:r)? a|ingresa(?:r)? a|ve a|ir a|ver) (?:la )?historia(?: clinica)?(?: del paciente| de la paciente| de)? (.+)$/);
  const patientMatch=historyPatient||q.match(/^(?:busca(?:r)?|encuentra|localiza|selecciona|ingresa(?:r)? a(?: la ficha(?: clinica)? de)?|abre(?: la)?(?: ficha(?: clinica)?| odontograma| expediente)? de(?:l| la)?(?: paciente)?|entra(?:r)? a(?: la ficha(?: clinica)? de)?|ir al paciente|abre(?: al)? paciente|ver(?: al)? paciente)\s+(?:al\s+)?(?:paciente\s+)?(.+)$/);
@@ -152,7 +156,11 @@ async function execute(raw,skipGemini=false){
  if(sectionIntent){
   const target=norm(sectionIntent[1]);
   const nodes=[...document.querySelectorAll('h1,h2,h3,h4,[data-clinical-nav],button,a,[role=tab]')].filter(visible);
-  const found=nodes.filter(el=>{const t=norm(el.innerText||el.textContent||el.getAttribute('aria-label')||'');return t===target||t.includes(target);});
+  const exact=nodes.filter(el=>norm(el.innerText||el.textContent||el.getAttribute('aria-label')||'')===target);
+  const exactTabs=exact.filter(el=>el.matches('[role=tab],[data-clinical-nav],nav button'));
+  const partial=nodes.filter(el=>norm(el.innerText||el.textContent||el.getAttribute('aria-label')||'').includes(target));
+  const partialTabs=partial.filter(el=>el.matches('[role=tab],[data-clinical-nav],nav button'));
+  const found=exactTabs.length?exactTabs:exact.length?exact:partialTabs.length?partialTabs:partial;
   if(found.length===1){const el=found[0];el.scrollIntoView({behavior:'smooth',block:'center'});if(el.matches('button,a,[role=tab]')){if(/eliminar|borrar|anular|suprimir|delete|remove|destruir/i.test(actionLabel(el))){askConfirmation(el);}else{el.click();speak('Abriendo '+(el.innerText||target)+'.');}}else speak('Mostrando la sección '+(el.innerText||target));return;}
   speak(found.length?'Hay varias secciones con ese nombre. Sé más específico.':'No encontré esa sección en este módulo.');return;
  }
@@ -162,7 +170,11 @@ async function execute(raw,skipGemini=false){
   speak('En este módulo los resultados se actualizan al modificar los datos. No encontré un cálculo manual disponible.');return;
  }
  const target=cleanIntent(q);
- const candidates=[...document.querySelectorAll('button,a,[role=button],[role=tab]')].filter(visible).filter(el=>{const label=actionLabel(el);return label===q||label===target||(target.length>2&&label.includes(target));});
+ const all=[...document.querySelectorAll('button,a,[role=button],[role=tab]')].filter(visible);
+ const exactC=all.filter(el=>{const l=actionLabel(el);return l===q||l===target;});
+ const partialC=all.filter(el=>{const l=actionLabel(el);return target.length>2&&l.includes(target);});
+ const navC=partialC.filter(el=>el.matches('[role=tab],[data-clinical-nav],nav button'));
+ const candidates=exactC.length?exactC:navC.length?navC:partialC;
  if(candidates.length===1){const el=candidates[0];if(/eliminar|borrar|anular|suprimir|delete|remove|destruir/i.test(actionLabel(el))){askConfirmation(el);return;}el.click();speak('Acción ejecutada: '+(el.innerText||el.getAttribute('aria-label')||'comando')+'.');return;}
  if(candidates.length>1){speak('Hay varias acciones con ese nombre. Necesito que indiques cuál módulo o sección.');return;}
  speak('No reconozco esa orden en este módulo. Prueba: abre agenda, abre historia del paciente, abre la sección odontograma, calcula Bolton o indica el nombre exacto de un botón.');
@@ -170,6 +182,7 @@ async function execute(raw,skipGemini=false){
 wrap.querySelector('#denti-voice-send').onclick=()=>execute(input.value);
 input.addEventListener('keydown',e=>{if(e.key==='Enter')execute(input.value);});
 wrap.querySelector('#denti-voice-toggle').addEventListener('contextmenu',e=>e.preventDefault());
+function armSilenceStop(){clearTimeout(silenceTimer);silenceTimer=setTimeout(()=>{wakeArmed=false;manualCapture=false;if(listening)status.textContent='En espera. Di «Denti» para volver a activarme.';},5000);}
 function start(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){speak('El reconocimiento manos libres no está disponible en este navegador. Puedes escribir la orden.');return;}
@@ -178,6 +191,7 @@ function start(){
  recognition.onstart=()=>{listening=true;status.textContent='Escuchando. Puedes decir «Denti» o «Dente» y luego tu orden.';wrap.querySelector('#denti-voice-toggle').classList.add('is-listening');};
  recognition.onresult=e=>{
   for(let i=e.resultIndex;i<e.results.length;i++){
+   if(wakeArmed||manualCapture)armSilenceStop();
    const result=e.results[i];if(!result.isFinal)continue;
    const alternatives=[];for(let a=0;a<result.length;a++)alternatives.push(norm(result[a].transcript));
    const spoken=alternatives.find(x=>x.length>0)||'';
@@ -185,15 +199,15 @@ function start(){
 if(Date.now()<ignoreUntil)continue;
 if(spoken===lastCmd && Date.now()-lastCmdAt<2500)continue;
 lastCmd=spoken;lastCmdAt=Date.now();
-   if(manualCapture){manualCapture=false;input.value=spoken;execute('Denti '+spoken,false);continue;}
+   if(manualCapture){manualCapture=false;clearTimeout(silenceTimer);input.value=spoken;execute('Denti '+spoken,false);continue;}
    const wake=spoken.match(/^(?:oye\s+)?dent[iey](?:\s+(.*))?$/);
    if(wake){
     const command=(wake[1]||'').trim();
     if(command){wakeArmed=false;clearTimeout(wakeTimer);input.value='Denti '+command;execute(input.value);}
-    else{wakeArmed=true;clearTimeout(wakeTimer);wakeTimer=setTimeout(()=>{wakeArmed=false;},10000);status.textContent='Te escucho. Dime la instrucción ahora.';}
+    else{wakeArmed=true;clearTimeout(wakeTimer);wakeTimer=setTimeout(()=>{wakeArmed=false;},5000);status.textContent='Te escucho. Dime tu orden (me detendré tras 5 s en silencio).';}
     continue;
    }
-   if(wakeArmed){wakeArmed=false;clearTimeout(wakeTimer);input.value='Denti '+spoken;execute(input.value);}
+   if(wakeArmed){wakeArmed=false;clearTimeout(wakeTimer);clearTimeout(silenceTimer);input.value='Denti '+spoken;execute(input.value);}
   }
  };
  recognition.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){autoWakeEnabled=false;status.textContent='El navegador bloqueó el micrófono. Permite el acceso para usar el modo manos libres.';}else if(e.error==='audio-capture'){status.textContent='No se detectó ningún micrófono. Conecta o selecciona un micrófono e inténtalo de nuevo.';}else if(e.error==='network'){status.textContent='Error de red en el servicio de voz. Verifica tu conexión e inténtalo de nuevo.';}else if(e.error!=='no-speech'&&e.error!=='aborted'){status.textContent='No pude reconocer el audio. Mantén esta pestaña abierta e inténtalo de nuevo.';}};
