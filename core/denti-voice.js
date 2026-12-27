@@ -213,7 +213,7 @@ function start(){
  recognition.onresult=e=>{
   for(let i=e.resultIndex;i<e.results.length;i++){
    if(wakeArmed||manualCapture)armSilenceStop();
-   const result=e.results[i];if(!result.isFinal)continue;
+   const result=e.results[i];if(!result.isFinal){const interimTxt=norm(result[0]&&result[0].transcript||'');if(interimTxt && Date.now()>=ignoreUntil && /(?:^|\b)(?:oye\s+)?dent[iey](?:s|n)?\b/.test(interimTxt)){if(!wakeArmed){wakeArmed=true;panel.hidden=false;status.textContent='Te escucho… dime tu orden (5 s en silencio).';}armSilenceStop();}continue;}
    const alternatives=[];for(let a=0;a<result.length;a++)alternatives.push(norm(result[a].transcript));
    const spoken=alternatives.find(x=>x.length>0)||'';
    if(!spoken)continue;
@@ -225,14 +225,14 @@ lastCmd=spoken;lastCmdAt=Date.now();lastAlternatives=alternatives;
    if(wake){
     const command=(wake[1]||'').trim();
     if(command){wakeArmed=false;clearTimeout(wakeTimer);input.value='Denti '+command;execute(input.value);}
-    else{wakeArmed=true;clearTimeout(wakeTimer);wakeTimer=setTimeout(()=>{wakeArmed=false;},5000);status.textContent='Te escucho. Dime tu orden (me detendré tras 5 s en silencio).';}
+    else{wakeArmed=true;panel.hidden=false;clearTimeout(wakeTimer);wakeTimer=setTimeout(()=>{wakeArmed=false;},5000);status.textContent='Te escucho. Dime tu orden (me detendré tras 5 s en silencio).';}
     continue;
    }
    if(wakeArmed){wakeArmed=false;clearTimeout(wakeTimer);clearTimeout(silenceTimer);input.value='Denti '+spoken;execute(input.value);}
   }
  };
  recognition.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){autoWakeEnabled=false;status.textContent='El navegador bloqueó el micrófono. Permite el acceso para usar el modo manos libres.';}else if(e.error==='audio-capture'){status.textContent='No se detectó ningún micrófono. Conecta o selecciona un micrófono e inténtalo de nuevo.';}else if(e.error==='network'){status.textContent='Error de red en el servicio de voz. Verifica tu conexión e inténtalo de nuevo.';}else if(e.error!=='no-speech'&&e.error!=='aborted'){status.textContent='No pude reconocer el audio. Mantén esta pestaña abierta e inténtalo de nuevo.';}};
- recognition.onend=()=>{listening=false;wrap.querySelector('#denti-voice-toggle').classList.remove('is-listening');if(autoWakeEnabled)restartTimer=setTimeout(()=>{try{recognition.start();}catch(e){}},350);};
+ recognition.onend=()=>{listening=false;wrap.querySelector('#denti-voice-toggle').classList.remove('is-listening');if(autoWakeEnabled && !document.hidden)restartTimer=setTimeout(()=>{try{recognition.start();}catch(e){}},600);};
  try{recognition.start();}catch(e){status.textContent='No se pudo iniciar el micrófono. Comprueba los permisos del navegador.';}
 }
 wrap.querySelector('#denti-voice-mic').addEventListener('click',()=>{if(listening){manualCapture=false;autoWakeEnabled=false;recognition?.stop();status.textContent='Micrófono detenido.';}else{manualCapture=true;autoWakeEnabled=true;start();}});
