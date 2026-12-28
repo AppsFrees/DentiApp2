@@ -648,14 +648,14 @@
 </div>
 <div class="w-full mb-6">
 <div class="text-center text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Maxilar Superior</div>
-<div class="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-2.5 md:gap-2 items-stretch w-full" id="upperArch">
+<div class="grid grid-cols-[1fr_auto_1fr] gap-1 sm:gap-2 items-stretch w-full" id="upperArch">
 </div>
 </div>
 <div class="w-full border-t border-dashed border-slate-300 my-1 relative">
 <span class="absolute left-1/2 -translate-x-1/2 -top-2 bg-white px-2 text-[9px] text-slate-400 font-bold tracking-widest uppercase">Línea Media</span>
 </div>
 <div class="w-full mt-4">
-<div class="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-2.5 md:gap-2 items-stretch w-full mb-2" id="lowerArch">
+<div class="grid grid-cols-[1fr_auto_1fr] gap-1 sm:gap-2 items-stretch w-full mb-2" id="lowerArch">
 </div>
 <div class="text-center text-[10px] font-bold text-slate-400 uppercase tracking-widest">Maxilar Inferior</div>
 </div>
@@ -2573,17 +2573,14 @@
             const half = Math.floor(uList.length / 2);
             const colsClass = isAdult ? 'grid-cols-8' : 'grid-cols-5';
 
-            const buildQuadrant = (nums, title, side) => {
+            const buildQuadrant = (nums, shortTitle, fullTitle, side) => {
                 const qWrap = document.createElement('div');
-                const borderClass = side === 'right'
-                    ? 'border-r-2 border-dashed border-indigo-300 pr-1.5 md:border-r-0 md:pr-0'
-                    : 'border-l-2 border-dashed border-indigo-300 pl-1.5 md:border-l-0 md:pl-0';
-                qWrap.className = `w-full ${borderClass}`;
+                qWrap.className = 'w-full min-w-0';
                 const label = document.createElement('div');
-                label.className = `text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1 ${side === 'right' ? 'text-right' : 'text-left'}`;
-                label.textContent = title;
+                label.className = `text-[8px] sm:text-[9px] font-bold uppercase tracking-wide text-slate-400 mb-1 truncate ${side === 'right' ? 'text-right' : 'text-left'}`;
+                label.innerHTML = `<span class="sm:hidden">${shortTitle}</span><span class="hidden sm:inline">${fullTitle}</span>`;
                 const row = document.createElement('div');
-                row.className = `grid ${colsClass} gap-0.5 sm:gap-1 items-center w-full`;
+                row.className = `grid ${colsClass} gap-px sm:gap-1 items-center w-full`;
                 nums.forEach(num => row.appendChild(createToothNode(num)));
                 qWrap.appendChild(label);
                 qWrap.appendChild(row);
@@ -2592,17 +2589,17 @@
 
             const buildMidline = () => {
                 const sep = document.createElement('div');
-                sep.className = 'hidden md:block w-px border-r-2 border-dashed border-indigo-300 self-stretch mx-1';
+                sep.className = 'block w-px border-r-2 border-dashed border-indigo-300 self-stretch mx-0.5 sm:mx-1.5';
                 return sep;
             };
 
-            upperArch.appendChild(buildQuadrant(uList.slice(0, half), isAdult ? 'Cuadrante I · Sup. Derecho (18–11)' : 'Cuadrante V · Sup. Derecho (55–51)', 'right'));
+            upperArch.appendChild(buildQuadrant(uList.slice(0, half), isAdult ? 'Sup. Der. (18–11)' : 'Sup. Der. (55–51)', isAdult ? 'Cuadrante I · Sup. Derecho (18–11)' : 'Cuadrante V · Sup. Derecho (55–51)', 'right'));
             upperArch.appendChild(buildMidline());
-            upperArch.appendChild(buildQuadrant(uList.slice(half), isAdult ? 'Cuadrante II · Sup. Izquierdo (21–28)' : 'Cuadrante VI · Sup. Izquierdo (61–65)', 'left'));
+            upperArch.appendChild(buildQuadrant(uList.slice(half), isAdult ? 'Sup. Izq. (21–28)' : 'Sup. Izq. (61–65)', isAdult ? 'Cuadrante II · Sup. Izquierdo (21–28)' : 'Cuadrante VI · Sup. Izquierdo (61–65)', 'left'));
 
-            lowerArch.appendChild(buildQuadrant(lList.slice(0, half), isAdult ? 'Cuadrante IV · Inf. Derecho (48–41)' : 'Cuadrante VIII · Inf. Derecho (85–81)', 'right'));
+            lowerArch.appendChild(buildQuadrant(lList.slice(0, half), isAdult ? 'Inf. Der. (48–41)' : 'Inf. Der. (85–81)', isAdult ? 'Cuadrante IV · Inf. Derecho (48–41)' : 'Cuadrante VIII · Inf. Derecho (85–81)', 'right'));
             lowerArch.appendChild(buildMidline());
-            lowerArch.appendChild(buildQuadrant(lList.slice(half), isAdult ? 'Cuadrante III · Inf. Izquierdo (31–38)' : 'Cuadrante VII · Inf. Izquierdo (71–75)', 'left'));
+            lowerArch.appendChild(buildQuadrant(lList.slice(half), isAdult ? 'Inf. Izq. (31–38)' : 'Inf. Izq. (71–75)', isAdult ? 'Cuadrante III · Inf. Izquierdo (31–38)' : 'Cuadrante VII · Inf. Izquierdo (71–75)', 'left'));
         }
 
         function surfaceFill(record) { return record ? (record.color === 'rojo' ? '#dc2626' : record.color === 'azul' ? '#2563eb' : '#94a3b8') : '#ffffff'; }
@@ -2642,14 +2639,14 @@
 
             const isHealthy = !stateRecord || stateRecord.stateId === 'sano' || stateObj.id === 'sano';
             const boxStyle = isHealthy ? 'bg-transparent border-transparent' : colorConfig.bgClass;
-            const dotHtml = isHealthy ? '' : `<span class="w-2 h-2 rounded-full ${colorConfig.dotClass} mt-1"></span>`;
+            const dotHtml = isHealthy ? '' : `<span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full ${colorConfig.dotClass} mt-0.5 sm:mt-1"></span>`;
 
             const wrap = document.createElement('div');
-            wrap.className = `tooth-box w-full min-w-0 flex flex-col items-center p-0.5 sm:p-1 rounded-lg sm:rounded-xl border transition cursor-pointer ${boxStyle} ${isSelected ? 'ring-2 ring-indigo-600 scale-105 shadow-md' : 'hover:scale-102'}`;
+            wrap.className = `tooth-box w-full min-w-0 flex flex-col items-center p-0 sm:p-1 rounded sm:rounded-xl border transition cursor-pointer ${boxStyle} ${isSelected ? 'ring-1 sm:ring-2 ring-indigo-600 scale-105 shadow-md z-10' : 'hover:scale-102'}`;
             wrap.onclick = () => applyToothState(num, activeStateId);
 
             wrap.innerHTML = `
-                <span class="text-[10px] font-bold text-slate-500 mb-0.5">${num}</span>
+                <span class="text-[7px] sm:text-[10px] leading-none font-bold text-slate-500 mb-0.5">${num}</span>
                 <div class="bg-white border border-slate-300 rounded sm:rounded-lg p-px sm:p-0.5 w-full max-w-[42px] aspect-square flex items-center justify-center">${surfaceGrid.replace('<svg ', '<svg style="width:100%;height:100%;display:block;" ')}</div>
                 ${dotHtml}
             `;
