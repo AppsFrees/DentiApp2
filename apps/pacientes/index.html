@@ -222,7 +222,7 @@
 <i class="fa-solid fa-plus"></i> Nueva Cita
                     </button>
 </div>
-<div id="agendaStatsBar" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3"><div class="bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2 flex items-center justify-between"><span class="text-[11px] font-bold text-indigo-800">Hoy</span><span id="agendaStatToday" class="text-base font-black text-indigo-700">0</span></div><div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 flex items-center justify-between"><span class="text-[11px] font-bold text-emerald-800">Confirmadas</span><span id="agendaStatConfirmed" class="text-base font-black text-emerald-700">0</span></div><div class="bg-blue-50 border border-blue-200 rounded-xl px-3 py-2 flex items-center justify-between"><span class="text-[11px] font-bold text-blue-800">Programadas</span><span id="agendaStatScheduled" class="text-base font-black text-blue-700">0</span></div><div class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 flex items-center justify-between"><span class="text-[11px] font-bold text-amber-800">Sin ficha</span><span id="agendaStatUnreg" class="text-base font-black text-amber-700">0</span></div></div><div id="agendaQuickChips" class="flex gap-1.5 overflow-x-auto pb-1 mb-2.5"><button type="button" data-quick-filter="all" onclick="setAgendaQuickFilter('all')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white shadow-xs cursor-pointer">Todas</button><button type="button" data-quick-filter="today" onclick="setAgendaQuickFilter('today')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 cursor-pointer">Hoy</button><button type="button" data-quick-filter="tomorrow" onclick="setAgendaQuickFilter('tomorrow')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 cursor-pointer">Mañana</button><button type="button" data-quick-filter="pending" onclick="setAgendaQuickFilter('pending')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 cursor-pointer">Pendientes</button><button type="button" data-quick-filter="unregistered" onclick="setAgendaQuickFilter('unregistered')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 cursor-pointer">Sin ficha</button></div><div class="relative mb-3"><i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i><input id="agendaSearchInput" type="search" oninput="renderAppointmentsList()" placeholder="Buscar paciente o teléfono..." class="w-full border border-slate-300 rounded-xl pl-8 pr-3 py-2 text-xs bg-white outline-none focus:border-indigo-400"/></div><div id="agendaCalendarCard" class="mb-5 bg-gradient-to-br from-indigo-50/70 via-white to-teal-50/60 p-4 rounded-2xl border border-indigo-100 shadow-xs space-y-3">
+<div id="agendaStatsBar" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3"><div class="bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2 flex items-center justify-between"><span class="text-[11px] font-bold text-indigo-800">Hoy</span><span id="agendaStatToday" class="text-base font-black text-indigo-700">0</span></div><div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 flex items-center justify-between"><span class="text-[11px] font-bold text-emerald-800">Confirmadas</span><span id="agendaStatConfirmed" class="text-base font-black text-emerald-700">0</span></div><div class="bg-blue-50 border border-blue-200 rounded-xl px-3 py-2 flex items-center justify-between"><span class="text-[11px] font-bold text-blue-800">Programadas</span><span id="agendaStatScheduled" class="text-base font-black text-blue-700">0</span></div><div class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 flex items-center justify-between"><span class="text-[11px] font-bold text-amber-800">Sin ficha</span><span id="agendaStatUnreg" class="text-base font-black text-amber-700">0</span></div></div><div id="agendaQuickChips" class="flex gap-1.5 overflow-x-auto pb-1 mb-2.5"><button type="button" data-quick-filter="all" onclick="setAgendaQuickFilter('all')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white shadow-xs cursor-pointer">Todas</button><button type="button" data-quick-filter="today" onclick="setAgendaQuickFilter('today')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 cursor-pointer">Hoy</button><button type="button" data-quick-filter="tomorrow" onclick="setAgendaQuickFilter('tomorrow')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 cursor-pointer">Mañana</button><button type="button" data-quick-filter="pending" onclick="setAgendaQuickFilter('pending')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 cursor-pointer">Pendientes</button><button type="button" data-quick-filter="unregistered" onclick="setAgendaQuickFilter('unregistered')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 cursor-pointer">Sin ficha</button></div><div class="relative mb-3"><i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i><input id="agendaSearchInput" type="search" oninput="renderAppointmentsList()" placeholder="Buscar paciente o teléfono..." class="w-full border border-slate-300 rounded-xl pl-8 pr-3 py-2 text-xs bg-white outline-none focus:border-indigo-400"/></div><div id="agendaCalendarCard" class="mb-5 bg-gradient-to-br from-indigo-50/70 via-white to-teal-50/60 p-2 sm:p-4 rounded-2xl border border-indigo-100 shadow-xs space-y-3">
   <div class="flex flex-wrap items-center justify-between gap-2">
     <div class="flex items-center gap-1.5">
       <button type="button" onclick="shiftAgendaCalendar(-1)" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50 cursor-pointer">←</button>
@@ -2462,25 +2462,32 @@
             const firstDay = new Date(year, month, 1);
             const firstOffset = (firstDay.getDay() + 6) % 7;
             const daysInMonth = new Date(year, month + 1, 0).getDate();
-            let html = '<div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-500 mb-1">' + dayShort.map(d => '<div>' + d + '</div>').join('') + '</div>';
-            html += '<div class="grid grid-cols-7 gap-1">';
-            for (let i = 0; i < firstOffset; i++) {
-                html += '<div class="min-h-[72px] rounded-lg bg-slate-50/50 border border-transparent"></div>';
-            }
-            for (let day = 1; day <= daysInMonth; day++) {
-                const d = new Date(year, month, day);
+            const totalCells = Math.ceil((firstOffset + daysInMonth) / 7) * 7;
+            const gridStart = new Date(year, month, 1 - firstOffset);
+            const monthDays = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
+            let html = '<div class="grid grid-cols-7 text-center text-[10px] sm:text-xs font-semibold text-slate-500 mb-1">' + monthDays.map((dn, idx) => '<div class="' + (idx === 0 ? 'text-sky-600' : '') + '">' + dn + '</div>').join('') + '</div>';
+            html += '<div class="grid grid-cols-7 border-t border-l border-slate-200 bg-white rounded-lg overflow-hidden">';
+            for (let i = 0; i < totalCells; i++) {
+                const d = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
                 const dk = formatAgendaDateKey(d);
-                const items = byDate[dk] || [];
+                const inMonth = d.getMonth() === month;
                 const isToday = dk === todayKey;
-                html += '<div onclick="openAgendaDay(\'' + dk + '\')" class="min-h-[72px] rounded-lg border p-1 flex flex-col gap-0.5 cursor-pointer transition hover:border-indigo-300 ' + (isToday ? 'bg-indigo-50/80 border-indigo-400 ring-1 ring-indigo-200' : 'bg-white/90 border-slate-200') + '">' +
-                    '<div class="flex items-center justify-between"><span class="text-[10px] font-bold px-1 rounded ' + (isToday ? 'bg-indigo-600 text-white' : 'text-slate-600') + '">' + day + '</span>' + (items.length ? '<span class="text-[9px] font-bold text-indigo-600">' + items.length + '</span>' : '') + '</div>';
-                items.slice(0, 2).forEach(a => {
-                    const st = getAgendaStatusStyle(a.status);
-                    const unregDot = !a.patientId ? '<span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 ml-0.5"></span>' : '';
-                    html += '<button type="button" onclick="event.stopPropagation();showAgendaAppointmentDetail(\'' + escapeAgendaHtml(a.id) + '\')" class="w-full text-left truncate px-1 py-0.5 rounded border text-[9px] font-semibold cursor-pointer ' + st.pill + '">' + escapeAgendaHtml(a.time || '') + ' ' + escapeAgendaHtml(a.name || '') + unregDot + '</button>';
+                const items = byDate[dk] || [];
+                const headerCls = isToday ? 'bg-sky-500 text-white font-bold' : (inMonth ? 'text-slate-800' : 'text-slate-400');
+                html += '<div onclick="openAgendaDay(\'' + dk + '\')" class="min-h-[96px] sm:min-h-[118px] border-r border-b border-slate-200 flex flex-col items-stretch overflow-hidden cursor-pointer">' +
+                    '<div class="text-[11px] sm:text-xs leading-5 font-semibold text-center ' + headerCls + '">' + d.getDate() + '</div>';
+                items.slice(0, 5).forEach(a => {
+                    const s = String(a.status || 'Programada');
+                    let barCls = 'bg-sky-100 text-sky-950 border-sky-500';
+                    if (s === 'Confirmada') barCls = 'bg-emerald-100 text-emerald-950 border-emerald-600';
+                    else if (s === 'Completada') barCls = 'bg-violet-100 text-violet-950 border-violet-500';
+                    else if (s === 'Cancelada') barCls = 'bg-rose-100 text-rose-900 border-rose-500 line-through';
+                    if (!a.patientId) barCls = barCls.replace(/border-(emerald-600|sky-500|violet-500|rose-500)/, 'border-amber-500');
+                    html += '<button type="button" onclick="event.stopPropagation();showAgendaAppointmentDetail(\'' + escapeAgendaHtml(a.id) + '\')" class="block w-full truncate text-left text-[9px] sm:text-[10px] leading-tight px-0.5 py-[2px] font-medium border-l-2 mb-[1px] cursor-pointer ' + barCls + '">' + escapeAgendaHtml(a.name || 'Sin nombre') + '</button>';
                 });
-                if (items.length > 2) {
-                    html += '<div class="text-[9px] font-bold text-indigo-600 px-1">+' + (items.length - 2) + ' más</div>';
+                if (items.length > 5) {
+                    const rest = items.length - 5;
+                    html += '<span class="text-[9px] font-bold text-slate-400 px-1 leading-tight">+' + rest + '</span>';
                 }
                 html += '</div>';
             }
