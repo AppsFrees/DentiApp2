@@ -222,6 +222,29 @@
 <i class="fa-solid fa-plus"></i> Nueva Cita
                     </button>
 </div>
+<div id="agendaCalendarCard" class="mb-5 bg-gradient-to-br from-indigo-50/70 via-white to-teal-50/60 p-4 rounded-2xl border border-indigo-100 shadow-xs space-y-3">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-1.5">
+      <button type="button" onclick="shiftAgendaCalendar(-1)" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50 cursor-pointer">←</button>
+      <button type="button" onclick="resetAgendaCalendarToday()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-indigo-700 text-xs font-bold hover:bg-indigo-50 cursor-pointer">Hoy</button>
+      <button type="button" onclick="shiftAgendaCalendar(1)" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50 cursor-pointer">→</button>
+    </div>
+    <h3 id="agendaCalendarTitle" class="text-sm font-bold text-indigo-900 capitalize">Agenda</h3>
+    <div class="flex bg-white p-1 rounded-xl border border-slate-200 gap-1" id="agendaCalendarModes">
+      <button type="button" data-cal-mode="day" onclick="setAgendaCalendarMode('day')" class="px-3 py-1 rounded-lg text-xs font-bold cursor-pointer">Día</button>
+      <button type="button" data-cal-mode="week" onclick="setAgendaCalendarMode('week')" class="px-3 py-1 rounded-lg text-xs font-bold cursor-pointer">Semana</button>
+      <button type="button" data-cal-mode="month" onclick="setAgendaCalendarMode('month')" class="px-3 py-1 rounded-lg text-xs font-bold cursor-pointer">Mes</button>
+    </div>
+  </div>
+  <div id="agendaCalendarBody" class="min-h-[160px]"></div>
+  <div class="flex flex-wrap gap-2 text-[10px] font-semibold text-slate-600 pt-1 border-t border-slate-200/70">
+    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> Programada</span>
+    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Confirmada</span>
+    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-cyan-500"></span> Completada</span>
+    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Cancelada</span>
+    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Sin ficha</span>
+  </div>
+</div>
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-4">
 <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Filtrar Citas</h3>
@@ -329,13 +352,11 @@
 </button></div>
 <!-- DATOS DE FILIACIÓN -->
 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-<div class="flex justify-between items-center mb-3">
-<h2 class="text-sm font-bold text-slate-700 flex items-center gap-2">
-<i class="fa-solid fa-id-card text-indigo-600"></i> Filiación y Datos Personales
-                        </h2>
-<span class="text-[11px] bg-indigo-50 text-indigo-600 font-semibold px-2 py-0.5 rounded-md" id="patientIdDisplay">HC-2026</span>
-</div>
-<div class="space-y-3 text-xs">
+<button type="button" class="w-full text-sm font-bold text-slate-700 flex justify-between items-center cursor-pointer" onclick="togglePersonalData()">
+<span class="flex items-center gap-2"><i class="fa-solid fa-id-card text-indigo-600"></i> Filiación y Datos Personales</span>
+<span class="flex items-center gap-2"><span class="text-[11px] bg-indigo-50 text-indigo-600 font-semibold px-2 py-0.5 rounded-md" id="patientIdDisplay">HC-2026</span><i class="fa-solid fa-chevron-down text-slate-400 transition-transform" id="personalDataChevron"></i></span>
+</button>
+<div class="hidden mt-3 pt-3 border-t border-slate-100 space-y-3 text-xs" id="personalDataContainer">
 <div>
 <label class="block font-medium text-slate-500 mb-1">Nombre Completo del Paciente</label>
 <input class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 outline-none transition" id="inputPatientName" placeholder="Nombre completo..." type="text"/>
@@ -360,29 +381,9 @@
 <input class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-indigo-500 outline-none" id="inputPatientPhone" placeholder="+51 / Teléfono" type="text"/>
 </div>
 </div>
-<div class="grid grid-cols-2 gap-2">
-<div>
-<label class="block font-medium text-slate-500 mb-1">Estado Civil / Nac.</label>
-<input class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-indigo-500 outline-none" id="inputPatientCivic" placeholder="Soltero/a, Nac." type="text"/>
-</div>
-<div>
-<label class="block font-medium text-slate-500 mb-1">Obra Social / Prepaga</label>
-<input class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-indigo-500 outline-none" id="inputPatientInsurance" placeholder="O.S. / Seguro" type="text"/>
-</div>
-</div>
 <div>
 <label class="block font-medium text-slate-500 mb-1">Domicilio (Calle, N°, Barrio, Loc.)</label>
 <input class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-indigo-500 outline-none" id="inputPatientAddress" placeholder="Dirección completa..." type="text"/>
-</div>
-<div class="grid grid-cols-2 gap-2">
-<div>
-<label class="block font-medium text-slate-500 mb-1">N° Afiliado / Titular</label>
-<input class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-indigo-500 outline-none" id="inputPatientAfil" placeholder="N° Afiliado" type="text"/>
-</div>
-<div>
-<label class="block font-medium text-slate-500 mb-1">Ocupación / Profesión</label>
-<input class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-indigo-500 outline-none" id="inputPatientJob" placeholder="Profesión u oficio" type="text"/>
-</div>
 </div>
 </div>
 </div>
@@ -671,8 +672,8 @@
 <button class="bg-slate-800 hover:bg-slate-900 text-white text-xs px-3.5 py-1.5 rounded-lg font-semibold transition cursor-pointer" onclick="saveToothNote()">Guardar Nota</button>
 </div></div>
 <div class="no-print bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-<h3 class="text-xs font-bold mb-2">Superficies de la pieza seleccionada</h3><p class="text-[11px] text-slate-500 mb-3">Selecciona una cara para aplicar el hallazgo activo.</p>
-<div class="flex flex-col items-center gap-2" id="toothSurfaceControls"><div class="w-44 h-44 flex items-center justify-center" aria-label="Diagrama clínico de cinco superficies dentales"><svg class="tooth-surface-diagram" width="176" height="176" viewBox="0 0 100 100" role="group" aria-label="Cinco superficies dentales"><polygon data-tooth-surface="vestibular" points="10,10 90,10 70,30 30,30" fill="#fff" stroke="#475569" stroke-width="2" onclick="setToothSurface('vestibular')" role="button" tabindex="0"><title>Vestibular</title></polygon><polygon data-tooth-surface="distal" points="90,10 90,90 70,70 70,30" fill="#fff" stroke="#475569" stroke-width="2" onclick="setToothSurface('distal')" role="button" tabindex="0"><title>Distal</title></polygon><polygon data-tooth-surface="palatina" points="30,70 70,70 90,90 10,90" fill="#fff" stroke="#475569" stroke-width="2" onclick="setToothSurface('palatina')" role="button" tabindex="0"><title>Palatina / lingual</title></polygon><polygon data-tooth-surface="mesial" points="10,10 30,30 30,70 10,90" fill="#fff" stroke="#475569" stroke-width="2" onclick="setToothSurface('mesial')" role="button" tabindex="0"><title>Mesial</title></polygon><polygon data-tooth-surface="oclusal" points="30,30 70,30 70,70 30,70" fill="#fff" stroke="#475569" stroke-width="2" onclick="setToothSurface('oclusal')" role="button" tabindex="0"><title>Oclusal / incisal</title></polygon></svg></div><div class="grid grid-cols-2 gap-x-4 gap-y-1 text-[11px] text-slate-600"><span>Vestibular</span><span>Palatina / lingual</span><span>Mesial</span><span>Distal</span><span class="col-span-2 text-center font-semibold">Oclusal / incisal</span></div><p class="text-[10px] text-slate-500">Toca directamente cada cara. Azul: buen estado · Rojo: patológico / mal estado.</p></div><p id="toothSurfaceStatus" class="text-[11px] text-slate-500 mt-2 text-center">Selecciona una superficie.</p></div>
+<button type="button" class="w-full text-xs font-bold text-slate-700 flex justify-between items-center cursor-pointer" onclick="toggleToothSurfaceBox()"><span class="flex items-center gap-2"><i class="fa-solid fa-draw-polygon text-indigo-600"></i> Superficies de la pieza seleccionada</span><i class="fa-solid fa-chevron-down text-slate-400 transition-transform" id="toothSurfaceChevron"></i></button><div class="hidden mt-3 pt-3 border-t border-slate-100" id="toothSurfaceBody"><p class="text-[11px] text-slate-500 mb-3">Selecciona una cara para aplicar el hallazgo activo.</p>
+<div class="flex flex-col items-center gap-2" id="toothSurfaceControls"><div class="w-44 h-44 flex items-center justify-center" aria-label="Diagrama clínico de cinco superficies dentales"><svg class="tooth-surface-diagram" width="176" height="176" viewBox="0 0 100 100" role="group" aria-label="Cinco superficies dentales"><polygon data-tooth-surface="vestibular" points="10,10 90,10 70,30 30,30" fill="#fff" stroke="#475569" stroke-width="2" onclick="setToothSurface('vestibular')" role="button" tabindex="0"><title>Vestibular</title></polygon><polygon data-tooth-surface="distal" points="90,10 90,90 70,70 70,30" fill="#fff" stroke="#475569" stroke-width="2" onclick="setToothSurface('distal')" role="button" tabindex="0"><title>Distal</title></polygon><polygon data-tooth-surface="palatina" points="30,70 70,70 90,90 10,90" fill="#fff" stroke="#475569" stroke-width="2" onclick="setToothSurface('palatina')" role="button" tabindex="0"><title>Palatina / lingual</title></polygon><polygon data-tooth-surface="mesial" points="10,10 30,30 30,70 10,90" fill="#fff" stroke="#475569" stroke-width="2" onclick="setToothSurface('mesial')" role="button" tabindex="0"><title>Mesial</title></polygon><polygon data-tooth-surface="oclusal" points="30,30 70,30 70,70 30,70" fill="#fff" stroke="#475569" stroke-width="2" onclick="setToothSurface('oclusal')" role="button" tabindex="0"><title>Oclusal / incisal</title></polygon></svg></div><div class="grid grid-cols-2 gap-x-4 gap-y-1 text-[11px] text-slate-600"><span>Vestibular</span><span>Palatina / lingual</span><span>Mesial</span><span>Distal</span><span class="col-span-2 text-center font-semibold">Oclusal / incisal</span></div><p class="text-[10px] text-slate-500">Toca directamente cada cara. Azul: buen estado · Rojo: patológico / mal estado.</p></div><p id="toothSurfaceStatus" class="text-[11px] text-slate-500 mt-2 text-center">Selecciona una superficie.</p></div></div>
 <!-- HALLAZGOS DEL ODONTOGRAMA -->
 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
 <div class="flex justify-between items-center mb-3">
@@ -796,9 +797,9 @@
 <div class="space-y-3 text-xs">
 <div>
 <label class="block font-medium text-slate-600 mb-1">Nombre del Paciente</label>
-<select id="appModalPatientId" onchange="fillAppointmentPatient()" class="w-full border border-slate-300 rounded-lg p-2 font-medium bg-white outline-none mb-2"><option value="">Selecciona un paciente registrado</option></select>
+<select id="appModalPatientId" onchange="fillAppointmentPatient()" class="w-full border border-slate-300 rounded-lg p-2 font-medium bg-white outline-none mb-2"><option value="">Paciente sin ficha registrada (ingreso manual)</option></select>
 <input class="w-full border border-slate-300 rounded-lg p-2 font-medium outline-none" id="appModalPatientName" placeholder="Nombre completo..." type="text"/>
-<p class="text-[10px] text-slate-400 mt-1">La cita quedará vinculada a la historia clínica seleccionada.</p>
+<p class="text-[10px] text-slate-400 mt-1">Opcional: selecciona un paciente registrado o escribe el nombre manualmente si aún no tiene ficha clínica.</p>
 </div>
 <div class="grid grid-cols-2 gap-2">
 <div>
@@ -1890,7 +1891,7 @@
 
         async function openNewAppointmentModal() {
             const select = document.getElementById('appModalPatientId');
-            select.innerHTML = '<option value="">Selecciona un paciente registrado</option>';
+            select.innerHTML = '<option value="">Paciente sin ficha registrada (ingreso manual)</option>';
             try {
                 if (window.DentiDB) {
                     const patients = await DentiDB.getAll('patients');
@@ -1926,19 +1927,19 @@
             const time = document.getElementById('appModalTime').value;
             const reason = document.getElementById('appModalReason').value.trim();
             const status = document.getElementById('appModalStatus').value;
-            if (!patientId || !name || !date) { showAlert("Datos requeridos", "Selecciona un paciente registrado y completa la fecha."); return; }
+            if (!name || !date) { showAlert("Datos requeridos", "Ingresa el nombre del paciente y la fecha de la cita."); return; }
             const id = 'app_' + Date.now();
-            const appointment = { id, patientId:String(patientId), name, phone, date, time, reason, status };
+            const appointment = { id, patientId: patientId ? String(patientId) : '', unregistered: !patientId, name, phone, date, time, reason, status };
             try {
                 if (!window.DentiDB) throw new Error('La base compartida no está disponible.');
                 await DentiDB.put('appointments', appointment);
-                await DentiDB.log('create', 'appointment', id, { patientId: String(patientId), date, time, status });
-                const list = getAppointmentsList().filter(a => !String(a.id).startsWith('app_') || a.patientId);
+                await DentiDB.log('create', 'appointment', id, { patientId: patientId ? String(patientId) : '', unregistered: !patientId, date, time, status });
+                const list = getAppointmentsList();
                 list.push(appointment);
                 saveAppointmentsList(list);
                 closeNewAppointmentModal();
                 renderAppointmentsList();
-                showAlert("Cita registrada", "La cita quedó vinculada a la historia clínica del paciente.");
+                showAlert("Cita registrada", patientId ? "La cita quedó vinculada a la historia clínica del paciente." : "La cita quedó agendada sin ficha clínica registrada.");
             } catch(error) { showAlert("No se pudo guardar", error.message || "Error al registrar la cita."); }
         }
 
@@ -1966,6 +1967,7 @@
 
             if (filtered.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400 italic">No hay citas programadas con los filtros seleccionados.</td></tr>`;
+                renderAgendaCalendar(list);
                 return;
             }
 
@@ -2004,6 +2006,7 @@
                 `;
                 tbody.appendChild(tr);
             });
+            renderAgendaCalendar(list);
         }
 
         function resetAgendaFilters() {
@@ -2106,11 +2109,11 @@
             document.getElementById('inputPatientDOB').value = patientData.dob || '';
             document.getElementById('inputPatientPhone').value = patientData.phone || '';
             document.getElementById('inputPatientDni').value = patientData.dni || '';
-            document.getElementById('inputPatientCivic').value = patientData.civic || '';
+            if (document.getElementById('inputPatientCivic')) document.getElementById('inputPatientCivic').value = patientData.civic || '';
             document.getElementById('inputPatientAddress').value = patientData.address || '';
-            document.getElementById('inputPatientInsurance').value = patientData.insurance || '';
-            document.getElementById('inputPatientAfil').value = patientData.afil || '';
-            document.getElementById('inputPatientJob').value = patientData.job || '';
+            if (document.getElementById('inputPatientInsurance')) document.getElementById('inputPatientInsurance').value = patientData.insurance || '';
+            if (document.getElementById('inputPatientAfil')) document.getElementById('inputPatientAfil').value = patientData.afil || '';
+            if (document.getElementById('inputPatientJob')) document.getElementById('inputPatientJob').value = patientData.job || '';
 
             document.getElementById('inputDiscountVal').value = patientData.discountVal || 0;
             document.getElementById('selectDiscountType').value = patientData.discountType || 'fixed';
@@ -2217,11 +2220,11 @@
             patientData.dob = document.getElementById('inputPatientDOB').value;
             patientData.phone = document.getElementById('inputPatientPhone').value;
             patientData.dni = document.getElementById('inputPatientDni').value;
-            patientData.civic = document.getElementById('inputPatientCivic').value;
+            if (document.getElementById('inputPatientCivic')) patientData.civic = document.getElementById('inputPatientCivic').value;
             patientData.address = document.getElementById('inputPatientAddress').value;
-            patientData.insurance = document.getElementById('inputPatientInsurance').value;
-            patientData.afil = document.getElementById('inputPatientAfil').value;
-            patientData.job = document.getElementById('inputPatientJob').value;
+            if (document.getElementById('inputPatientInsurance')) patientData.insurance = document.getElementById('inputPatientInsurance').value;
+            if (document.getElementById('inputPatientAfil')) patientData.afil = document.getElementById('inputPatientAfil').value;
+            if (document.getElementById('inputPatientJob')) patientData.job = document.getElementById('inputPatientJob').value;
 
             patientData.anamnesis = {
                 fatherAlive: document.getElementById('checkFatherAlive').checked,
@@ -2290,6 +2293,199 @@
                 hygieneStatus: document.getElementById('selectHygieneStatus').value,
                 presumptiveDiagnosis: document.getElementById('inputPresumptiveDiagnosis').value
             };
+        }
+
+        function togglePersonalData() {
+            const container = document.getElementById('personalDataContainer');
+            const chevron = document.getElementById('personalDataChevron');
+            if (container) container.classList.toggle('hidden');
+            if (chevron) chevron.classList.toggle('rotate-180');
+        }
+
+        function toggleToothSurfaceBox() {
+            const container = document.getElementById('toothSurfaceBody');
+            const chevron = document.getElementById('toothSurfaceChevron');
+            if (container) container.classList.toggle('hidden');
+            if (chevron) chevron.classList.toggle('rotate-180');
+        }
+
+        let agendaCalendarMode = 'month';
+        let agendaCalendarAnchor = new Date();
+        let agendaCalendarLastList = [];
+        const agendaCalendarById = {};
+
+        function formatAgendaDateKey(d) {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return y + '-' + m + '-' + day;
+        }
+
+        function escapeAgendaHtml(str) {
+            return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function showAgendaAppointmentDetail(id) {
+            const a = agendaCalendarById[String(id)];
+            if (!a) return;
+            const ficha = a.patientId ? ('Ficha vinculada (' + a.patientId + ')') : 'Sin ficha clínica registrada';
+            const msg = 'Paciente: ' + (a.name || '-') + '\nFecha: ' + (a.date || '-') + '\nHora: ' + (a.time || '-') + ' hs\nTeléfono: ' + (a.phone || 'Sin teléfono') + '\nMotivo: ' + (a.reason || 'Consulta General') + '\nEstado: ' + (a.status || 'Programada') + '\n' + ficha;
+            showAlert('Detalle de la Cita', msg);
+        }
+
+        function setAgendaCalendarMode(mode) {
+            if (mode !== 'day' && mode !== 'week' && mode !== 'month') return;
+            agendaCalendarMode = mode;
+            renderAgendaCalendar(agendaCalendarLastList);
+        }
+
+        function shiftAgendaCalendar(step) {
+            const d = new Date(agendaCalendarAnchor.getTime());
+            if (agendaCalendarMode === 'day') d.setDate(d.getDate() + step);
+            else if (agendaCalendarMode === 'week') d.setDate(d.getDate() + step * 7);
+            else d.setMonth(d.getMonth() + step);
+            agendaCalendarAnchor = d;
+            renderAgendaCalendar(agendaCalendarLastList);
+        }
+
+        function resetAgendaCalendarToday() {
+            agendaCalendarAnchor = new Date();
+            renderAgendaCalendar(agendaCalendarLastList);
+        }
+
+        function openAgendaDay(dateStr) {
+            if (!dateStr) return;
+            const parts = String(dateStr).split('-').map(Number);
+            if (parts.length === 3 && !isNaN(parts[0]) && !isNaN(parts[1]) && !isNaN(parts[2])) {
+                agendaCalendarAnchor = new Date(parts[0], parts[1] - 1, parts[2]);
+            }
+            agendaCalendarMode = 'day';
+            renderAgendaCalendar(agendaCalendarLastList);
+        }
+
+        function getAgendaStatusStyle(status) {
+            if (status === 'Confirmada') return { pill: 'bg-emerald-100 text-emerald-800 border-emerald-200 hover:bg-emerald-200/70', dot: 'bg-emerald-500' };
+            if (status === 'Completada') return { pill: 'bg-cyan-100 text-cyan-800 border-cyan-200 hover:bg-cyan-200/70', dot: 'bg-cyan-500' };
+            if (status === 'Cancelada') return { pill: 'bg-rose-100 text-rose-800 border-rose-200 hover:bg-rose-200/70', dot: 'bg-rose-500' };
+            return { pill: 'bg-indigo-100 text-indigo-800 border-indigo-200 hover:bg-indigo-200/70', dot: 'bg-indigo-500' };
+        }
+
+        function renderAgendaCalendar(appointments) {
+            const body = document.getElementById('agendaCalendarBody');
+            const titleEl = document.getElementById('agendaCalendarTitle');
+            const modesWrap = document.getElementById('agendaCalendarModes');
+            if (!body || !titleEl) return;
+
+            const list = Array.isArray(appointments) ? appointments : (Array.isArray(agendaCalendarLastList) ? agendaCalendarLastList : []);
+            agendaCalendarLastList = list;
+            Object.keys(agendaCalendarById).forEach(k => delete agendaCalendarById[k]);
+            const byDate = {};
+            list.forEach(a => {
+                if (!a || !a.date) return;
+                agendaCalendarById[String(a.id)] = a;
+                if (!byDate[a.date]) byDate[a.date] = [];
+                byDate[a.date].push(a);
+            });
+            Object.keys(byDate).forEach(k => byDate[k].sort((a, b) => String(a.time || '').localeCompare(String(b.time || ''))));
+
+            if (modesWrap) {
+                modesWrap.querySelectorAll('[data-cal-mode]').forEach(btn => {
+                    const active = btn.getAttribute('data-cal-mode') === agendaCalendarMode;
+                    btn.className = active
+                        ? 'px-3 py-1 rounded-lg text-xs font-bold cursor-pointer bg-indigo-600 text-white shadow-xs'
+                        : 'px-3 py-1 rounded-lg text-xs font-bold cursor-pointer text-slate-600 hover:bg-slate-100';
+                });
+            }
+
+            const todayKey = formatAgendaDateKey(new Date());
+            const anchor = new Date(agendaCalendarAnchor.getFullYear(), agendaCalendarAnchor.getMonth(), agendaCalendarAnchor.getDate());
+            const monthNames = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+            const dayShort = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+
+            if (agendaCalendarMode === 'day') {
+                const dk = formatAgendaDateKey(anchor);
+                titleEl.textContent = anchor.getDate() + ' de ' + monthNames[anchor.getMonth()] + ' de ' + anchor.getFullYear();
+                const items = byDate[dk] || [];
+                if (items.length === 0) {
+                    body.innerHTML = '<div class="py-10 text-center text-xs text-slate-400 italic bg-white/70 rounded-xl border border-dashed border-slate-200">No hay citas agendadas para este día.</div>';
+                    return;
+                }
+                body.innerHTML = '<div class="space-y-2">' + items.map(a => {
+                    const st = getAgendaStatusStyle(a.status);
+                    const unregBadge = !a.patientId ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-200/80 text-amber-900 text-[9px] font-bold">Sin ficha</span>' : '';
+                    return '<button type="button" onclick="showAgendaAppointmentDetail(\'' + escapeAgendaHtml(a.id) + '\')" class="w-full text-left p-2.5 rounded-xl border transition cursor-pointer flex items-center justify-between gap-2 ' + st.pill + '">' +
+                        '<div class="flex items-center gap-2 min-w-0">' +
+                        '<span class="w-2.5 h-2.5 rounded-full shrink-0 ' + st.dot + '"></span>' +
+                        '<div class="min-w-0"><div class="text-xs font-bold truncate">' + escapeAgendaHtml(a.time || '--:--') + ' · ' + escapeAgendaHtml(a.name || 'Paciente') + unregBadge + '</div>' +
+                        '<div class="text-[11px] opacity-80 truncate">' + escapeAgendaHtml(a.reason || 'Consulta General') + (a.phone ? ' · ' + escapeAgendaHtml(a.phone) : '') + '</div></div></div>' +
+                        '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/70 shrink-0">' + escapeAgendaHtml(a.status || 'Programada') + '</span></button>';
+                }).join('') + '</div>';
+                return;
+            }
+
+            if (agendaCalendarMode === 'week') {
+                const dow = (anchor.getDay() + 6) % 7;
+                const start = new Date(anchor.getTime());
+                start.setDate(anchor.getDate() - dow);
+                const end = new Date(start.getTime());
+                end.setDate(start.getDate() + 6);
+                titleEl.textContent = start.getDate() + ' ' + monthNames[start.getMonth()].slice(0, 3) + ' – ' + end.getDate() + ' ' + monthNames[end.getMonth()].slice(0, 3) + ' ' + end.getFullYear();
+                let html = '<div class="grid grid-cols-1 sm:grid-cols-7 gap-2">';
+                for (let i = 0; i < 7; i++) {
+                    const d = new Date(start.getTime());
+                    d.setDate(start.getDate() + i);
+                    const dk = formatAgendaDateKey(d);
+                    const items = byDate[dk] || [];
+                    const isToday = dk === todayKey;
+                    html += '<div class="rounded-xl border p-2 min-h-[120px] flex flex-col gap-1 ' + (isToday ? 'bg-indigo-50/70 border-indigo-300 ring-1 ring-indigo-200' : 'bg-white/80 border-slate-200') + '">' +
+                        '<button type="button" onclick="openAgendaDay(\'' + dk + '\')" class="flex items-center justify-between text-[11px] font-bold cursor-pointer hover:text-indigo-700 ' + (isToday ? 'text-indigo-700' : 'text-slate-600') + '"><span>' + dayShort[i] + '</span><span class="px-1.5 py-0.5 rounded-md ' + (isToday ? 'bg-indigo-600 text-white' : 'bg-slate-100') + '">' + d.getDate() + '</span></button>';
+                    if (items.length === 0) {
+                        html += '<div class="text-[10px] text-slate-300 italic mt-2 text-center">Libre</div>';
+                    } else {
+                        items.forEach(a => {
+                            const st = getAgendaStatusStyle(a.status);
+                            const unregBadge = !a.patientId ? ' <span class="px-1 rounded bg-amber-200 text-amber-900 text-[9px] font-bold">Sin ficha</span>' : '';
+                            html += '<button type="button" onclick="showAgendaAppointmentDetail(\'' + escapeAgendaHtml(a.id) + '\')" class="w-full text-left px-1.5 py-1 rounded-lg border text-[10px] font-semibold cursor-pointer leading-tight ' + st.pill + '"><span class="font-bold">' + escapeAgendaHtml(a.time || '') + '</span> ' + escapeAgendaHtml(a.name || 'Paciente') + unregBadge + '</button>';
+                        });
+                    }
+                    html += '</div>';
+                }
+                html += '</div>';
+                body.innerHTML = html;
+                return;
+            }
+
+            // Month view
+            const year = anchor.getFullYear();
+            const month = anchor.getMonth();
+            titleEl.textContent = monthNames[month] + ' ' + year;
+            const firstDay = new Date(year, month, 1);
+            const firstOffset = (firstDay.getDay() + 6) % 7;
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            let html = '<div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-500 mb-1">' + dayShort.map(d => '<div>' + d + '</div>').join('') + '</div>';
+            html += '<div class="grid grid-cols-7 gap-1">';
+            for (let i = 0; i < firstOffset; i++) {
+                html += '<div class="min-h-[72px] rounded-lg bg-slate-50/50 border border-transparent"></div>';
+            }
+            for (let day = 1; day <= daysInMonth; day++) {
+                const d = new Date(year, month, day);
+                const dk = formatAgendaDateKey(d);
+                const items = byDate[dk] || [];
+                const isToday = dk === todayKey;
+                html += '<div onclick="openAgendaDay(\'' + dk + '\')" class="min-h-[72px] rounded-lg border p-1 flex flex-col gap-0.5 cursor-pointer transition hover:border-indigo-300 ' + (isToday ? 'bg-indigo-50/80 border-indigo-400 ring-1 ring-indigo-200' : 'bg-white/90 border-slate-200') + '">' +
+                    '<div class="flex items-center justify-between"><span class="text-[10px] font-bold px-1 rounded ' + (isToday ? 'bg-indigo-600 text-white' : 'text-slate-600') + '">' + day + '</span>' + (items.length ? '<span class="text-[9px] font-bold text-indigo-600">' + items.length + '</span>' : '') + '</div>';
+                items.slice(0, 2).forEach(a => {
+                    const st = getAgendaStatusStyle(a.status);
+                    const unregDot = !a.patientId ? '<span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 ml-0.5"></span>' : '';
+                    html += '<button type="button" onclick="event.stopPropagation();showAgendaAppointmentDetail(\'' + escapeAgendaHtml(a.id) + '\')" class="w-full text-left truncate px-1 py-0.5 rounded border text-[9px] font-semibold cursor-pointer ' + st.pill + '">' + escapeAgendaHtml(a.time || '') + ' ' + escapeAgendaHtml(a.name || '') + unregDot + '</button>';
+                });
+                if (items.length > 2) {
+                    html += '<div class="text-[9px] font-bold text-indigo-600 px-1">+' + (items.length - 2) + ' más</div>';
+                }
+                html += '</div>';
+            }
+            html += '</div>';
+            body.innerHTML = html;
         }
 
         function toggleAnamnesis() {
