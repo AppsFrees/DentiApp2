@@ -28,5 +28,28 @@
       "type": "image/svg+xml",
       "purpose": "any"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Nueva cita",
+      "short_name": "Nueva cita",
+      "description": "Agendar una nueva cita rápidamente",
+      "url": "./apps/pacientes/index.html?dentiTab=agenda&quickAppointment=1",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Agenda de hoy",
+      "short_name": "Agenda",
+      "description": "Ver las citas programadas en la agenda",
+      "url": "./apps/pacientes/index.html?dentiTab=agenda",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Pacientes",
+      "short_name": "Pacientes",
+      "description": "Abrir el directorio de pacientes",
+      "url": "./apps/pacientes/index.html?dentiTab=patients",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
   ]
 }
