@@ -648,14 +648,14 @@
 </div>
 <div class="w-full mb-6">
 <div class="text-center text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Maxilar Superior</div>
-<div class="flex justify-center items-center gap-1 sm:gap-1.5 flex-wrap" id="upperArch">
+<div class="flex flex-nowrap justify-start sm:justify-center items-center gap-1 sm:gap-1.5 overflow-x-auto pb-2 px-1 w-full" id="upperArch">
 </div>
 </div>
 <div class="w-full border-t border-dashed border-slate-300 my-1 relative">
 <span class="absolute left-1/2 -translate-x-1/2 -top-2 bg-white px-2 text-[9px] text-slate-400 font-bold tracking-widest uppercase">Línea Media</span>
 </div>
 <div class="w-full mt-4">
-<div class="flex justify-center items-center gap-1 sm:gap-1.5 flex-wrap mb-2" id="lowerArch">
+<div class="flex flex-nowrap justify-start sm:justify-center items-center gap-1 sm:gap-1.5 overflow-x-auto pb-2 px-1 w-full mb-2" id="lowerArch">
 </div>
 <div class="text-center text-[10px] font-bold text-slate-400 uppercase tracking-widest">Maxilar Inferior</div>
 </div>
@@ -2574,7 +2574,7 @@
                 upperArch.appendChild(createToothNode(num));
                 if (idx === Math.floor(uList.length / 2) - 1) {
                     const sep = document.createElement('div');
-                    sep.className = 'w-px h-10 bg-indigo-200 mx-1 border-r border-dashed border-indigo-400';
+                    sep.className = 'w-px h-10 bg-indigo-200 mx-1 border-r border-dashed border-indigo-400 shrink-0';
                     upperArch.appendChild(sep);
                 }
             });
@@ -2583,7 +2583,7 @@
                 lowerArch.appendChild(createToothNode(num));
                 if (idx === Math.floor(lList.length / 2) - 1) {
                     const sep = document.createElement('div');
-                    sep.className = 'w-px h-10 bg-indigo-200 mx-1 border-r border-dashed border-indigo-400';
+                    sep.className = 'w-px h-10 bg-indigo-200 mx-1 border-r border-dashed border-indigo-400 shrink-0';
                     lowerArch.appendChild(sep);
                 }
             });
@@ -2624,14 +2624,18 @@
             const surfaceRecords = patientData.toothSurfaces?.[num] || {};
             const surfaceGrid = surfaceDiagram(surfaceRecords, 40, false, num);
 
+            const isHealthy = !stateRecord || stateRecord.stateId === 'sano' || stateObj.id === 'sano';
+            const boxStyle = isHealthy ? 'bg-transparent border-transparent' : colorConfig.bgClass;
+            const dotHtml = isHealthy ? '' : `<span class="w-2 h-2 rounded-full ${colorConfig.dotClass} mt-1"></span>`;
+
             const wrap = document.createElement('div');
-            wrap.className = `tooth-box flex flex-col items-center p-1 rounded-xl border transition cursor-pointer ${colorConfig.bgClass} ${isSelected ? 'ring-2 ring-indigo-600 scale-105 shadow-md' : 'hover:scale-102'}`;
+            wrap.className = `tooth-box shrink-0 flex flex-col items-center p-1 rounded-xl border transition cursor-pointer ${boxStyle} ${isSelected ? 'ring-2 ring-indigo-600 scale-105 shadow-md' : 'hover:scale-102'}`;
             wrap.onclick = () => applyToothState(num, activeStateId);
 
             wrap.innerHTML = `
                 <span class="text-[10px] font-bold text-slate-500 mb-0.5">${num}</span>
                 <div class="bg-white border border-slate-300 rounded-lg p-0.5">${surfaceGrid}</div>
-                <span class="w-2 h-2 rounded-full ${colorConfig.dotClass} mt-1"></span>
+                ${dotHtml}
             `;
 
             return wrap;
@@ -2674,8 +2678,23 @@
             const container = document.getElementById('toothSurfaceControls'); if (!container) return;
             const labels = {mesial:'Mesial',distal:'Distal',oclusal:'Oclusal / incisal',vestibular:'Vestibular',palatina:'Palatina / lingual'};
             const records = patientData.toothSurfaces?.[selectedToothNum] || {};
+            const quadrant = Math.floor(Number(selectedToothNum) / 10);
+            const lower = quadrant === 3 || quadrant === 4 || quadrant === 7 || quadrant === 8;
+            const mesialRight = quadrant === 1 || quadrant === 4 || quadrant === 5 || quadrant === 8;
+            const mirrorY = points => points.split(' ').map(pair => {
+                const [x,y] = pair.split(',').map(Number);
+                return x + ',' + (lower ? 100-y : y);
+            }).join(' ');
+            const geometry = {
+                vestibular: '10,10 90,10 70,30 30,30',
+                palatina: '30,70 70,70 90,90 10,90',
+                mesial: mesialRight ? '90,10 70,30 70,70 90,90' : '10,10 30,30 30,70 10,90',
+                distal: mesialRight ? '10,10 30,30 30,70 10,90' : '90,10 70,30 70,70 90,90',
+                oclusal: '30,30 70,30 70,70 30,70'
+            };
             container.querySelectorAll('[data-tooth-surface]').forEach(shape => {
                 const face = shape.dataset.toothSurface, record = records[face];
+                if (geometry[face]) shape.setAttribute('points', mirrorY(geometry[face]));
                 shape.setAttribute('fill', surfaceFill(record));
                 shape.setAttribute('aria-label', labels[face]+(record?' · '+record.name:' · sin registro'));
                 const title = shape.querySelector('title'); if (title) title.textContent = labels[face]+(record?' · '+record.name:'');
