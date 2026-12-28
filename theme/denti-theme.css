@@ -347,8 +347,8 @@ button,a,input,select,textarea{font:inherit}button,a{-webkit-tap-highlight-color
 img,svg,canvas{max-width:100%}
 .dn-mobile-dock,.dn-mobile-sheet,.dn-mobile-backdrop{display:none}
 @media(max-width:760px){
- html,body{min-height:100%;overscroll-behavior-y:contain}body{padding-bottom:calc(76px + var(--dn-safe-bottom))!important}
- main{min-width:0;max-width:100%;padding-left:14px!important;padding-right:14px!important}
+ html,body{min-height:100%;overscroll-behavior-y:contain;scroll-padding-bottom:calc(140px + var(--dn-safe-bottom))}body{padding-bottom:calc(140px + var(--dn-safe-bottom))!important}
+ main{min-width:0;max-width:100%;padding-left:14px!important;padding-right:14px!important;padding-bottom:calc(140px + var(--dn-safe-bottom))!important}
  :where(.card,.panel){border-radius:16px!important}
  :where(input,select,textarea){font-size:16px!important;min-height:48px}
  :where(button,.btn,[role=button]){min-height:44px}
