@@ -11,10 +11,7 @@
   {label:'Más',icon:'•••',action:true}
  ];
  const extra=[
-  {label:'Ortodoncia',icon:'✦',path:'apps/ortho/index.html'},
-  {label:'Cefalometría',icon:'◉',path:'apps/cefalometria/index.html'},
-  {label:'Historia clínica',icon:'▤',path:'apps/historia/index.html'},
-  {label:'Auditoría',icon:'✓',path:'apps/auditoria/index.html'}
+  {label:'Ortodoncia',icon:'✦',path:'apps/ortho/index.html'}
  ];
  const dock=document.createElement('nav');dock.className='dn-mobile-dock';dock.setAttribute('aria-label','Navegación rápida');
  const moreButton=()=>dock.querySelector('[aria-haspopup=dialog]');
