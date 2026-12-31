@@ -12,7 +12,7 @@ import {
   doc,
   getDoc,
   setDoc,
-  updateDoc,
+  updateDoc, deleteDoc,
   collection,
   getDocs,
   serverTimestamp,
@@ -48,7 +48,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 let currentUser = null;
-let currentProfile = null;
+let currentProfile = null; window.DentiCloud = null;
 let activeMode = "login";
 
 function esc(val) {
@@ -460,11 +460,11 @@ function showSubBar(profile) {
     <span>${label}</span>
     ${!isAdmin ? `<button type="button" id="daOpenPlan" style="background:#0284c7;color:#fff">Plan</button>` : ""}
     ${isAdmin ? `<button type="button" id="daOpenAdmin" style="background:#0f766e;color:#fff">Cuentas</button>` : ""}
-    <button type="button" id="daLogoutTop" style="background:#f1f5f9;color:#334155">Salir</button>
+    <button type="button" id="daSyncNow" title="Sincronizar con la nube" style="background:#e0f2fe;color:#0369a1;padding:2px 7px">↻</button><button type="button" id="daLogoutTop" style="background:#f1f5f9;color:#334155">Salir</button>
   `;
   bar.querySelector("#daOpenPlan")?.addEventListener("click", openRenewalModal);
   bar.querySelector("#daOpenAdmin")?.addEventListener("click", openAdminPanel);
-  bar.querySelector("#daLogoutTop")?.addEventListener("click", () => signOut(auth));
+  bar.querySelector("#daSyncNow")?.addEventListener("click", () => window.DentiCloud?.syncNow()); bar.querySelector("#daLogoutTop")?.addEventListener("click", () => signOut(auth));
 }
 
 async function openAdminPanel() {
@@ -590,7 +590,7 @@ async function openAdminPanel() {
   }
 }
 
-async function evaluateAccess(user) {
+const SYNC_STORES = ["patients", "appointments", "budgets", "clinicalRecords", "settings"]; function sanitizeForCloud(obj) { const clean = JSON.parse(JSON.stringify(obj)); const walk = v => { if (!v || typeof v !== "object") return v; if (Array.isArray(v)) return v.map(walk); for (const k of Object.keys(v)) { if (typeof v[k] === "string" && v[k].startsWith("data:image/") && v[k].length > 300000) delete v[k]; else if (v[k] && typeof v[k] === "object") v[k] = walk(v[k]); } return v; }; return walk(clean); } function setupCloudSync(user) { window.DentiCloud = { uid: user.uid, async push(store, record) { if (!SYNC_STORES.includes(store) || !record) return; const id = String(record.id || record.key || ""); if (!id) return; await setDoc(doc(db, "clinics", user.uid, store, id), { ...sanitizeForCloud(record), _cloudUpdatedAt: Date.now() }, { merge: true }); }, async remove(store, id) { if (!SYNC_STORES.includes(store) || !id) return; await deleteDoc(doc(db, "clinics", user.uid, store, String(id))); }, async syncNow() { if (!window.DentiDB) return; const toTs = r => Number(r?._cloudUpdatedAt || Date.parse(r?.updatedAt || r?.createdAt || "") || 0); for (const store of SYNC_STORES) { const locals = (await window.DentiDB?.getAll(store)) || []; const snap = await getDocs(collection(db, "clinics", user.uid, store)); const localMap = new Map(); for (const r of locals) { const id = String(r?.id || r?.key || ""); if (id) localMap.set(id, r); } const cloudMap = new Map(); snap.forEach(d => { const data = d.data(); const id = String(data?.id || data?.key || d.id || ""); if (id) cloudMap.set(id, data); }); for (const [id, cloudDoc] of cloudMap) { const localDoc = localMap.get(id); if (!localDoc || toTs(cloudDoc) > toTs(localDoc)) { await window.DentiDB.put(store, cloudDoc, { skipCloud: true }); } } for (const [id, localDoc] of localMap) { const cloudDoc = cloudMap.get(id); if (!cloudDoc || toTs(localDoc) > toTs(cloudDoc)) { await setDoc(doc(db, "clinics", user.uid, store, id), { ...sanitizeForCloud(localDoc), _cloudUpdatedAt: toTs(localDoc) || Date.now() }, { merge: true }); } } } try { window.renderAppointmentsList?.(); } catch {} try { window.updateDashboardStats?.(); } catch {} try { window.renderPatientDirectory?.(); } catch {} try { window.renderPatientsTable?.(); } catch {} window.dispatchEvent(new CustomEvent("denti-cloud-synced", { detail: { uid: user.uid, at: Date.now() } })); const bar = document.getElementById("denti-sub-bar"); if (bar) { let badge = bar.querySelector("#daSyncBadge"); if (!badge) { badge = document.createElement("span"); badge.id = "daSyncBadge"; badge.style.cssText = "font-size:11px;color:#0369a1;margin-left:4px"; bar.prepend(badge); } badge.textContent = "☁ Sincronizado"; setTimeout(() => { if (badge.isConnected) badge.remove(); }, 2500); } } }; } async function evaluateAccess(user) {
   await loadPaymentConfig();
   let profile = null;
   try {
@@ -628,7 +628,7 @@ async function evaluateAccess(user) {
   const valid = profile.role === "admin" || ((profile.status === "active" || profile.status === "trial") && (!expMs || expMs > Date.now()));
   if (valid) {
     document.getElementById("denti-auth-overlay")?.classList.add("hidden");
-    showSubBar(profile);
+    showSubBar(profile); setupCloudSync(user); window.DentiCloud.syncNow().catch(() => {});
   } else {
     showExpiredScreen(profile);
   }
@@ -638,7 +638,7 @@ ensureUI();
 onAuthStateChanged(auth, user => {
   currentUser = user;
   if (!user) {
-    currentProfile = null;
+    currentProfile = null; window.DentiCloud = null;
     showAuthForm("login");
   } else {
     evaluateAccess(user);
