@@ -32,6 +32,16 @@ const firebaseConfig = {
 const TRIAL_DAYS = 14;
 const CACHE_KEY = "denti_auth_sub_cache_v1";
 
+let paymentConfig = {
+  yapeNumber: "",
+  plinNumber: "",
+  holderName: "",
+  whatsappNumber: "",
+  mercadoPagoUrl: "",
+  monthlyPrice: "S/ 49 / mes",
+  annualPrice: "S/ 490 / año"
+};
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
@@ -39,6 +49,16 @@ const db = getFirestore(app);
 let currentUser = null;
 let currentProfile = null;
 let activeMode = "login";
+
+function esc(val) {
+  return String(val ?? "").replace(/[&<>"']/g, ch => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[ch]));
+}
 
 function errText(err) {
   const c = err?.code || "";
@@ -87,6 +107,26 @@ function loadCache(uid) {
   } catch { return null; }
 }
 
+async function loadPaymentConfig() {
+  try {
+    const snap = await getDoc(doc(db, "config", "payments"));
+    if (snap.exists()) {
+      const data = snap.data() || {};
+      paymentConfig = {
+        ...paymentConfig,
+        yapeNumber: typeof data.yapeNumber === "string" ? data.yapeNumber : paymentConfig.yapeNumber,
+        plinNumber: typeof data.plinNumber === "string" ? data.plinNumber : paymentConfig.plinNumber,
+        holderName: typeof data.holderName === "string" ? data.holderName : paymentConfig.holderName,
+        whatsappNumber: typeof data.whatsappNumber === "string" ? data.whatsappNumber : paymentConfig.whatsappNumber,
+        mercadoPagoUrl: typeof data.mercadoPagoUrl === "string" ? data.mercadoPagoUrl : paymentConfig.mercadoPagoUrl,
+        monthlyPrice: typeof data.monthlyPrice === "string" && data.monthlyPrice.trim() ? data.monthlyPrice : paymentConfig.monthlyPrice,
+        annualPrice: typeof data.annualPrice === "string" && data.annualPrice.trim() ? data.annualPrice : paymentConfig.annualPrice
+      };
+    }
+  } catch {}
+  return paymentConfig;
+}
+
 function injectStyles() {
   if (document.getElementById("denti-auth-styles")) return;
   const s = document.createElement("style");
@@ -94,9 +134,9 @@ function injectStyles() {
   s.textContent = `
     #denti-auth-overlay{position:fixed;inset:0;z-index:200000;background:linear-gradient(155deg,#0f2933 0%,#124e66 55%,#0d9488 100%);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,sans-serif}
     #denti-auth-overlay.hidden{display:none!important}
-    .da-card{width:100%;max-width:400px;background:#fff;border-radius:22px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.35);color:#1e293b}
+    .da-card{width:100%;max-width:440px;max-height:92vh;overflow:auto;background:#fff;border-radius:22px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.35);color:#1e293b}
     .da-logo{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-    .da-badge{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#0d9488,#0284c7);color:#fff;display:grid;place-items:center;font-weight:900;font-size:18px}
+    .da-badge{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#0d9488,#0284c7);color:#fff;display:grid;place-items:center;font-weight:900;font-size:18px;flex-shrink:0}
     .da-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f1f5f9;padding:4px;border-radius:12px;margin-bottom:14px}
     .da-tab{border:0;background:transparent;padding:9px;border-radius:9px;font-size:12px;font-weight:700;color:#64748b;cursor:pointer;min-height:36px}
     .da-tab.active{background:#fff;color:#0f172a;box-shadow:0 1px 4px rgba(0,0,0,.08)}
@@ -105,20 +145,43 @@ function injectStyles() {
     .da-field input{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:11px;padding:10px 12px;font-size:14px;outline:none}
     .da-field input:focus{border-color:#0d9488;box-shadow:0 0 0 3px rgba(13,148,136,.15)}
     .da-btn{width:100%;border:0;border-radius:12px;padding:12px;font-size:14px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#0d9488,#0284c7);color:#fff;margin-top:6px}
-    .da-btn:disabled{opacity:.6;cursor:wait}
+    .da-btn:disabled{opacity:.6;cursor:not-allowed}
     .da-link{display:block;text-align:center;margin-top:10px;font-size:12px;color:#0284c7;font-weight:600;background:none;border:0;width:100%;cursor:pointer}
     .da-msg{font-size:12px;padding:8px 10px;border-radius:10px;margin-top:8px;display:none}
     .da-msg.err{display:block;background:#fee2e2;color:#991b1b}
     .da-msg.ok{display:block;background:#dcfce7;color:#166534}
+    .da-plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+    .da-plan-opt{border:2px solid #e2e8f0;border-radius:12px;padding:9px 10px;background:#f8fafc;cursor:pointer;text-align:left;transition:.15s}
+    .da-plan-opt.active{border-color:#0d9488;background:#f0fdfa}
+    .da-plan-opt strong{display:block;font-size:12px;color:#0f172a}
+    .da-plan-opt span{font-size:12px;font-weight:700;color:#0f766e}
+    .da-holder{font-size:11px;color:#475569;background:#f1f5f9;border-radius:9px;padding:6px 10px;margin-bottom:10px;text-align:center}
+    .da-pay-list{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+    .da-pay-card{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff}
+    .da-pay-card.yape{border-left:4px solid #7c3aed;background:#faf5ff}
+    .da-pay-card.plin{border-left:4px solid #0d9488;background:#f0fdfa}
+    .da-pay-card.mp{border-left:4px solid #0284c7;background:#f0f9ff;flex-direction:column;align-items:stretch}
+    .da-pay-card.wa{border-left:4px solid #16a34a;background:#f0fdf4;flex-direction:column;align-items:stretch}
+    .da-pay-title{font-size:12px;font-weight:800}
+    .da-pay-sub{font-size:12px;color:#334155;margin-top:2px;word-break:break-word}
+    .da-pay-note{font-size:11px;color:#64748b;margin-top:2px}
+    .da-copy-btn{border:0;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;cursor:pointer;color:#fff;white-space:nowrap;flex-shrink:0}
+    .da-pay-action{width:100%;border:0;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:800;cursor:pointer;color:#fff;text-align:center;text-decoration:none;box-sizing:border-box;display:block}
+    .da-pay-action:disabled{opacity:.55;cursor:not-allowed}
     #denti-sub-bar{position:fixed;top:8px;right:8px;z-index:9995;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.94);border:1px solid #e2e8f0;border-radius:999px;padding:4px 8px;box-shadow:0 4px 14px rgba(15,23,42,.12);font:600 11px system-ui,sans-serif;color:#334155;backdrop-filter:blur(8px)}
     #denti-sub-bar.hidden{display:none!important}
     #denti-sub-bar button{border:0;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer;min-height:26px}
-    #denti-admin-modal{position:fixed;inset:0;z-index:200001;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:12px}
-    #denti-admin-modal.hidden{display:none!important}
-    .da-admin-card{width:100%;max-width:680px;max-height:86vh;overflow:auto;background:#fff;border-radius:18px;padding:18px;font-family:system-ui,sans-serif}
+    #denti-admin-modal,#denti-renewal-modal{position:fixed;inset:0;z-index:200001;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:12px}
+    #denti-admin-modal.hidden,#denti-renewal-modal.hidden{display:none!important}
+    .da-admin-card{width:100%;max-width:680px;max-height:86vh;overflow:auto;background:#fff;border-radius:18px;padding:18px;font-family:system-ui,sans-serif;color:#1e293b}
     .da-user-row{border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin-bottom:8px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;font-size:12px}
     .da-mini-btn{border:0;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;cursor:pointer;min-height:30px}
-    @media print{#denti-auth-overlay,#denti-sub-bar,#denti-admin-modal{display:none!important}}
+    .da-pay-config{border:1px solid #cbd5e1;border-radius:12px;padding:10px 12px;margin-bottom:14px;background:#f8fafc}
+    .da-pay-config summary{font-size:13px;font-weight:800;color:#0f172a;cursor:pointer;user-select:none}
+    .da-cfg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:10px}
+    .da-cfg-grid label{display:block;font-size:11px;font-weight:700;color:#475569;margin-bottom:3px}
+    .da-cfg-grid input{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:9px;padding:8px 10px;font-size:12px}
+    @media print{#denti-auth-overlay,#denti-sub-bar,#denti-admin-modal,#denti-renewal-modal{display:none!important}}
   `;
   document.head.appendChild(s);
 }
@@ -144,6 +207,13 @@ function ensureUI() {
     am.className = "hidden";
     am.innerHTML = `<div class="da-admin-card" id="denti-admin-card"></div>`;
     document.body.appendChild(am);
+  }
+  if (!document.getElementById("denti-renewal-modal")) {
+    const rm = document.createElement("div");
+    rm.id = "denti-renewal-modal";
+    rm.className = "hidden";
+    rm.innerHTML = `<div class="da-card" id="denti-renewal-card"></div>`;
+    document.body.appendChild(rm);
   }
 }
 
@@ -228,30 +298,136 @@ async function handleAuthSubmit(e) {
   }
 }
 
+function renderSubscriptionCard(card, profile, { asModal = false, onClose = null } = {}) {
+  let selectedPlan = "Mensual";
+  const expText = formatDate(toMs(profile?.expiresAt));
+  const email = profile?.email || currentUser?.email || "";
+  const yape = (paymentConfig.yapeNumber || "").trim();
+  const plin = (paymentConfig.plinNumber || "").trim();
+  const holder = (paymentConfig.holderName || "").trim();
+  const mpUrl = (paymentConfig.mercadoPagoUrl || "").trim();
+  const waDigits = (paymentConfig.whatsappNumber || "").replace(/\D+/g, "");
+
+  card.innerHTML = `
+    <div class="da-logo">
+      <div class="da-badge" style="background:${asModal ? "linear-gradient(135deg,#0d9488,#0284c7)" : "linear-gradient(135deg,#e11d48,#f59e0b)"}">${asModal ? "D" : "!"}</div>
+      <div>
+        <div style="font-weight:800;font-size:17px;color:#0f172a">${asModal ? "Tu plan y renovación" : "Suscripción vencida"}</div>
+        <div style="font-size:11px;color:#64748b">${esc(email)}</div>
+      </div>
+    </div>
+    <p style="font-size:12.5px;color:#475569;line-height:1.45;margin:0 0 10px">
+      ${asModal
+        ? `Tu acceso está vigente hasta el <strong>${esc(expText)}</strong>. Elige un plan y método de pago para renovar o extender tu suscripción.`
+        : `Tu acceso venció el <strong>${esc(expText)}</strong>. Tus pacientes, odontogramas y presupuestos siguen intactos y se desbloquearán apenas renueves tu plan.`}
+    </p>
+    <div class="da-plan-grid">
+      <button type="button" class="da-plan-opt active" data-plan="Mensual">
+        <strong>Plan Mensual</strong>
+        <span>${esc(paymentConfig.monthlyPrice)}</span>
+      </button>
+      <button type="button" class="da-plan-opt" data-plan="Anual">
+        <strong>Plan Anual</strong>
+        <span>${esc(paymentConfig.annualPrice)}</span>
+      </button>
+    </div>
+    ${holder ? `<div class="da-holder">Titular: <strong>${esc(holder)}</strong></div>` : ""}
+    <div class="da-pay-list">
+      <div class="da-pay-card yape">
+        <div>
+          <div class="da-pay-title" style="color:#6d28d9">Yape</div>
+          <div class="da-pay-sub">${yape ? `<strong>${esc(yape)}</strong>` : "<em>Pide el número por WhatsApp</em>"}</div>
+        </div>
+        ${yape ? `<button type="button" class="da-copy-btn" data-copy="${esc(yape)}" style="background:#7c3aed">Copiar</button>` : ""}
+      </div>
+      <div class="da-pay-card plin">
+        <div>
+          <div class="da-pay-title" style="color:#0f766e">Plin</div>
+          <div class="da-pay-sub">${plin ? `<strong>${esc(plin)}</strong>` : "<em>Pide el número por WhatsApp</em>"}</div>
+        </div>
+        ${plin ? `<button type="button" class="da-copy-btn" data-copy="${esc(plin)}" style="background:#0d9488">Copiar</button>` : ""}
+      </div>
+      <div class="da-pay-card mp">
+        <div class="da-pay-title" style="color:#0369a1">Mercado Pago</div>
+        ${mpUrl
+          ? `<a class="da-pay-action" href="${esc(mpUrl)}" target="_blank" rel="noopener noreferrer" style="background:#0284c7;margin-top:6px">Pagar con Mercado Pago</a>`
+          : `<button type="button" class="da-pay-action" disabled style="background:#64748b;margin-top:6px">Pagar con Mercado Pago</button>
+             <div class="da-pay-note">Enlace disponible al pedirlo por WhatsApp</div>`}
+      </div>
+      <div class="da-pay-card wa">
+        <div class="da-pay-title" style="color:#15803d">WhatsApp</div>
+        <button type="button" class="da-pay-action" data-wa-send="1" style="background:#16a34a;margin-top:6px">Enviar comprobante por WhatsApp</button>
+      </div>
+    </div>
+    <button type="button" class="da-btn" data-retry-sub="1">Ya pagué, verificar acceso</button>
+    ${asModal
+      ? `<button type="button" class="da-link" data-close-modal="1" style="color:#475569">Cerrar</button>`
+      : `<button type="button" class="da-link" data-logout-exp="1" style="color:#e11d48">Cerrar sesión</button>`}
+  `;
+
+  card.querySelectorAll(".da-plan-opt").forEach(btn => {
+    btn.addEventListener("click", () => {
+      selectedPlan = btn.dataset.plan || "Mensual";
+      card.querySelectorAll(".da-plan-opt").forEach(b => b.classList.toggle("active", b === btn));
+    });
+  });
+
+  card.querySelectorAll(".da-copy-btn").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const val = btn.dataset.copy || "";
+      if (!val) return;
+      try {
+        await navigator.clipboard.writeText(val);
+        const prev = btn.textContent;
+        btn.textContent = "Copiado";
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      } catch {
+        prompt("Copia este número:", val);
+      }
+    });
+  });
+
+  card.querySelector("[data-wa-send]")?.addEventListener("click", () => {
+    if (!waDigits) {
+      alert("Aún no hay un número de WhatsApp configurado. El administrador debe agregarlo en Cuentas → Datos de cobro.");
+      return;
+    }
+    const price = selectedPlan === "Anual" ? paymentConfig.annualPrice : paymentConfig.monthlyPrice;
+    const msg = `Hola, quiero renovar mi suscripción de DentiApp2.\nCorreo: ${email}\nPlan: ${selectedPlan} (${price})\nAdjunto mi comprobante de pago.`;
+    window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+  });
+
+  card.querySelector("[data-retry-sub]")?.addEventListener("click", async () => {
+    if (currentUser) await evaluateAccess(currentUser);
+    if (asModal && onClose) onClose();
+  });
+
+  card.querySelector("[data-close-modal]")?.addEventListener("click", () => {
+    if (onClose) onClose();
+  });
+
+  card.querySelector("[data-logout-exp]")?.addEventListener("click", () => signOut(auth));
+}
+
 function showExpiredScreen(profile) {
   ensureUI();
   const ov = document.getElementById("denti-auth-overlay");
   const card = document.getElementById("denti-auth-card");
   ov.classList.remove("hidden");
   document.getElementById("denti-sub-bar")?.classList.add("hidden");
+  renderSubscriptionCard(card, profile, { asModal: false });
+}
 
-  const expText = formatDate(toMs(profile?.expiresAt));
-  card.innerHTML = `
-    <div class="da-logo">
-      <div class="da-badge" style="background:linear-gradient(135deg,#e11d48,#f59e0b)">!</div>
-      <div>
-        <div style="font-weight:800;font-size:17px;color:#0f172a">Suscripción vencida</div>
-        <div style="font-size:11px;color:#64748b">${profile?.email || ""}</div>
-      </div>
-    </div>
-    <p style="font-size:13px;color:#475569;line-height:1.45;margin:0 0 12px">
-      Tu acceso venció el <strong>${expText}</strong>. Tus pacientes, odontogramas y presupuestos siguen intactos y se desbloquearán apenas renueves tu plan.
-    </p>
-    <button type="button" class="da-btn" id="daRetrySub">Ya pagué, verificar acceso</button>
-    <button type="button" class="da-link" id="daLogoutExp" style="color:#e11d48">Cerrar sesión</button>
-  `;
-  card.querySelector("#daRetrySub")?.addEventListener("click", () => currentUser && evaluateAccess(currentUser));
-  card.querySelector("#daLogoutExp")?.addEventListener("click", () => signOut(auth));
+async function openRenewalModal() {
+  ensureUI();
+  await loadPaymentConfig();
+  const modal = document.getElementById("denti-renewal-modal");
+  const card = document.getElementById("denti-renewal-card");
+  modal.classList.remove("hidden");
+  renderSubscriptionCard(card, currentProfile || { email: currentUser?.email || "" }, {
+    asModal: true,
+    onClose: () => modal.classList.add("hidden")
+  });
 }
 
 function showSubBar(profile) {
@@ -269,9 +445,11 @@ function showSubBar(profile) {
 
   bar.innerHTML = `
     <span>${label}</span>
+    ${!isAdmin ? `<button type="button" id="daOpenPlan" style="background:#0284c7;color:#fff">Plan</button>` : ""}
     ${isAdmin ? `<button type="button" id="daOpenAdmin" style="background:#0f766e;color:#fff">Cuentas</button>` : ""}
     <button type="button" id="daLogoutTop" style="background:#f1f5f9;color:#334155">Salir</button>
   `;
+  bar.querySelector("#daOpenPlan")?.addEventListener("click", openRenewalModal);
   bar.querySelector("#daOpenAdmin")?.addEventListener("click", openAdminPanel);
   bar.querySelector("#daLogoutTop")?.addEventListener("click", () => signOut(auth));
 }
@@ -281,8 +459,70 @@ async function openAdminPanel() {
   const modal = document.getElementById("denti-admin-modal");
   const card = document.getElementById("denti-admin-card");
   modal.classList.remove("hidden");
-  card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><strong>Panel de Suscripciones (Admin)</strong><button type="button" class="da-mini-btn" id="daCloseAdmin" style="background:#e2e8f0">Cerrar</button></div><div id="daUsersList">Cargando usuarios...</div>`;
+  await loadPaymentConfig();
+
+  card.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <strong>Panel de Suscripciones (Admin)</strong>
+      <button type="button" class="da-mini-btn" id="daCloseAdmin" style="background:#e2e8f0">Cerrar</button>
+    </div>
+    <details class="da-pay-config">
+      <summary>Datos de cobro (Yape / Plin / Mercado Pago / WhatsApp)</summary>
+      <div class="da-cfg-grid">
+        <div><label>Número Yape</label><input id="cfgYape" type="text" value="${esc(paymentConfig.yapeNumber)}" placeholder="Ej: 999 888 777"></div>
+        <div><label>Número Plin</label><input id="cfgPlin" type="text" value="${esc(paymentConfig.plinNumber)}" placeholder="Ej: 999 888 777"></div>
+        <div><label>Nombre del titular</label><input id="cfgHolder" type="text" value="${esc(paymentConfig.holderName)}" placeholder="Nombre o razón social"></div>
+        <div><label>WhatsApp (con código país)</label><input id="cfgWa" type="text" value="${esc(paymentConfig.whatsappNumber)}" placeholder="Ej: 51999888777"></div>
+        <div><label>Enlace Mercado Pago</label><input id="cfgMp" type="url" value="${esc(paymentConfig.mercadoPagoUrl)}" placeholder="https://mpago.la/..."></div>
+        <div><label>Precio mensual</label><input id="cfgMonthly" type="text" value="${esc(paymentConfig.monthlyPrice)}" placeholder="S/ 49 / mes"></div>
+        <div><label>Precio anual</label><input id="cfgAnnual" type="text" value="${esc(paymentConfig.annualPrice)}" placeholder="S/ 490 / año"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap">
+        <button type="button" class="da-mini-btn" id="daSavePayCfg" style="background:#0f766e;color:#fff;padding:8px 14px">Guardar datos de cobro</button>
+        <span id="daCfgMsg" style="font-size:12px;font-weight:600"></span>
+      </div>
+    </details>
+    <div id="daUsersList">Cargando usuarios...</div>
+  `;
+
   card.querySelector("#daCloseAdmin")?.addEventListener("click", () => modal.classList.add("hidden"));
+  card.querySelector("#daSavePayCfg")?.addEventListener("click", async () => {
+    const saveBtn = card.querySelector("#daSavePayCfg");
+    const cfgMsg = card.querySelector("#daCfgMsg");
+    const payload = {
+      yapeNumber: card.querySelector("#cfgYape")?.value.trim() || "",
+      plinNumber: card.querySelector("#cfgPlin")?.value.trim() || "",
+      holderName: card.querySelector("#cfgHolder")?.value.trim() || "",
+      whatsappNumber: card.querySelector("#cfgWa")?.value.trim() || "",
+      mercadoPagoUrl: card.querySelector("#cfgMp")?.value.trim() || "",
+      monthlyPrice: card.querySelector("#cfgMonthly")?.value.trim() || "S/ 49 / mes",
+      annualPrice: card.querySelector("#cfgAnnual")?.value.trim() || "S/ 490 / año",
+      updatedAt: serverTimestamp()
+    };
+    saveBtn.disabled = true;
+    cfgMsg.style.color = "#475569";
+    cfgMsg.textContent = "Guardando...";
+    try {
+      await setDoc(doc(db, "config", "payments"), payload, { merge: true });
+      paymentConfig = {
+        ...paymentConfig,
+        yapeNumber: payload.yapeNumber,
+        plinNumber: payload.plinNumber,
+        holderName: payload.holderName,
+        whatsappNumber: payload.whatsappNumber,
+        mercadoPagoUrl: payload.mercadoPagoUrl,
+        monthlyPrice: payload.monthlyPrice,
+        annualPrice: payload.annualPrice
+      };
+      cfgMsg.style.color = "#15803d";
+      cfgMsg.textContent = "Datos de cobro guardados.";
+    } catch (err) {
+      cfgMsg.style.color = "#dc2626";
+      cfgMsg.textContent = errText(err);
+    } finally {
+      saveBtn.disabled = false;
+    }
+  });
 
   try {
     const snap = await getDocs(collection(db, "users"));
@@ -296,8 +536,8 @@ async function openAdminPanel() {
       return `
         <div class="da-user-row">
           <div>
-            <strong>${u.name || "Sin nombre"}</strong> <span style="color:#64748b">(${u.email || u.id})</span><br>
-            <span style="color:${isExp ? "#dc2626" : "#059669"};font-weight:700">${u.role === "admin" ? "ADMIN" : isExp ? "VENCIDO" : (u.status || "").toUpperCase()}</span>
+            <strong>${esc(u.name || "Sin nombre")}</strong> <span style="color:#64748b">(${esc(u.email || u.id)})</span><br>
+            <span style="color:${isExp ? "#dc2626" : "#059669"};font-weight:700">${u.role === "admin" ? "ADMIN" : isExp ? "VENCIDO" : esc((u.status || "").toUpperCase())}</span>
             · Vence: ${formatDate(expMs)}
           </div>
           ${u.role === "admin" ? "" : `
@@ -335,6 +575,7 @@ async function openAdminPanel() {
 }
 
 async function evaluateAccess(user) {
+  await loadPaymentConfig();
   let profile = null;
   try {
     const ref = doc(db, "users", user.uid);
