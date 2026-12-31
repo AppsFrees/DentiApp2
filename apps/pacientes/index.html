@@ -105,7 +105,7 @@
 </div>
 </header>
 <main class="flex-1 max-w-7xl w-full mx-auto p-3 md:p-6 overflow-y-auto">
-<div id="dentiRoleNotice" class="mb-4 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-xs text-sky-900 flex flex-wrap items-center justify-between gap-2"><span><strong id="dentiRoleLabel">Perfil de trabajo</strong><span id="dentiRoleDescription"> · Permisos aplicados a las acciones disponibles.</span></span><a href="../../index.html" class="font-bold underline">Cambiar perfil</a></div>
+<div id="dentiRoleNotice" class="hidden" style="display:none"><span><strong id="dentiRoleLabel">Perfil de trabajo</strong><span id="dentiRoleDescription"> · Permisos aplicados a las acciones disponibles.</span></span><a href="../../index.html" class="font-bold underline">Cambiar perfil</a></div>
 <div class="hidden space-y-5 no-print" id="viewPatientDirectory"><div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm"><div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4"><div><h2 class="text-lg font-bold text-slate-800"><i class="fa-solid fa-folder-open text-indigo-600 mr-2"></i>Fichas clínicas registradas</h2><p class="text-xs text-slate-500 mt-1">Busca un paciente para abrir su historia clínica o registra uno nuevo.</p></div><button type="button" onclick="createNewPatientFromDirectory()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm px-4 py-2.5 rounded-xl font-bold shadow-sm"><i class="fa-solid fa-user-plus mr-2"></i>Agregar nuevo paciente</button></div><div class="relative mb-3"><i class="fa-solid fa-search absolute left-3 top-3 text-slate-400 text-sm"></i><input id="patientDirectorySearch" type="search" oninput="filterPatientDirectory(this.value)" placeholder="Buscar por nombre, DNI, teléfono o número de HC..." class="w-full border border-slate-300 rounded-xl pl-9 pr-3 py-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500"></div><div class="flex justify-between items-center mb-2"><span class="text-xs text-slate-500">Pacientes registrados</span><span id="patientDirectoryCount" class="text-xs font-bold text-indigo-700">0 pacientes</span></div><div id="patientDirectoryContainer" class="space-y-2"></div></div></div>
 <!-- VISTA 1: DASHBOARD DE CONTROL -->
 <div class="hidden space-y-6 no-print" id="viewDashboard">
@@ -203,9 +203,9 @@
 </div>
 </div>
 </div>
-<div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200" id="dashboardAppointmentAction">
+<div class="flex justify-center py-2" id="dashboardAppointmentAction">
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-<div><h3 class="text-sm font-bold text-slate-800"><i class="fa-solid fa-calendar-plus text-indigo-600 mr-2"></i>Agenda de pacientes</h3><p class="text-xs text-slate-500 mt-1">Programa una cita y vincúlala directamente con la ficha clínica del paciente.</p></div>
+
 <button type="button" onclick="openNewAppointmentModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm px-5 py-3 rounded-xl font-bold shadow-sm inline-flex items-center justify-center gap-2"><i class="fa-solid fa-calendar-plus"></i> Agendar cita del paciente</button>
 </div></div>
 <!-- VISTA 2: AGENDA DE CITAS Y RECORDATORIOS WHATSAPP -->
@@ -330,15 +330,15 @@
 
 <!-- VISTA 5: FICHA CLÍNICA, ODONTOGRAMA & ANAMNESIS -->
 <section id="activePatientWorkspace" class="hidden mb-5 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm no-print">
-<div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-<div class="flex items-center gap-3 min-w-0"><div class="w-11 h-11 shrink-0 rounded-xl bg-indigo-50 text-indigo-700 grid place-items-center text-lg"><i class="fa-solid fa-user-check"></i></div><div class="min-w-0"><p class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Paciente en atención</p><h2 id="activePatientWorkspaceName" class="font-bold text-slate-800 truncate">Sin paciente seleccionado</h2><p id="activePatientWorkspaceMeta" class="text-xs text-slate-500"></p></div></div>
-<div class="flex flex-wrap gap-2"><button type="button" onclick="manualSavePatient()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm"><i class="fa-solid fa-floppy-disk mr-1"></i> Guardar paciente</button><button type="button" onclick="printClinicalHistoryOnly()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold"><i class="fa-solid fa-print mr-1"></i> Imprimir HC</button><button type="button" onclick="openPatientListModal()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold"><i class="fa-solid fa-users mr-1"></i> Cambiar paciente</button><button type="button" onclick="switchTab('orthodontics')" class="px-3 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold"><i class="fa-solid fa-tooth mr-1"></i> Ortodoncia</button></div>
+<div class="flex flex-col items-center text-center gap-3">
+<div class="flex flex-col items-center text-center min-w-0"><p class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Paciente en atención</p><h2 id="activePatientWorkspaceName" class="text-lg sm:text-xl font-extrabold text-indigo-900 tracking-tight capitalize">Sin paciente seleccionado</h2><p id="activePatientWorkspaceMeta" class="inline-block bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-bold px-3 py-1 rounded-full mt-1"></p></div>
+<div class="flex flex-wrap justify-center gap-2"><button type="button" onclick="manualSavePatient()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm"><i class="fa-solid fa-floppy-disk mr-1"></i> Guardar paciente</button><button type="button" onclick="printClinicalHistoryOnly()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold"><i class="fa-solid fa-print mr-1"></i> Imprimir HC</button><button type="button" onclick="switchTab('orthodontics')" class="px-3 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold"><i class="fa-solid fa-tooth mr-1"></i> Ortodoncia</button></div>
 </div></section>
 <div class="mb-5 bg-white border border-slate-200 rounded-2xl p-3 shadow-sm no-print" id="clinicalSectionNav">
 <div class="flex items-center justify-between gap-2 flex-wrap mb-2"><div><h2 class="text-sm font-bold text-slate-800">Secciones de la ficha</h2><p class="text-[11px] text-slate-500">Accede directamente al apartado que necesitas.</p></div><span class="text-[10px] text-slate-400">Navegación rápida</span></div>
 <div class="flex gap-2 overflow-x-auto pb-1">
-<button type="button" onclick="focusClinicalSection('personal')" class="shrink-0 px-3 py-2 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100" data-clinical-nav="personal" aria-label="Ir a personal"><i class="fa-solid fa-id-card mr-1"></i> Datos personales</button>
-<button type="button" onclick="focusClinicalSection('medical')" class="shrink-0 px-3 py-2 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100" data-clinical-nav="medical" aria-label="Ir a medical"><i class="fa-solid fa-heart-pulse mr-1"></i> Antecedentes médicos</button>
+
+
 <button type="button" onclick="focusClinicalSection('radiology')" class="shrink-0 px-3 py-2 rounded-lg bg-violet-50 text-violet-700 text-xs font-semibold hover:bg-violet-100" data-clinical-nav="radiology" aria-label="Ir a radiology"><i class="fa-solid fa-x-ray mr-1"></i> Radiografías</button>
 <button type="button" onclick="switchTab('budget')" class="shrink-0 px-3 py-2 rounded-lg bg-violet-50 text-violet-700 text-xs font-semibold hover:bg-violet-100" data-clinical-nav="budget" aria-label="Ir a budget"><i class="fa-solid fa-file-invoice-dollar mr-1"></i> Presupuesto</button>
 <button type="button" onclick="switchTab('visits')" class="shrink-0 px-3 py-2 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100" data-clinical-nav="visits"><i class="fa-solid fa-clock-rotate-left mr-1"></i> Tratamientos</button>
