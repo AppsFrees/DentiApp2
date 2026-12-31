@@ -37,7 +37,8 @@ let paymentConfig = {
   plinNumber: "",
   holderName: "",
   whatsappNumber: "",
-  mercadoPagoUrl: "",
+  mercadoPagoMonthlyUrl: "",
+  mercadoPagoAnnualUrl: "",
   monthlyPrice: "S/ 49 / mes",
   annualPrice: "S/ 490 / año"
 };
@@ -118,7 +119,8 @@ async function loadPaymentConfig() {
         plinNumber: typeof data.plinNumber === "string" ? data.plinNumber : paymentConfig.plinNumber,
         holderName: typeof data.holderName === "string" ? data.holderName : paymentConfig.holderName,
         whatsappNumber: typeof data.whatsappNumber === "string" ? data.whatsappNumber : paymentConfig.whatsappNumber,
-        mercadoPagoUrl: typeof data.mercadoPagoUrl === "string" ? data.mercadoPagoUrl : paymentConfig.mercadoPagoUrl,
+        mercadoPagoMonthlyUrl: typeof data.mercadoPagoMonthlyUrl === "string" && data.mercadoPagoMonthlyUrl.trim() ? data.mercadoPagoMonthlyUrl.trim() : (typeof data.mercadoPagoUrl === "string" && data.mercadoPagoUrl.trim() ? data.mercadoPagoUrl.trim() : paymentConfig.mercadoPagoMonthlyUrl),
+        mercadoPagoAnnualUrl: typeof data.mercadoPagoAnnualUrl === "string" ? data.mercadoPagoAnnualUrl.trim() : paymentConfig.mercadoPagoAnnualUrl,
         monthlyPrice: typeof data.monthlyPrice === "string" && data.monthlyPrice.trim() ? data.monthlyPrice : paymentConfig.monthlyPrice,
         annualPrice: typeof data.annualPrice === "string" && data.annualPrice.trim() ? data.annualPrice : paymentConfig.annualPrice
       };
@@ -305,7 +307,6 @@ function renderSubscriptionCard(card, profile, { asModal = false, onClose = null
   const yape = (paymentConfig.yapeNumber || "").trim();
   const plin = (paymentConfig.plinNumber || "").trim();
   const holder = (paymentConfig.holderName || "").trim();
-  const mpUrl = (paymentConfig.mercadoPagoUrl || "").trim();
   const waDigits = (paymentConfig.whatsappNumber || "").replace(/\D+/g, "");
 
   card.innerHTML = `
@@ -349,10 +350,7 @@ function renderSubscriptionCard(card, profile, { asModal = false, onClose = null
       </div>
       <div class="da-pay-card mp">
         <div class="da-pay-title" style="color:#0369a1">Mercado Pago</div>
-        ${mpUrl
-          ? `<a class="da-pay-action" href="${esc(mpUrl)}" target="_blank" rel="noopener noreferrer" style="background:#0284c7;margin-top:6px">Pagar con Mercado Pago</a>`
-          : `<button type="button" class="da-pay-action" disabled style="background:#64748b;margin-top:6px">Pagar con Mercado Pago</button>
-             <div class="da-pay-note">Enlace disponible al pedirlo por WhatsApp</div>`}
+        <div id="daMpSlot"></div>
       </div>
       <div class="da-pay-card wa">
         <div class="da-pay-title" style="color:#15803d">WhatsApp</div>
@@ -365,10 +363,25 @@ function renderSubscriptionCard(card, profile, { asModal = false, onClose = null
       : `<button type="button" class="da-link" data-logout-exp="1" style="color:#e11d48">Cerrar sesión</button>`}
   `;
 
+  const updateMpButton = () => {
+    const mpSlot = card.querySelector("#daMpSlot");
+    if (!mpSlot) return;
+    const isAnnual = selectedPlan === "Anual";
+    const mpUrl = ((isAnnual ? paymentConfig.mercadoPagoAnnualUrl : paymentConfig.mercadoPagoMonthlyUrl) || "").trim();
+    const label = isAnnual ? "Pagar Anual con Mercado Pago" : "Pagar Mensual con Mercado Pago";
+    if (mpUrl) {
+      mpSlot.innerHTML = `<a class="da-pay-action" href="${esc(mpUrl)}" target="_blank" rel="noopener noreferrer" style="background:#0284c7;margin-top:6px">${label}</a>`;
+    } else {
+      mpSlot.innerHTML = `<button type="button" class="da-pay-action" disabled style="background:#64748b;margin-top:6px">${label}</button><div class="da-pay-note">Enlace disponible al pedirlo por WhatsApp</div>`;
+    }
+  };
+  updateMpButton();
+
   card.querySelectorAll(".da-plan-opt").forEach(btn => {
     btn.addEventListener("click", () => {
       selectedPlan = btn.dataset.plan || "Mensual";
       card.querySelectorAll(".da-plan-opt").forEach(b => b.classList.toggle("active", b === btn));
+      updateMpButton();
     });
   });
 
@@ -473,7 +486,8 @@ async function openAdminPanel() {
         <div><label>Número Plin</label><input id="cfgPlin" type="text" value="${esc(paymentConfig.plinNumber)}" placeholder="Ej: 999 888 777"></div>
         <div><label>Nombre del titular</label><input id="cfgHolder" type="text" value="${esc(paymentConfig.holderName)}" placeholder="Nombre o razón social"></div>
         <div><label>WhatsApp (con código país)</label><input id="cfgWa" type="text" value="${esc(paymentConfig.whatsappNumber)}" placeholder="Ej: 51999888777"></div>
-        <div><label>Enlace Mercado Pago</label><input id="cfgMp" type="url" value="${esc(paymentConfig.mercadoPagoUrl)}" placeholder="https://mpago.la/..."></div>
+        <div><label>Mercado Pago — Link pago Mensual</label><input id="daCfgMpMonthly" type="url" value="${esc(paymentConfig.mercadoPagoMonthlyUrl)}" placeholder="https://mpago.la/..."></div>
+        <div><label>Mercado Pago — Link pago Anual</label><input id="daCfgMpAnnual" type="url" value="${esc(paymentConfig.mercadoPagoAnnualUrl)}" placeholder="https://mpago.la/..."></div>
         <div><label>Precio mensual</label><input id="cfgMonthly" type="text" value="${esc(paymentConfig.monthlyPrice)}" placeholder="S/ 49 / mes"></div>
         <div><label>Precio anual</label><input id="cfgAnnual" type="text" value="${esc(paymentConfig.annualPrice)}" placeholder="S/ 490 / año"></div>
       </div>
@@ -494,7 +508,8 @@ async function openAdminPanel() {
       plinNumber: card.querySelector("#cfgPlin")?.value.trim() || "",
       holderName: card.querySelector("#cfgHolder")?.value.trim() || "",
       whatsappNumber: card.querySelector("#cfgWa")?.value.trim() || "",
-      mercadoPagoUrl: card.querySelector("#cfgMp")?.value.trim() || "",
+      mercadoPagoMonthlyUrl: card.querySelector("#daCfgMpMonthly")?.value.trim() || "",
+      mercadoPagoAnnualUrl: card.querySelector("#daCfgMpAnnual")?.value.trim() || "",
       monthlyPrice: card.querySelector("#cfgMonthly")?.value.trim() || "S/ 49 / mes",
       annualPrice: card.querySelector("#cfgAnnual")?.value.trim() || "S/ 490 / año",
       updatedAt: serverTimestamp()
@@ -510,7 +525,8 @@ async function openAdminPanel() {
         plinNumber: payload.plinNumber,
         holderName: payload.holderName,
         whatsappNumber: payload.whatsappNumber,
-        mercadoPagoUrl: payload.mercadoPagoUrl,
+        mercadoPagoMonthlyUrl: payload.mercadoPagoMonthlyUrl,
+        mercadoPagoAnnualUrl: payload.mercadoPagoAnnualUrl,
         monthlyPrice: payload.monthlyPrice,
         annualPrice: payload.annualPrice
       };
