@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cefalometría de Petrovic Actualizada</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    @media print {
+      body { background: white !important; color: black !important; }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      @page { margin: 1cm; }
+      .border.rounded, .rounded-lg { break-inside: avoid; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+  <header class="bg-slate-900 text-white shadow-lg no-print">
+    <div class="max-w-7xl mx-auto px-4 py-5 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+      <div class="flex items-center gap-4">
+        <div class="bg-blue-600 p-3 rounded-xl shadow-inner flex items-center justify-center w-14 h-14 shrink-0">
+          <i class="fa-solid fa-tooth text-2xl text-white"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Análisis de Petrovic</h1>
+            <span class="bg-blue-500 text-white text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-wider shadow-sm">Actualizado</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 font-medium mt-0.5">Árbol de decisión corregido: T1 → T2 → T3</p>
+        </div>
+      </div>
+      <div class="text-center sm:text-right">
+        <span class="bg-slate-800 text-slate-300 text-xs font-semibold px-3 py-1 rounded-full border border-slate-700">
+          <i class="fa-solid fa-microscope mr-1"></i> Ortopedia Funcional
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-grow max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8 w-full no-print">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <section class="lg:col-span-5 flex flex-col gap-6">
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+          <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-user-injured text-blue-600"></i> Datos clínicos del paciente
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Nombre completo</label>
+              <input type="text" id="patientName" placeholder="Ej. Juan Pérez" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg p-2.5 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Historia clínica</label>
+              <input type="text" id="patientHistory" placeholder="Ej. HC-2026-12" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg p-2.5 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Edad</label>
+              <input type="number" id="patientAge" placeholder="Ej. 11" min="3" max="99" value="11" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg p-2.5 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Dentición</label>
+              <select id="patientDentition" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg p-2.5 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all">
+                <option value="Decidua">Decidua</option>
+                <option value="Mixta Temprana">Mixta Temprana</option>
+                <option value="Mixta Tardía" selected>Mixta Tardía</option>
+                <option value="Permanente">Permanente</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Estadio de crecimiento</label>
+              <select id="patientStage" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg p-2.5 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all"><option value="1">CS1</option><option value="2">CS2</option><option value="3" selected>CS3</option><option value="4">CS4</option><option value="5">CS5</option><option value="6">CS6 / crecimiento finalizado</option></select>
+            </div><div><label class="block text-xs font-semibold text-slate-500 mb-1">Sexo</label><select id="sexo" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg p-2.5"><option value="">Seleccione</option><option value="F">Femenino</option><option value="M">Masculino</option></select></div><div><label class="block text-xs font-semibold text-slate-500 mb-1">Relación incisiva</label><select id="incisal" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg p-2.5"><option value="normal">Normal</option><option value="resalte">Resalte aumentado</option><option value="bis">Bis a bis</option><option value="cruzada">Mordida cruzada anterior</option></select></div><div><label class="block text-xs font-semibold text-slate-500 mb-1">Mordida vertical (clínica)</label><select id="vertical" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg p-2.5"><option value="normal">Normal</option><option value="abierta">Abierta</option><option value="profunda">Profunda</option></select></div><div><label class="block text-xs font-semibold text-slate-500 mb-1">Origen de la Clase III</label><select id="origenIII" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg p-2.5"><option value="ne">No evaluado</option><option value="maxilar">Retrusión maxilar</option><option value="mandibular">Prognatismo mandibular</option><option value="mixto">Mixto</option><option value="funcional">Funcional (pseudo Clase III)</option></select></div><div><label class="block text-xs font-semibold text-slate-500 mb-1" for="incinf">Incisivos inferiores (clínica)</label><select id="incinf" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg p-2.5"><option value="ne">No evaluado</option><option value="normal">Inclinación normal</option><option value="ling">Lingualizados</option><option value="vest">Vestibularizados</option></select></div><div><label class="block text-xs font-semibold text-slate-500 mb-1">Transversal</label><select id="transv" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg p-2.5"><option value="normal">Normal</option><option value="max">Compresión maxilar</option><option value="mand">Compresión mandibular</option><option value="cruz">Cruzada posterior</option></select></div><label class="text-xs flex gap-2 items-center"><input type="checkbox" id="habito">Hábito o postura lingual</label><label class="text-xs flex gap-2 items-center"><input type="checkbox" id="caninf">Caninos inferiores permanentes erupcionados</label><label class="text-xs flex gap-2 items-center"><input type="checkbox" id="perdidas">Pérdidas dentarias</label><label class="text-xs flex gap-2 items-center"><input type="checkbox" id="nocoop">Poca cooperación</label><label class="text-xs flex gap-2 items-center"><input type="checkbox" id="apin">Apiñamiento o rotación anterior</label><label class="text-xs flex gap-2 items-center"><input type="checkbox" id="vest">Vestibularizar sector incisivo</label><label class="text-xs flex gap-2 items-center"><input type="checkbox" id="molinf">Vestibularizar molares inferiores</label><label class="text-xs flex gap-2 items-center"><input type="checkbox" id="antag">Dientes sin antagonista</label><label class="text-xs flex gap-2 items-center"><input type="checkbox" id="linea">Desviación mandibular de línea media</label><label class="text-xs">Ángulo goniaco (opcional)<input type="number" id="gonion" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2"></label>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 border-l-4 border-l-blue-600">
+          <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-drafting-compass text-blue-600"></i> Medidas cefalométricas
+          </h2>
+          <p class="text-xs text-slate-500 mb-5">Ingrese los valores medidos en el trazado cefalométrico.</p>
+          <div class="grid grid-cols-2 gap-5">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">SNA medido</label>
+              <input type="number" id="inputsna" step="0.1" value="80.0" class="w-full text-lg font-bold bg-slate-50 border border-slate-300 rounded-lg p-3 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">SNB medido</label>
+              <input type="number" id="inputsnb" step="0.1" value="73.5" class="w-full text-lg font-bold bg-slate-50 border border-slate-300 rounded-lg p-3 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">LMLNS medido</label>
+              <input type="number" id="inputlmlsn" step="0.1" value="32.0" class="w-full text-lg font-bold bg-slate-50 border border-slate-300 rounded-lg p-3 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">LNLNS medido</label>
+              <input type="number" id="inputlnlsn" step="0.1" value="8.5" class="w-full text-lg font-bold bg-slate-50 border border-slate-300 rounded-lg p-3 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1" for="impa">IMPA (opcional)</label>
+              <input type="number" id="impa" step="0.1" placeholder="Ej. 90" class="w-full text-lg font-bold bg-slate-50 border border-slate-300 rounded-lg p-3 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1" for="wits">Wits en mm (opcional)</label>
+              <input type="number" id="wits" step="0.1" placeholder="Ej. -3" class="w-full text-lg font-bold bg-slate-50 border border-slate-300 rounded-lg p-3 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lg:col-span-7 flex flex-col gap-6">
+        <div class="bg-gradient-to-br from-slate-900 to-slate-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
+          <div class="absolute right-0 top-0 w-64 h-64 bg-blue-600/10 rounded-full blur-3xl"></div>
+          <div class="absolute left-14 bottom-0 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl"></div>
+
+          <div class="relative flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 mb-6 border-b border-white/10 pb-6">
+            <div>
+              <span class="bg-blue-600/90 text-blue-50 text-[10px] font-bold tracking-widest uppercase px-3 py-1 rounded-full border border-blue-500/50">Diagnóstico auxológico integrado</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold mt-3 tracking-tight">Análisis de resultados</h2>
+            </div>
+            <button onclick="window.print()" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 px-4 py-2.5 rounded-xl transition duration-200 flex items-center gap-2 text-xs font-semibold shrink-0 shadow-sm">
+              <i class="fa-solid fa-print"></i> Imprimir reporte
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6 relative z-10">
+            <div class="bg-white/5 border border-white/10 p-3 rounded-xl col-span-2 md:col-span-1">
+              <span class="block text-[9px] uppercase text-slate-400 font-bold mb-1">LMLNS esp.</span>
+              <span class="text-lg font-mono font-bold text-blue-300" id="calclmesp">--</span>
+            </div>
+            <div class="bg-white/5 border border-white/10 p-3 rounded-xl col-span-2 md:col-span-1">
+              <span class="block text-[9px] uppercase text-slate-400 font-bold mb-1">LNLNS esp.</span>
+              <span class="text-lg font-mono font-bold text-emerald-300" id="calclnesp">--</span>
+            </div>
+            <div class="bg-white/10 border border-white/20 p-3 rounded-xl text-center">
+              <span class="block text-[10px] uppercase text-slate-300 font-bold mb-1">T1</span>
+              <span class="text-xl font-black text-white" id="calct1">--</span>
+            </div>
+            <div class="bg-white/10 border border-white/20 p-3 rounded-xl text-center">
+              <span class="block text-[10px] uppercase text-slate-300 font-bold mb-1">T2</span>
+              <span class="text-xl font-black text-white" id="calct2">--</span>
+            </div>
+            <div class="bg-white/10 border border-white/20 p-3 rounded-xl text-center">
+              <span class="block text-[10px] uppercase text-slate-300 font-bold mb-1">T3 ANB</span>
+              <span class="text-xl font-black text-white" id="calct3">--</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 relative z-10">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 text-center shadow-md">
+              <span class="text-xs text-slate-500 font-bold uppercase tracking-wider mb-2 block">Grupo de rotación</span>
+              <div class="text-5xl font-black text-slate-800 tracking-tight" id="rescode">--</div>
+              <div class="text-xs font-bold text-blue-600 mt-2 bg-blue-50 inline-block px-3 py-1 rounded-full" id="resclassification">Esperando datos</div>
+            </div>
+            <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 flex flex-col justify-center">
+              <span class="text-xs text-slate-400 font-bold uppercase tracking-wider mb-2">Categoría biológica</span>
+              <div class="text-2xl font-extrabold text-emerald-400" id="rescat">Categoría --</div>
+              <p class="text-[11px] text-slate-300 mt-2 leading-relaxed" id="rescatdesc">Esperando clasificación...</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+          <div class="flex justify-between items-center mb-5 border-b border-slate-100 pb-4">
+            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+              <i class="fa-solid fa-stethoscope text-blue-600"></i> Interpretación clínica
+            </h3>
+            <span class="bg-slate-100 text-slate-700 text-[10px] font-bold px-2.5 py-1 rounded flex items-center gap-1.5 border border-slate-200" id="dynamicbadgestatus">
+              <i class="fa-solid fa-circle-check"></i> Activo
+            </span>
+          </div>
+
+          <div class="space-y-6">
+            <div class="bg-blue-50 rounded-xl p-4 border border-blue-100">
+              <span class="text-[10px] font-bold text-blue-800 uppercase tracking-wider">Interpretación clínica</span>
+              <p class="text-xs text-slate-700 mt-1.5 leading-relaxed font-medium" id="clinicaldesc">Esperando datos válidos...</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="border border-slate-200 rounded-xl p-3 flex items-center gap-3">
+                <div class="bg-indigo-50 text-indigo-600 p-2 rounded-lg text-sm"><i class="fa-solid fa-diagram-project"></i></div>
+                <div>
+                  <span class="text-[10px] text-slate-500 font-bold block uppercase">Interpretación técnica de Petrovic</span>
+                  <span class="text-xs font-bold text-slate-800" id="opcomparador">--</span>
+                </div>
+              </div>
+              <div class="border border-slate-200 rounded-xl p-3 flex items-center gap-3">
+                <div class="bg-rose-50 text-rose-600 p-2 rounded-lg text-sm"><i class="fa-solid fa-code-branch"></i></div>
+                <div>
+                  <span class="text-[10px] text-slate-500 font-bold block uppercase">Interpretación simple</span>
+                  <span class="text-xs font-bold text-slate-800" id="opextraccion">--</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-3">Opciones para este paciente</span><p class="text-[11px] text-slate-500 mb-3">El puntaje ordena las opciones; no es una probabilidad de éxito.</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col justify-between" id="cardapmain">
+                  <div>
+                    <span class="bg-emerald-100 text-emerald-800 text-[9px] font-bold px-2 py-0.5 rounded-sm uppercase">Opción primaria</span>
+                    <h4 class="text-xs font-bold text-slate-800 mt-2" id="apmainname">--</h4>
+                    <p class="text-[11px] text-slate-500 mt-1" id="apmaindesc">--</p>
+                  </div>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col justify-between" id="cardapalt">
+                  <div>
+                    <span class="bg-slate-200 text-slate-700 text-[9px] font-bold px-2 py-0.5 rounded-sm uppercase">Alternativa 1</span>
+                    <h4 class="text-xs font-bold text-slate-800 mt-2" id="apaltname">--</h4>
+                    <p class="text-[11px] text-slate-500 mt-1" id="apaltdesc">--</p>
+                  </div>
+                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200"><span class="text-[9px] font-bold uppercase text-slate-500">Alternativa 2</span><h4 class="text-xs font-bold text-slate-800 mt-2" id="ap3name">--</h4><p class="text-[11px] text-slate-500 mt-1" id="ap3desc">--</p></div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200"><span class="text-[9px] font-bold uppercase text-slate-500">Alternativa 3</span><h4 class="text-xs font-bold text-slate-800 mt-2" id="ap4name">--</h4><p class="text-[11px] text-slate-500 mt-1" id="ap4desc">--</p></div>
+              </div>
+            </div>
+            <div class="rounded-xl p-4 border  bg-emerald-50 border-emerald-100"><span class="text-[10px] font-bold uppercase tracking-wider text-slate-600">Plan según la categoría auxológica</span><p class="text-xs text-slate-800 mt-1 font-semibold" id="planobj">--</p><p class="text-xs text-slate-700 mt-1" id="planetapa">--</p></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4"><div class="rounded-xl p-4 border  bg-slate-50 border-slate-200"><span class="text-[10px] font-bold uppercase tracking-wider text-slate-600">Complementos</span><ul class="list-disc pl-4 mt-1 text-xs text-slate-700 space-y-1" id="plancomp"></ul></div><div class="rounded-xl p-4 border  bg-rose-50 border-rose-100"><span class="text-[10px] font-bold uppercase tracking-wider text-slate-600">Evitar o usar con cautela</span><ul class="list-disc pl-4 mt-1 text-xs text-slate-700 space-y-1" id="planevitar"></ul></div><div class="rounded-xl p-4 border  bg-amber-50 border-amber-100"><span class="text-[10px] font-bold uppercase tracking-wider text-slate-600">Datos que faltan</span><ul class="list-disc pl-4 mt-1 text-xs text-slate-700 space-y-1" id="planfalta"></ul></div><div class="rounded-xl p-4 border  bg-blue-50 border-blue-100"><span class="text-[10px] font-bold uppercase tracking-wider text-slate-600">Alertas</span><ul class="list-disc pl-4 mt-1 text-xs text-slate-700 space-y-1" id="plannotas"></ul></div></div>
+          </div>
+        </div>
+      </section>
+    </div>
+<details class="mt-6 text-xs text-slate-600"><summary class="font-bold cursor-pointer">Guía de alternativas para las seis categorías auxológicas</summary><p class="mt-2">Orientación clínica derivada del potencial de crecimiento; no es un protocolo validado. La fila del paciente aparece resaltada.</p><div class="overflow-x-auto mt-2 bg-white rounded-xl border border-slate-200"><table class="w-full text-left" style="min-width:560px"><thead><tr class="bg-slate-100"><th class="p-2">Categoría</th><th class="p-2">En crecimiento</th><th class="p-2">Crecimiento finalizado</th></tr></thead><tbody id="guiacat"></tbody></table></div></details>
+<details class="mt-6 text-xs text-slate-600"><summary class="font-bold cursor-pointer">Fuentes de las reglas</summary><ul class="list-disc pl-5 mt-2"><li><a class="underline" target="_blank" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6028816/">Categorías auxológicas y tipos rotacionales (tabla de Petrovic y Stutzmann)</a></li><li><a class="underline" target="_blank" href="https://pubmed.ncbi.nlm.nih.gov/20529625/">Respuesta a funcionales según categoría auxológica (18 pacientes)</a></li><li><a class="underline" target="_blank" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6451935/">Minase et al. 2019: Twin Block inverso con almohadillas y Hyrax</a></li><li><a class="underline" target="_blank" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8881034/">Seehra et al. 2012: Twin Block inverso convencional y máscara</a></li><li><a class="underline" target="_blank" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3033914/">De Clerck et al. 2010: BAMP e incisivos inferiores</a></li><li><a class="underline" target="_blank" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9214452/">Revisión de BAMP: edad y efectos</a></li><li><a class="underline" target="_blank" href="https://pubmed.ncbi.nlm.nih.gov/25085296/">Yang et al. 2014: metaanálisis de Fränkel III</a></li><li><a class="underline" target="_blank" href="https://pubmed.ncbi.nlm.nih.gov/9674678/">Bionator III: 39 casos con controles</a></li><li><a class="underline" target="_blank" href="https://pubmed.ncbi.nlm.nih.gov/15520688/">Momento de la expansión y protracción maxilar</a></li><li><a class="underline" target="_blank" href="https://pubmed.ncbi.nlm.nih.gov/27169757/">Metaanálisis de tracción extraoral en Clase II</a></li><li><a class="underline" target="_blank" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13900006/">Metaanálisis: funcionales fijos e incisivos inferiores</a></li><li><a class="underline" target="_blank" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10895725/">Metaanálisis: Twin Block y Herbst</a></li><li><a class="underline" target="_blank" href="https://pubmed.ncbi.nlm.nih.gov/38597341/">Owens et al. Cochrane 2024: tratamiento de Clase III en niños</a></li><li><a class="underline" target="_blank" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5062052/">Mandall et al. 2016, J Orthod: máscara facial, seguimiento a 6 años</a></li><li><a class="underline" target="_blank" href="https://pubmed.ncbi.nlm.nih.gov/16168327/">Vaughn et al. 2005, AJODO: protracción con y sin expansión</a></li><li><a class="underline" target="_blank" href="https://academic.oup.com/ejo/article-abstract/37/2/123/2570531">Wiedel y Bondemark 2015, EJO: mordida cruzada anterior en dentición mixta</a></li><li><a class="underline" target="_blank" href="https://www.cochranelibrary.com/cdsr/doi/10.1002/14651858.CD003452.pub4/">Batista et al. Cochrane 2018: Clase II</a></li><li><a class="underline" target="_blank" href="https://www.cochranelibrary.com/cdsr/doi/10.1002/14651858.CD000979.pub2/full">Agostino et al. Cochrane 2014: mordida cruzada posterior</a></li><li><a class="underline" target="_blank" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8312535/">McNamara y Franchi 2018, Angle Orthod: maduración vertebral cervical</a></li><li><a class="underline" target="_blank" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12701947/">Revisión sistemática 2025, Cureus: mordida abierta en dentición mixta</a></li><li><a class="underline" target="_blank" href="https://es.studenta.com/content/111633269/tratamiento-ortopedico-mediante-el-aparato-funcional-simoes-network">Angeles Montoya, tesis UNAM 2011 (copia en Studenta): modelos SN1–SN11 y accesorios</a></li><li><a class="underline" target="_blank" href="https://ru.dgb.unam.mx/server/api/core/bitstreams/018d176b-b892-4a2d-a9de-6856f78d630a/content">Tesis UNAM sobre SN3</a></li><li><a class="underline" target="_blank" href="https://dialnet.unirioja.es/descarga/articulo/8863776.pdf">Reporte de caso: mordida abierta tratada con SN3 y arco de Eschler</a></li><li><a class="underline" target="_blank" href="https://rsdjournal.org/rsd/article/download/40591/33171/434611">Research, Society and Development 2023: SN3 con arco de Eschler en mordida cruzada anterior</a></li><li><a class="underline" target="_blank" href="https://idoc.pub/documents/2-ortopedia-funcional-de-simoes-networkpptx-34wm7dke08l7">Presentación docente (menor nivel de evidencia): resorte de Coffin</a></li></ul></details>
+  </main>
+
+  <div class="hidden print-only max-w-4xl mx-auto p-8 font-sans" id="printreport">
+    <div class="border-b-2 border-slate-800 pb-4 mb-6 flex justify-between items-center">
+      <div>
+        <h1 class="text-2xl font-black text-slate-900 uppercase tracking-tight">Reporte cefalométrico</h1>
+        <p class="text-xs font-semibold text-slate-500">Evaluación de rotación de crecimiento posicional Petrovic</p>
+      </div>
+      <div class="text-right">
+        <span class="text-sm font-bold text-slate-800">Fecha: <span id="printdate"></span></span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-4 gap-4 mb-6 bg-slate-100 p-4 rounded-lg border border-slate-200">
+      <div class="col-span-2"><span class="text-[9px] uppercase font-bold text-slate-500">Paciente</span><p class="text-sm font-bold text-slate-900" id="printpname">--</p></div>
+      <div><span class="text-[9px] uppercase font-bold text-slate-500">Historia clínica</span><p class="text-sm font-bold text-slate-900" id="printphistory">--</p></div>
+      <div><span class="text-[9px] uppercase font-bold text-slate-500">Edad</span><p class="text-sm font-bold text-slate-900" id="printpage">--</p></div>
+      <div class="col-span-2"><span class="text-[9px] uppercase font-bold text-slate-500">Dentición</span><p class="text-sm font-bold text-slate-900" id="printpdent">--</p></div>
+      <div class="col-span-2"><span class="text-[9px] uppercase font-bold text-slate-500">Estadio de maduración</span><p class="text-sm font-bold text-slate-900" id="printpstage">--</p></div>
+    </div>
+
+    <h3 class="text-xs font-black text-slate-800 uppercase border-b border-slate-300 pb-1 mb-3">Valores medidos y calculados</h3>
+    <div class="grid grid-cols-5 gap-2 mb-6 text-center">
+      <div class="border border-slate-300 p-2 rounded"><span class="text-[8px] uppercase text-slate-500 font-bold block">SNA</span><span class="text-sm font-bold text-slate-900" id="printsna">--</span></div>
+      <div class="border border-slate-300 p-2 rounded"><span class="text-[8px] uppercase text-slate-500 font-bold block">SNB</span><span class="text-sm font-bold text-slate-900" id="printsnb">--</span></div>
+      <div class="border border-slate-300 p-2 rounded bg-slate-50"><span class="text-[8px] uppercase text-slate-500 font-bold block">T1</span><span class="text-sm font-black text-slate-900" id="printt1">--</span></div>
+      <div class="border border-slate-300 p-2 rounded bg-slate-50"><span class="text-[8px] uppercase text-slate-500 font-bold block">T2</span><span class="text-sm font-black text-slate-900" id="printt2">--</span></div>
+      <div class="border border-slate-300 p-2 rounded bg-slate-50"><span class="text-[8px] uppercase text-slate-500 font-bold block">T3 ANB</span><span class="text-sm font-black text-slate-900" id="printt3">--</span></div>
+    </div>
+
+    <h3 class="text-xs font-black text-slate-800 uppercase border-b border-slate-300 pb-1 mb-3">Diagnóstico</h3>
+    <div class="grid grid-cols-2 gap-4 mb-6">
+      <div class="border-2 border-slate-400 p-4 rounded-xl text-center">
+        <span class="text-[10px] text-slate-500 font-bold uppercase block">Grupo de rotación</span>
+        <span class="text-4xl font-black text-slate-900" id="printrotcode">--</span>
+        <p class="text-xs font-bold text-slate-700 mt-1" id="printrotclassification">--</p>
+      </div>
+      <div class="border border-slate-300 p-4 rounded-xl">
+        <span class="text-[10px] text-slate-500 font-bold uppercase block">Categoría biológica</span>
+        <span class="text-xl font-black text-slate-900" id="printcattitle">Categoría --</span>
+        <p class="text-[11px] text-slate-600 mt-1" id="printcatdesc">--</p>
+      </div>
+    </div>
+
+    <h3 class="text-xs font-black text-slate-800 uppercase border-b border-slate-300 pb-1 mb-3">Plan de tratamiento</h3>
+    <div class="space-y-3 mb-8">
+      <div class="bg-slate-50 p-3 rounded border border-slate-300">
+        <span class="text-[9px] font-bold uppercase text-slate-500">Interpretación clínica</span>
+        <p class="text-xs text-slate-800 mt-1 font-medium" id="printcasedesc">--</p>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="border border-slate-300 p-3 rounded">
+          <span class="text-[9px] font-bold uppercase text-slate-500">Aparatología opción 1</span>
+          <p class="text-xs font-black text-slate-900 mt-1" id="printapmain">--</p>
+        </div>
+        <div class="border border-slate-300 p-3 rounded">
+          <span class="text-[9px] font-bold uppercase text-slate-500">Alternativa 1</span>
+          <p class="text-xs font-black text-slate-900 mt-1" id="printapalt">--</p>
+        </div><div class="border border-slate-300 p-3 rounded"><span class="text-[9px] font-bold uppercase text-slate-500">Alternativa 2</span><p class="text-xs text-slate-900 mt-1" id="printap3">--</p></div><div class="border border-slate-300 p-3 rounded"><span class="text-[9px] font-bold uppercase text-slate-500">Alternativa 3</span><p class="text-xs text-slate-900 mt-1" id="printap4">--</p></div>
+      </div>
+      <div class="border border-slate-300 p-3 rounded "><span class="text-[10px] font-bold uppercase tracking-wider text-slate-600">Plan según la categoría auxológica</span><p class="text-xs text-slate-800 mt-1 font-semibold" id="printplanobj">--</p><p class="text-xs text-slate-700 mt-1" id="printplanetapa">--</p></div>
+            <div class="grid grid-cols-2 gap-3"><div class="border border-slate-300 p-3 rounded "><span class="text-[10px] font-bold uppercase tracking-wider text-slate-600">Complementos</span><ul class="list-disc pl-4 mt-1 text-xs text-slate-700 space-y-1" id="printplancomp"></ul></div><div class="border border-slate-300 p-3 rounded "><span class="text-[10px] font-bold uppercase tracking-wider text-slate-600">Evitar o usar con cautela</span><ul class="list-disc pl-4 mt-1 text-xs text-slate-700 space-y-1" id="printplanevitar"></ul></div><div class="border border-slate-300 p-3 rounded "><span class="text-[10px] font-bold uppercase tracking-wider text-slate-600">Datos que faltan</span><ul class="list-disc pl-4 mt-1 text-xs text-slate-700 space-y-1" id="printplanfalta"></ul></div><div class="border border-slate-300 p-3 rounded "><span class="text-[10px] font-bold uppercase tracking-wider text-slate-600">Alertas</span><ul class="list-disc pl-4 mt-1 text-xs text-slate-700 space-y-1" id="printplannotas"></ul></div></div>
+      <div class="border border-slate-300 p-3 rounded inline-block mt-2">
+        <span class="text-[9px] font-bold uppercase text-slate-500">Interpretación técnica de Petrovic</span>
+        <span class="text-xs font-bold text-slate-900 ml-2" id="printextstatus">--</span>
+      </div>
+    </div>
+
+    <div class="mt-20 text-center">
+      <div class="w-64 border-b border-slate-500 mx-auto mb-2"></div>
+      <p class="text-xs font-bold text-slate-800">Firma del especialista</p>
+    </div>
+  </div>
+
+  <script>
+    const petrovicData = {
+      'A3 MOB': { cat: 6, ocl: 'Clase III · mesioclusión', desc: 'Mesioclusión severa con mordida abierta. Rotación anterior y alto potencial condilar.' },
+      'A1 NOB': { cat: 5, ocl: 'Clase I · neutroclusión', desc: 'Potencial mandibular alto compensado por rotación anterior, manteniendo relación sagital neutra.' },
+      'A1 DOB': { cat: 5, ocl: 'Clase II · distoclusión', desc: 'Distoclusión con alto potencial mandibular. Excelente pronóstico ortopédico.' },
+      'A2 DOB': { cat: 2, ocl: 'Clase II · distoclusión', desc: 'Distoclusión severa con potencial mandibular disminuido. Tratamiento prolongado.' },
+      'A3 MN': { cat: 6, ocl: 'Clase III · mesioclusión', desc: 'Mesioclusión con mordida cruzada anterior. Altísimo crecimiento mandibular.' },
+      'A1 NN': { cat: 5, ocl: 'Clase I · neutroclusión', desc: 'Equilibrio maxilomandibular con excelente potencial basal.' },
+      'A1 DN': { cat: 5, ocl: 'Clase II · distoclusión', desc: 'Distoclusión favorable gracias a la capacidad de redirección del crecimiento remanente.' },
+      'A2 DN': { cat: 2, ocl: 'Clase II · distoclusión', desc: 'Distoclusión severa con baja respuesta mandibular a aparatos funcionales puros.' },
+      'A3 MDB': { cat: 6, ocl: 'Clase III · mesioclusión', desc: 'Mesioclusión combinada con mordida profunda extrema. Manejo complejo.' },
+      'A1 NDB': { cat: 5, ocl: 'Clase I · neutroclusión', desc: 'Relación sagital neutra con tendencia a mordida profunda.' },
+      'A1 DDB': { cat: 5, ocl: 'Clase II · distoclusión', desc: 'Distoclusión y mordida profunda. Potencial favorable para terapia de avance.' },
+      'A2 DDB': { cat: 2, ocl: 'Clase II · distoclusión', desc: 'Clase II severa y profunda. Mal crecedor, propenso a requerir extracciones.' },
+
+      'R3 MOB': { cat: 5, ocl: 'Clase III · mesioclusión', desc: 'Mesioclusión con mordida abierta. Depende del control ortopédico vertical.' },
+      'R1 NOB': { cat: 4, ocl: 'Clase I · neutroclusión', desc: 'Crecimiento balanceado. Discrepancias resueltas mejor con aparatología fija.' },
+      'R2 DOB': { cat: 3, ocl: 'Clase II · distoclusión', desc: 'Deficiencia mandibular leve. Requiere cambio de dirección del crecimiento.' },
+      'R3 MN': { cat: 5, ocl: 'Clase III · mesioclusión', desc: 'Mesioclusión balanceada sagitalmente. Intervención precoz recomendada.' },
+      'R1 NN': { cat: 4, ocl: 'Clase I · neutroclusión', desc: 'Patrón de crecimiento ideal. Máxima estabilidad biológica.' },
+      'R2 DN': { cat: 3, ocl: 'Clase II · distoclusión', desc: 'Distoclusión moderada. Respuesta funcional aceptable si se intercepta a tiempo.' },
+      'R3 MDB': { cat: 5, ocl: 'Clase III · mesioclusión', desc: 'Mesioclusión y mordida profunda. La sobremordida puede colaborar en la estabilidad.' },
+      'R1 NDB': { cat: 4, ocl: 'Clase I · neutroclusión', desc: 'Patrón armónico pero con compresión intra-arco. Frecuente necesidad de espacio.' },
+      'R2 DDB': { cat: 3, ocl: 'Clase II · distoclusión', desc: 'Clase II moderada con mordida profunda. Manejable con aparatos de desoclusión.' },
+
+      'P2 DOB': { cat: 1, ocl: 'Clase II · distoclusión', desc: 'Crecimiento mandibular deficiente con divergencia facial y mordida abierta. Muy desfavorable.' },
+      'P1 NOB': { cat: 2, ocl: 'Clase I · neutroclusión', desc: 'Rotación posterior compensada. Requiere vigilancia del vector de crecimiento.' },
+      'P1 MOB': { cat: 5, ocl: 'Clase III · mesioclusión', desc: 'Mesioclusión resistente al tratamiento por rotación de apertura.' },
+      'P3 MOB': { cat: 6, ocl: 'Clase III · mesioclusión', desc: 'Prognatismo y divergencia extrema. Posible tratamiento quirúrgico al finalizar el crecimiento.' },
+      'P2 DN': { cat: 1, ocl: 'Clase II · distoclusión', desc: 'Micrognatismo mandibular verdadero. Respuestas muy limitadas a la ortopedia funcional.' },
+      'P1 NN': { cat: 2, ocl: 'Clase I · neutroclusión', desc: 'Relación oclusal límite con crecimiento mandibular posterior pobre.' },
+      'P1 MN': { cat: 5, ocl: 'Clase III · mesioclusión', desc: 'Mesioclusión con rotación posterior. Estabilidad a largo plazo incierta: requiere seguimiento hasta el final del crecimiento.' },
+      'P3 MN': { cat: 6, ocl: 'Clase III · mesioclusión', desc: 'Discrepancia esquelética marcada. Posible cirugía al finalizar el crecimiento.' },
+      'P2 DDB': { cat: 1, ocl: 'Clase II · distoclusión', desc: 'Clase II severa y mordida profunda. Avance difícil por biotipo limitante.' },
+      'P1 NDB': { cat: 2, ocl: 'Clase I · neutroclusión', desc: 'Apiñamientos severos y curva de Spee profunda. Mecánicas más lentas.' },
+      'P1 MDB': { cat: 5, ocl: 'Clase III · mesioclusión', desc: 'Mesioclusión donde la mordida profunda actúa como freno. Medianamente tratable.' },
+      'P3 MDB': { cat: 6, ocl: 'Clase III · mesioclusión', desc: 'Discrepancia esquelética marcada. Evaluar cirugía al finalizar el crecimiento.' }
+    };
+
+    const inSna = document.getElementById('inputsna');
+    const inSnb = document.getElementById('inputsnb');
+    const inLm = document.getElementById('inputlmlsn');
+    const inLn = document.getElementById('inputlnlsn');
+    const inImpa = document.getElementById('impa');
+    const inWits = document.getElementById('wits');
+    const inpName = document.getElementById('patientName');
+    const inpHc = document.getElementById('patientHistory');
+    const inpAge = document.getElementById('patientAge');
+    const inpDent = document.getElementById('patientDentition');
+    const inpStage = document.getElementById('patientStage');
+
+    inpName.addEventListener('input', () => document.getElementById('printpname').innerText = inpName.value || '--');
+    inpHc.addEventListener('input', () => document.getElementById('printphistory').innerText = inpHc.value || '--');
+    inpAge.addEventListener('input', () => document.getElementById('printpage').innerText = inpAge.value || '--');
+    inpDent.addEventListener('change', () => document.getElementById('printpdent').innerText = inpDent.value);
+    inpStage.addEventListener('change', () => document.getElementById('printpstage').innerText = inpStage.selectedOptions[0].text);
+    document.getElementById('printdate').innerText = new Date().toLocaleDateString();
+
+    [inSna, inSnb, inLm, inLn, inImpa, inWits, document.getElementById('gonion'), inpAge, inpDent, inpStage].forEach(input => input.addEventListener('input', calculatePetrovic));
+    [inpDent, inpStage].forEach(input => input.addEventListener('change', calculatePetrovic));
+
+    function getCatDesc(cat) {
+      if (cat === 1) return 'Potencial biológico muy disminuido. Mal crecedor severo.';
+      if (cat === 2) return 'Potencial biológico disminuido. Respuesta funcional limitada.';
+      if (cat === 3) return 'Deficiencia biológica leve. Pronóstico moderadamente favorable.';
+      if (cat === 4) return 'Crecimiento altamente balanceado.';
+      if (cat === 5) return 'Potencial biológico mandibular favorable y superior.';
+      if (cat === 6) return 'Potencial biológico mandibular exacerbado.';
+      return 'No clasificado.';
+    }
+
+    function getSimpleInterpretation(group) {
+      if (!group) return 'No fue posible clasificar el caso en el árbol.';
+      const [first, second] = group.split(' ');
+      const rot = first.startsWith('A') ? 'rotación anterior mandibular' : first.startsWith('R') ? 'rotación neutra' : 'rotación posterior mandibular';
+      const sag = second.startsWith('M') ? 'Clase III / mesioclusión' : second.startsWith('D') ? 'Clase II / distoclusión' : 'Clase I / neutroclusión';
+      const vert = second.endsWith('OB') ? 'mordida abierta' : second.endsWith('DB') ? 'mordida profunda' : 'patrón vertical neutro';
+      return `${rot}, ${sag}, ${vert}.`;
+    }
+
+    
+    function getTechnicalInterpretation(group, t1, t2, t3) {
+      if (!group) return 'Caso no clasificado en el diagrama de Petrovic.';
+      const level1 = t1 > 6 ? 'T1 mayor de 6: rotación anterior mandibular.' : (t1 >= 0 && t1 <= 6 ? 'T1 entre 0 y 6: rotación neutra mandibular.' : 'T1 menor de 0: rotación posterior mandibular.');
+      const level2 = t2 > 3 ? 'T2 mayor de 3: tendencia vertical abierta (OB).' : (t2 >= 0 && t2 <= 3 ? 'T2 entre 0 y 3: patrón vertical neutro (N).' : 'T2 menor de 0: tendencia a mordida profunda (DB).');
+      return `${level1} ${level2} T3 = ${t3.toFixed(1)} ubica el caso en el grupo ${group}.`;
+    }
+
+    // Guía por categoría auxológica y clase (interpretación clínica orientativa; no es un protocolo validado)
+    const GUIA = {
+      '1D': { g: 'P2D', obj: 'Potencial mandibular mínimo: controlar maxilar y vertical.', crece: 'Tracción extraoral según patrón vertical. Funcional solo como prueba, con plazo y metas definidos.', fin: 'Camuflaje si la discrepancia es moderada; evaluación quirúrgica si es severa.' },
+      '2D': { g: 'A2D', obj: 'Potencial mandibular bajo: no depender solo del avance mandibular.', crece: 'Tracción extraoral, sola o combinada con funcional cerca del pico.', fin: 'Ortodoncia fija con camuflaje; evaluación quirúrgica si es severa.' },
+      '2N': { g: 'P1N', obj: 'Clase I con rotación posterior: conservar la relación sagital y controlar la vertical.', crece: 'Tratar el problema presente (transversal, hábito, espacio) y vigilar la apertura vertical.', fin: 'Ortodoncia fija con control vertical.' },
+      '3D': { g: 'R2D', obj: 'Deficiencia mandibular leve: aprovechar el pico de crecimiento.', crece: 'Twin Block o Bionator cerca del pico; tracción extraoral si predomina el maxilar.', fin: 'Ortodoncia fija, con extracciones si el caso lo requiere.' },
+      '4N': { g: 'R1N', obj: 'Crecimiento equilibrado: resolver lo dentario y transversal.', crece: 'Control de espacio o corrección localizada.', fin: 'Ortodoncia fija o alineadores.' },
+      '5N': { g: 'A1N', obj: 'Buen potencial en Clase I: no sobretratar.', crece: 'Control de espacio, vigilancia y manejo de la sobremordida.', fin: 'Ortodoncia fija o alineadores.' },
+      '5D': { g: 'A1D', obj: 'Clase II con buen potencial mandibular: candidato a avance.', crece: 'Twin Block o Bionator; Herbst si hay poca cooperación.', fin: 'Ortodoncia fija o camuflaje.' },
+      '5M': { g: 'P1M, R3M', obj: 'Clase III con crecimiento mandibular que puede reabrirla.', crece: 'Según origen: funcional, Twin Block inverso o placa; maxilar, máscara o BAMP; mandibular, control seriado.', fin: 'Camuflaje solo si queda margen dentario; evaluación quirúrgica si es severa.' },
+      '6M': { g: 'A3M, P3M', obj: 'Crecimiento mandibular máximo: pronóstico ortopédico reservado.', crece: 'Ortopedia solo si hay componente maxilar o funcional, con control seriado y advertencia de posible cirugía.', fin: 'Evaluación ortodóncico-quirúrgica; camuflaje solo en casos leves.' }
+    };
+
+    function planSN(group, t1, t2, t3) {
+      const v = id => document.getElementById(id).value, c = id => document.getElementById(id).checked;
+      const cs = +inpStage.value, age = +inpAge.value, dent = inpDent.value, inc = v('incisal'), tr = v('transv'), vert = v('vertical'), sna = +inSna.value;
+      const clase = group.split(' ')[1][0], rot = group[0], cat = petrovicData[group].cat;
+      const II = clase === 'D', III = clase === 'M', I = !II && !III;
+      const abierta = vert === 'abierta', profunda = vert === 'profunda', cruzAnt = inc === 'cruzada', bordeIII = inc === 'bis' || cruzAnt;
+      const hab = c('habito'), noco = c('nocoop'), fin = cs === 6, crece = !fin, dec = dent === 'Decidua', perm = dent === 'Permanente', mixta = !dec && !perm;
+      const orig = III ? v('origenIII') : '', func = orig === 'funcional', maxDef = orig === 'maxilar' || orig === 'mixto', mandPro = orig === 'mandibular' || orig === 'mixto';
+      const cruzPost = tr === 'cruz', compMax = tr === 'max', comp = cruzPost || compMax;
+      const hiper = rot === 'P' || abierta, hipo = !hiper && (rot === 'A' || profunda);
+      // Un IMPA medido prevalece sobre la apreciación clínica (referencia 90° ± 5°)
+      const impa = v('impa') === '' ? null : +v('impa'), wits = v('wits') === '' ? null : +v('wits'), clin = v('incinf');
+      const inf = impa === null ? clin : impa < 85 ? 'ling' : impa > 95 ? 'vest' : 'normal';
+      const ling = inf === 'ling', vest = inf === 'vest', canInf = c('caninf');
+      // ANB < -4° quedó fuera del ensayo del Twin Block inverso (Minase 2019); P3 = divergencia extrema
+      const severo = (III && (t3 < -4 || rot + group[1] === 'P3')) || (II && t3 >= 9);
+      const temprano = cs <= 2, pico = cs === 3 || cs === 4;
+
+      const mods = [], mod = (x, n) => x && mods.push(n);
+      mod(comp, 'tornillo de expansión o Coffin');
+      mod(abierta && hab, 'doble barra ondulada');
+      mod(hab && !abierta, 'barra ondulada');
+      mod(c('vest') || cruzAnt, 'resortes frontales superiores');
+      mod(c('apin'), 'medio arco vestibular');
+      mod(c('molinf'), 'resortes encapsulados o en S');
+      mod(c('antag'), 'asas oclusales');
+      mod(+v('gonion') > 135 && abierta, 'ajuste de barra por goniaco > 135°');
+      const eschler = ling ? 'sin arco de Eschler activo (inferiores ya lingualizados)' : vest ? 'arco de Eschler activo (inferiores vestibularizados)' : inf === 'normal' ? 'arco de Eschler pasivo o con activación leve' : 'decidir el arco de Eschler después de medir IMPA';
+
+      const R = [];
+      // add(nombre, objetivo, permitido, [[aplica, puntos, motivo]], evidencia, { sn, comp })
+      const add = (nombre, uso, ok, reglas, ev, o = {}) => {
+        if (!ok) return;
+        const m = reglas.filter(r => r[0]);
+        let pts = m.reduce((t, r) => t + r[1], 0);
+        if (o.sn) pts = Math.min(pts, 4);   // menor nivel de evidencia: puntaje con tope
+        if (pts <= 0) return;
+        const extra = o.sn ? mods.concat(o.sn === 'E' && bordeIII ? [eschler] : []) : [];
+        const fav = m.filter(r => r[1] > 0).map(r => r[2]), con = m.filter(r => r[1] < 0).map(r => r[2]);
+        R.push({ pts, nombre, comp: !!o.comp, why: `Objetivo: ${uso} A favor: ${fav.join('; ')}.` + (con.length ? ` En contra: ${con.join('; ')}.` : '') + (extra.length ? ` Modificaciones: ${extra.join('; ')}.` : '') + ` Evidencia: ${ev}.` });
+      };
+      const coop = [noco, -3, 'poca cooperación con aparato removible'];
+      const favII = [cat >= 5, 2, `categoría ${cat}: mayor potencial mandibular`], medII = [cat === 3, 1, 'categoría 3: respuesta posible cerca del pico'], bajaII = [cat <= 2, -2, `categoría ${cat}: respuesta mandibular limitada`];
+      const c5 = [cat === 5, -1, 'categoría 5: el crecimiento mandibular puede reabrir la Clase III'], c6 = [cat === 6, -2, 'categoría 6: crecimiento mandibular máximo'];
+      const sev = [severo, -3, 'discrepancia severa'];
+      const varon = [cs === 5 && v('sexo') === 'M' && age <= 17, 1, 'varón con posible crecimiento residual'];
+      const evSN = 'baja (tesis y reportes de caso)';
+
+      // ---------- CLASE III ----------
+      add('Placa con resortes o aparato 2x4', 'corregir la relación incisiva dentaria o funcional.', crece && !dec && (cruzAnt && (I || func || orig === 'ne') || func && inc === 'bis'),
+        [[func, 5, 'Clase III funcional'], [orig === 'ne', 1, 'origen aún no evaluado'], [I, 5, 'cruzada anterior con base Clase I'], [cruzAnt && !I, 1, 'mordida cruzada anterior'], [inc === 'bis', -1, 'bis a bis: el ensayo estudió mordida cruzada'], [noco, 1, 'el 2x4 es fijo']], 'ensayo aleatorizado (Wiedel 2015)');
+      add('Twin Block inverso cementado con almohadillas labiales', 'reubicar la mandíbula y liberar el maxilar' + (comp ? ', con Hyrax incorporado.' : '. El ensayo incluyó Hyrax: sin déficit transversal la evidencia es indirecta.'), III && cs <= 4 && !dec,
+        [[func, 4, 'componente funcional'], [maxDef, 2, 'retrusión maxilar'], [orig === 'ne', 2, 'origen aún no evaluado'], [orig === 'mandibular', -2, 'prognatismo mandibular'], [ling, 2, 'evita lingualizar más los incisivos inferiores'], [comp, 1, 'admite expansión'], [noco, 1, 'cementado'], [hiper, -1, 'patrón hiperdivergente'], sev, c5, c6], 'un ensayo pequeño, 13 pacientes por grupo (Minase 2019)');
+      add('Máscara facial', 'protracción del maxilar.', III && cs <= 3 && !func,
+        [[maxDef, 5, 'retrusión maxilar'], [orig === 'ne', 2, 'componente maxilar por confirmar'], [temprano, 2, `CS${cs}, prepuberal`], [dent === 'Mixta Tardía' || perm, -1, 'efecto menor que en etapas tempranas'], [orig === 'mandibular', -4, 'prognatismo mandibular'], [ling, -2, 'puede lingualizar más los inferiores'], [hiper, -1, 'puede abrir la rotación mandibular'], [noco, -3, 'requiere uso diario prolongado'], c5, c6], 'Cochrane 2024; beneficio no mantenido a 6 años');
+      add('BAMP (miniplacas y elásticos)', 'protracción maxilar con anclaje óseo; requiere cirugía menor.', III && maxDef && crece && !dec && age >= 11 && canInf,
+        [[true, 5, 'retrusión maxilar'], [ling, 2, 'descompensa los incisivos inferiores'], [hiper, 1, 'mejor control vertical que la máscara'], [severo, 1, 'discrepancia severa'], [cs === 5, -2, 'poco crecimiento restante'], [noco, -2, 'requiere usar elásticos'], varon, c5, c6], 'estudios controlados no aleatorizados (De Clerck 2010)');
+      add('Fränkel III', 'modificar la presión labial y la postura mandibular.', III && cs <= 3,
+        [[func, 3, 'componente funcional'], [maxDef, 2, 'componente maxilar'], [orig === 'ne', 2, 'origen aún no evaluado'], [temprano, 2, 'prepuberal'], [ling, -2, 'puede lingualizar más los inferiores'], sev, coop, c5, c6], 'metaanálisis de cohortes (Yang 2014)');
+      add('Bionator III', 'cambio de postura en Clase III leve.', III && cs <= 3 && !dec && !severo,
+        [[func, 3, 'componente funcional'], [maxDef, 2, 'deficiencia maxilar'], [hipo, 2, 'patrón hipodivergente'], [hiper, -2, 'patrón hiperdivergente'], [ling, -1, 'vigilar los incisivos inferiores'], coop, c5, c6], 'estudio de 39 casos con controles (1998)');
+      add('Control del crecimiento y reevaluación', 'trazados seriados antes de compensar o decidir cirugía.', III && crece && (mandPro || severo || cat === 6 || ling || cs === 5),
+        [[mandPro, 3, 'componente mandibular'], [cat === 6, 3, 'categoría 6'], [severo, 2, 'discrepancia severa'], [cs === 5, 2, 'crecimiento residual'], [ling, 1, 'compensación dentaria presente'], [wits !== null && wits <= -5, 1, 'Wits muy negativo']], 'criterio clínico');
+
+      // ---------- CLASE II ----------
+      add('Twin Block', 'avance mandibular.', II && cs >= 2 && cs <= 4 && !dec,
+        [[true, 3, 'Clase II en crecimiento'], [pico, 2, `CS${cs}, cerca del pico`], [inc === 'resalte', 1, 'resalte aumentado'], [ling, 1, 'margen para proclinar inferiores'], [vest, -2, 'proclina inferiores ya vestibularizados'], favII, medII, bajaII, sev, coop], 'Cochrane 2018');
+      add('Herbst', 'avance mandibular fijo.', II && cs >= 3 && cs <= 5 && !dec && dent !== 'Mixta Temprana',
+        [[true, 3, 'Clase II'], [pico, 2, `CS${cs}, cerca del pico`], [noco, 2, 'no depende de la cooperación'], [vest, -3, 'proclina inferiores ya vestibularizados'], [hiper, -1, 'patrón hiperdivergente'], favII, medII, bajaII, varon, sev], 'metaanálisis');
+      add('Bionator', 'postura mandibular y función.', II && cs <= 4 && !dec,
+        [[true, 3, 'Clase II en crecimiento'], [pico, 1, `CS${cs}, cerca del pico`], [hipo, 1, 'patrón hipodivergente'], [hiper, -2, 'patrón hiperdivergente'], [vest, -2, 'puede proclinar inferiores ya vestibularizados'], favII, medII, bajaII, sev, coop], 'Cochrane 2018 (aparatos funcionales)');
+      add('Tracción extraoral ' + (hiper ? 'de tiro alto' : 'cervical o combinada'), 'restringir el avance maxilar.', II && cs <= 4 && !dec,
+        [[true, 2, 'Clase II en crecimiento'], [sna > 84, 2, 'SNA aumentado'], [cat <= 2, 3, `categoría ${cat}: conviene no depender de la mandíbula`], [cat === 3, 1, 'categoría 3'], [hiper, 1, 'permite control vertical'], [vest, 1, 'no se apoya en los incisivos inferiores'], coop], 'metaanálisis a corto plazo (2017)');
+      add('Vigilar y tratar cerca del pico', 'evitar un tratamiento en dos fases sin necesidad.', II && temprano && inc !== 'resalte', [[true, 5, `CS${cs}, sin resalte aumentado`]], 'Cochrane 2018');
+      add('Fase temprana para reducir el resalte', 'proteger los incisivos con un funcional.', II && temprano && mixta && inc === 'resalte', [[true, 6, 'resalte aumentado en dentición mixta'], coop], 'Cochrane 2018: menos trauma incisal');
+
+      // ---------- TRANSVERSAL, VERTICAL Y HÁBITOS (complementos) ----------
+      const K = { comp: true };
+      add('Disyuntor Hyrax', 'expansión maxilar.', comp && cs <= 4 && !dec, [[cruzPost, 5, 'cruzada posterior'], [compMax, 3, 'compresión maxilar por confirmar en modelos'], [hiper, -1, 'vigilar la vertical']], 'Cochrane 2014', K);
+      add('Quad-helix', 'expansión dentoalveolar fija.', comp && crece && mixta, [[cruzPost, 4, 'cruzada posterior'], [compMax, 3, 'compresión maxilar'], [noco, 1, 'fijo']], 'Cochrane 2014', K);
+      add('Trampa lingual', 'controlar la interposición lingual.', crece && hab && abierta && !dec, [[true, 5, 'hábito lingual con mordida abierta'], [noco, 1, 'fija']], 'revisión sistemática 2025', K);
+      add('Terapia miofuncional', 'reeducar postura y deglución.', hab, [[true, 4, 'hábito o postura lingual'], [noco, -2, 'requiere cooperación']], 'limitada', K);
+      add('Intrusión molar con microtornillos', 'control vertical.', perm && cs >= 4 && abierta, [[true, 4, 'mordida abierta'], [rot === 'P', 1, 'rotación posterior']], 'criterio clínico', K);
+
+      // ---------- SIMÕES NETWORK ----------
+      add('SN1', 'guía suave y desarrollo transversal.', crece && !III, [[I, 2, 'Clase I'], [II && t3 <= 6, 2, 'Clase II leve'], [tr === 'mand', 2, 'compresión mandibular'], coop], evSN, { sn: 'S' });
+      add('SN2', 'apartar la lengua del arco inferior.', crece && !severo, [[abierta && hab, 3, 'mordida abierta con hábito'], [func, 1, 'Clase III funcional'], coop], evSN, { sn: 'E' });
+      add('SN3', 'cambiar la postura mandibular y lingual.', crece && (abierta || bordeIII || III) && !II && orig !== 'mandibular',
+        [[func, 3, 'Clase III funcional'], [maxDef, 1, 'componente maxilar'], [orig === 'ne', 1, 'origen aún no evaluado'], [I && bordeIII, 2, 'Clase I con bis a bis o cruzada'], [abierta, 2, 'mordida abierta'], [bordeIII && !I, 1, 'bis a bis o cruzada'], [vest && bordeIII, 2, 'inferiores vestibularizados'], [ling && bordeIII, -2, 'inferiores ya lingualizados'], sev, c6, coop], evSN, { sn: 'E' });
+      add('SN6', 'cambio de postura sagital.', crece && II && !dec && !bordeIII, [[t3 > 6, 2, 'distoclusión marcada'], [inc === 'resalte', 2, 'resalte aumentado'], coop], evSN, { sn: 'S' });
+      add('SN7', 'estimulación maxilar.', crece && !severo && III && !mandPro, [[maxDef, 2, 'retrusión maxilar leve'], [func, 1, 'componente funcional'], [bordeIII, 1, 'bis a bis o cruzada'], c6, coop], evSN, { sn: 'S' });
+      add('SN4', 'escudos laterales y labiales.', fin && !I && !severo, [[true, 2, 'descrito en adultos'], [cruzPost, 1, 'cruzada posterior'], coop], evSN, { sn: 'S' });
+      add('SN5', 'admite dientes artificiales.', crece, [[c('perdidas'), 4, 'pérdidas dentarias'], coop], evSN, { sn: 'S', comp: true });
+
+      // ---------- CLASE I Y CRECIMIENTO FINALIZADO ----------
+      add('Ortodoncia fija o alineadores', fin && severo ? 'preparación o alineación según el plan quirúrgico.' : 'alineación y control oclusal.', perm || fin, [[perm, 2, 'dentición permanente'], [fin, 4, 'crecimiento finalizado'], [c('apin'), 1, 'apiñamiento']], 'práctica habitual');
+      add('Camuflaje con elásticos o extracciones', 'compensación dentaria.', fin && !I && !severo, [[true, 4, 'sin crecimiento y discrepancia no severa'], [II && cat <= 3, 1, `categoría ${cat}`], [III && ling, -3, 'queda poco margen para compensar'], [III && cat === 6, -1, 'categoría 6']], 'criterio clínico');
+      add('Evaluación ortodóncico-quirúrgica', 'corregir la discrepancia ósea.', fin && !I && (severo || III && (cat === 6 || ling)), [[severo, 9, 'discrepancia severa sin crecimiento'], [!severo && cat === 6, 4, 'categoría 6'], [!severo && ling, 3, 'incisivos ya compensados']], 'criterio clínico');
+      add('Observación y control de espacio', 'seguimiento sin aparato activo.', crece && I && !cruzAnt, [[true, 3, 'base Clase I'], [cat >= 4, 1, `categoría ${cat}: crecimiento favorable`], [c('apin'), 1, 'apiñamiento: analizar espacio']], 'criterio clínico');
+      add('Retención y control', 'mantener resultados.', fin && I, [[true, 1, 'Clase I sin crecimiento']], 'criterio clínico');
+
+      R.sort((x, y) => y.pts - x.pts);
+      const ops = (I ? R : R.filter(o => !o.comp)).slice(0, 4);
+      const complementos = R.filter(o => o.comp && !ops.includes(o)).slice(0, 3);
+      if (!ops.length) ops.push({ pts: 0, nombre: 'Observación y reevaluación', why: 'Ningún aparato reúne criterios suficientes con estos datos. Complete los datos faltantes y reevalúe.' });
+
+      const evitar = [], falta = [], notas = [];
+      const e = (x, t) => x && evitar.push(t), f = (x, t) => x && falta.push(t), n = (x, t) => x && notas.push(t);
+      e(III && ling && crece, 'Arco de Eschler activo y Twin Block inverso convencional: lingualizan más los incisivos inferiores.');
+      e(func, 'Máscara facial como primera opción: corregir antes el desplazamiento y repetir el ANB en relación céntrica.');
+      e(orig === 'mandibular', 'Protracción maxilar como único tratamiento: el origen es mandibular.');
+      e(III && !comp && crece, 'Expansión solo para acompañar la protracción: no hay déficit transversal registrado.');
+      e(III && maxDef && crece && !dec && (age < 11 || !canInf), 'BAMP por ahora: requiere unos 11 años y caninos inferiores permanentes erupcionados.');
+      e(II && crece && cat <= 2, 'Esperar un gran avance mandibular con un aparato funcional.');
+      e(II && crece && vest, 'Avance mandibular sin controlar los incisivos inferiores.');
+      e(noco && crece, 'Plan basado solo en aparatos removibles.');
+      e(hab && !abierta, 'Trampa lingual de rutina: no hay mordida abierta registrada.');
+      e(fin, 'Aparatos ortopédicos con la expectativa de modificar el crecimiento.');
+      e(dec, 'Aparatología fija convencional y anclaje esquelético en dentición decidua.');
+      f(III && orig === 'ne', 'Origen de la Clase III (relación céntrica, maxilar o mandibular).');
+      f(!I && inf === 'ne', 'IMPA o inclinación clínica de los incisivos inferiores.');
+      f(III && wits === null, 'Wits.');
+      f(!v('sexo'), 'Sexo.');
+      n(III && orig === 'ne', 'Orden provisional: la recomendación puede cambiar al registrar el origen de la Clase III.');
+      n(III && ling, 'Incisivos inferiores lingualizados: la relación incisiva puede ocultar una discrepancia ósea mayor.');
+      n(III && wits !== null && wits <= -5 && t3 > -2, 'Wits muy negativo con ANB poco alterado: revisar el trazado y la severidad real.');
+      n(impa !== null && clin !== 'ne' && clin !== inf, 'El IMPA no coincide con la inclinación clínica: se usó el IMPA.');
+      n(I && bordeIII, 'Petrovic indica Clase I con relación incisiva bis a bis o cruzada: descartar causa dentaria, desplazamiento funcional o error de trazado.');
+      n(II && bordeIII, 'La relación bis a bis o cruzada no concuerda con Clase II: revisar trazado y oclusión.');
+      n(III && inc === 'resalte', 'El resalte aumentado no concuerda con Clase III: revisar trazado y oclusión.');
+      n(III && cat === 6 && crece, 'Informar a la familia la posibilidad de cirugía al final del crecimiento.');
+      n(III && cat === 5 && crece, 'Estabilidad a largo plazo incierta: controlar hasta finalizar el crecimiento.');
+      n(compMax, 'Confirmar la compresión maxilar en modelos antes de expandir.');
+      n(crece && c('linea'), 'Desviación mandibular: descartar desplazamiento funcional o asimetría.');
+      n(v('sexo') === 'F' && age >= 10 && age <= 15 && crece, 'Registrar la menarquia para interpretar el crecimiento restante.');
+      n(cs === 5, 'CS5: crecimiento residual escaso.');
+      n((age < 8 && cs >= 4) || (age > 17 && cs <= 2) || (age < 6 && perm) || (age > 15 && !perm), 'Edad, dentición y estadio no concuerdan: revisar.');
+      n([t1, t1 - 6, t2, t2 - 3].some(x => Math.abs(x) <= 0.5), 'Valor limítrofe (±0,5): repetir el trazado, el grupo podría cambiar.');
+      n(ops.length > 1 && ops[0].pts === ops[1].pts, 'Las dos primeras opciones empatan: decidir por el examen clínico.');
+      const clave = cat + clase, G = GUIA[clave];
+      return { ops, complementos, evitar, falta, notas, clave, inf, objetivo: G.obj, etapa: fin ? G.fin : G.crece, estado: fin ? 'Sin crecimiento activo' : cs === 5 ? 'Crecimiento residual' : 'Crecimiento activo' };
+    }
+
+    function pintarLista(id, items, vacio) {
+      const ul = document.getElementById(id); ul.textContent = '';
+      (items.length ? items : [vacio]).forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+    }
+    function pintarGuia(clave) {
+      const tb = document.getElementById('guiacat'); tb.textContent = '';
+      Object.entries(GUIA).forEach(([k, g]) => {
+        const r = document.createElement('tr'); r.className = 'border-t border-slate-200 align-top' + (k === clave ? ' bg-emerald-50 font-semibold' : '');
+        [`${k[0]} · Clase ${{ D: 'II', N: 'I', M: 'III' }[k[1]]} (${g.g})`, g.crece, g.fin].forEach(t => { const d = document.createElement('td'); d.className = 'p-2'; d.textContent = t; r.appendChild(d); });
+        tb.appendChild(r);
+      });
+    }
+    function pintarPlan(p) {
+      const $ = id => document.getElementById(id);
+      ['', 'print'].forEach(x => {
+        $(x + 'planobj').textContent = p ? p.objetivo : '--';
+        $(x + 'planetapa').textContent = p ? p.etapa : '--';
+        pintarLista(x + 'plancomp', p ? p.complementos.map(o => o.nombre + '. ' + o.why) : [], 'Ninguno con estos datos.');
+        pintarLista(x + 'planevitar', p ? p.evitar : [], 'Sin restricciones específicas.');
+        pintarLista(x + 'planfalta', p ? p.falta : [], 'Ninguno.');
+        pintarLista(x + 'plannotas', p ? p.notas : [], 'Sin alertas.');
+      });
+      pintarGuia(p && p.clave);
+    }
+
+    function identifyGroup(t1, t2, t3) {
+      if (t1 > 6) {
+        if (t2 > 3) {
+          if (t3 <= 1.5) return 'A3 MOB';
+          if (t3 > 1.5 && t3 <= 5.5) return 'A1 NOB';
+          if (t3 > 5.5 && t3 <= 8.5) return 'A1 DOB';
+          return 'A2 DOB';
+        }
+        if (t2 >= 0 && t2 <= 3) {
+          if (t3 <= 0) return 'A3 MN';
+          if (t3 > 0 && t3 <= 4) return 'A1 NN';
+          if (t3 > 4 && t3 <= 7) return 'A1 DN';
+          return 'A2 DN';
+        }
+        if (t3 <= -1.5) return 'A3 MDB';
+        if (t3 > -1.5 && t3 <= 3) return 'A1 NDB';
+        if (t3 > 3 && t3 <= 6) return 'A1 DDB';
+        return 'A2 DDB';
+      }
+
+      if (t1 >= 0 && t1 <= 6) {
+        if (t2 > 3) {
+          if (t3 <= 1) return 'R3 MOB';
+          if (t3 > 1 && t3 <= 5) return 'R1 NOB';
+          return 'R2 DOB';
+        }
+        if (t2 >= 0 && t2 <= 3) {
+          if (t3 <= 0) return 'R3 MN';
+          if (t3 > 0 && t3 <= 4) return 'R1 NN';
+          return 'R2 DN';
+        }
+        if (t3 <= -1) return 'R3 MDB';
+        if (t3 > -1 && t3 <= 3) return 'R1 NDB';
+        return 'R2 DDB';
+      }
+
+      if (t2 > 3) {
+        if (t3 > 5.5) return 'P2 DOB';
+        if (t3 > 1 && t3 <= 5.5) return 'P1 NOB';
+        if (t3 > -6 && t3 <= 1) return 'P1 MOB';
+        return 'P3 MOB';
+      }
+      if (t2 >= 0 && t2 <= 3) {
+        if (t3 > 4) return 'P2 DN';
+        if (t3 > 0 && t3 <= 4) return 'P1 NN';
+        if (t3 > -7 && t3 <= 0) return 'P1 MN';
+        return 'P3 MN';
+      }
+      if (t3 > 3) return 'P2 DDB';
+      if (t3 > -1 && t3 <= 3) return 'P1 NDB';
+      if (t3 > -8 && t3 <= -1) return 'P1 MDB';
+      return 'P3 MDB';
+    }
+
+    function calculatePetrovic() {
+      const sna = parseFloat(inSna.value || 0);
+      const snb = parseFloat(inSnb.value || 0);
+      const lmmed = parseFloat(inLm.value || 0);
+      const lnmed = parseFloat(inLn.value || 0);
+      const pDent = inpDent.value;
+      const pStage = inpStage.value;
+
+      const malos = [[inSna,60,100],[inSnb,55,100],[inLm,10,60],[inLn,-5,25],[inpAge,3,99],[inImpa,50,130],[inWits,-25,25]].filter(([el,min,max]) => (el.value === '' ? el !== inImpa && el !== inWits || el.validity.badInput : false) || el.value !== '' && (+el.value < min || +el.value > max));
+      [inSna,inSnb,inLm,inLn,inpAge,inImpa,inWits].forEach(el => el.style.borderColor = malos.some(x => x[0] === el) ? '#e11d48' : '');
+      if (malos.length) {
+        pintarPlan(null);
+        document.getElementById('dynamicbadgestatus').innerText = 'Datos incompletos';
+        ['printsna','printsnb'].forEach(id => document.getElementById(id).innerText = '--');
+        ['calclmesp','calclnesp','calct1','calct2','calct3','rescode','printrotcode','printt1','printt2','printt3','apmainname','apaltname','printapmain','printapalt','apmaindesc','apaltdesc','ap3name','ap3desc','ap4name','ap4desc','printap3','printap4'].forEach(id => document.getElementById(id).innerText = '--');
+        ['clinicaldesc','printcasedesc','resclassification'].forEach(id => document.getElementById(id).innerText = 'Complete o corrija los campos marcados en rojo.');
+        ['rescat','rescatdesc','opcomparador','opextraccion','printextstatus','printcattitle','printcatdesc','printrotclassification'].forEach(id => document.getElementById(id).innerText = '--');
+        return;
+      }
+      const lmesp = 192 - (2 * snb);
+      const lnesp = (lmmed / 2) - 7;
+      const t1 = Math.round((lmesp - lmmed) * 10) / 10;
+      const t2 = Math.round((lnesp - lnmed) * 10) / 10;
+      const t3 = Math.round((sna - snb) * 10) / 10;
+
+      document.getElementById('calclmesp').innerText = lmesp.toFixed(1);
+      document.getElementById('calclnesp').innerText = lnesp.toFixed(1);
+      document.getElementById('calct1').innerText = t1.toFixed(1);
+      document.getElementById('calct2').innerText = t2.toFixed(1);
+      document.getElementById('calct3').innerText = t3.toFixed(1);
+      document.getElementById('printsna').innerText = sna.toFixed(1);
+      document.getElementById('printsnb').innerText = snb.toFixed(1);
+      document.getElementById('printt1').innerText = t1.toFixed(1);
+      document.getElementById('printt2').innerText = t2.toFixed(1);
+      document.getElementById('printt3').innerText = t3.toFixed(1);
+
+      const group = identifyGroup(t1, t2, t3);
+      const rData = petrovicData[group];
+
+      const t1Path = t1 > 6 ? 'T1 > 6 → A' : (t1 >= 0 && t1 <= 6 ? '0 ≤ T1 ≤ 6 → R' : 'T1 < 0 → P');
+      const t2Path = t2 > 3 ? 'T2 > 3' : (t2 >= 0 && t2 <= 3 ? '0 ≤ T2 ≤ 3' : 'T2 < 0');
+      const path = `${t1Path} · ${t2Path} · T3 = ${t3.toFixed(1)} → ${group}`;
+
+      document.getElementById('rescode').innerText = group;
+      document.getElementById('resclassification').innerText = rData ? rData.ocl : 'No clasificado';
+      document.getElementById('opcomparador').innerText = getTechnicalInterpretation(group, t1, t2, t3);
+      document.getElementById('opextraccion').innerText = getSimpleInterpretation(group);
+      document.getElementById('printrotcode').innerText = group;
+      document.getElementById('printrotclassification').innerText = rData ? rData.ocl : 'No clasificado';
+      document.getElementById('printextstatus').innerText = getTechnicalInterpretation(group, t1, t2, t3);
+
+      if (rData) {
+        const catDesc = getCatDesc(rData.cat);
+        document.getElementById('rescat').innerText = `Categoría ${rData.cat}`;
+        document.getElementById('rescatdesc').innerText = catDesc;
+        document.getElementById('printcattitle').innerText = `Categoría ${rData.cat}`;
+        document.getElementById('printcatdesc').innerText = catDesc;
+
+        const p = planSN(group, t1, t2, t3);
+        const $ = id => document.getElementById(id);
+        $('dynamicbadgestatus').innerText = p.estado;
+        ['apmain','apalt','ap3','ap4'].forEach((id, i) => {
+          const o = p.ops[i] || { nombre: 'Sin otra opción compatible', why: '', pts: 0 };
+          $(id + 'name').innerText = o.nombre + (o.pts ? ` (${o.pts} ${o.pts === 1 ? 'punto' : 'puntos'})` : '');
+          $(id + 'desc').innerText = o.why;
+          $('print' + id).innerText = o.nombre + '. ' + o.why;
+        });
+        $('cardapalt').style.opacity = 1;
+        $('clinicaldesc').innerText = rData.desc;
+const sel = id => $(id).selectedOptions[0].text;
+        $('printcasedesc').innerText = `Sexo: ${$('sexo').value ? sel('sexo') : 'sin registrar'}. ML/NSL ${lmmed}°, NL/NSL ${lnmed}°. IMPA: ${inImpa.value || 'sin dato'}. Wits: ${inWits.value || 'sin dato'}. Relación incisiva: ${sel('incisal')}. Vertical: ${sel('vertical')}. Transversal: ${sel('transv')}. Incisivos inferiores: ${{ ne: 'sin evaluar', normal: 'normales', ling: 'lingualizados', vest: 'vestibularizados' }[p.inf]}.${rData.ocl.startsWith('Clase III') ? ' Origen: ' + sel('origenIII') + '.' : ''} ${rData.desc} Apoyo diagnóstico: requiere validación del especialista.`;
+        pintarPlan(p);
+      } else {
+        document.getElementById('rescat').innerText = 'Categoría --';
+        document.getElementById('rescatdesc').innerText = 'Los valores generaron un patrón no catalogado.';
+                document.getElementById('apmainname').innerText = 'Sin recomendación';
+        document.getElementById('apmaindesc').innerText = 'Revise medidas y diagrama.';
+        document.getElementById('apaltname').innerText = 'Sin recomendación';
+        document.getElementById('apaltdesc').innerText = 'Revise medidas y diagrama.';
+        document.getElementById('printcattitle').innerText = 'Categoría --';
+        document.getElementById('printcatdesc').innerText = 'No clasificado';
+        document.getElementById('printcasedesc').innerText = `Los valores insertados generan un vector de crecimiento atípico. Ruta analizada: ${path}.`;
+        document.getElementById('printapmain').innerText = 'No indicado';
+        document.getElementById('printapalt').innerText = 'No indicado';
+      }
+    }
+
+    ['origenIII','incinf','caninf','sexo','incisal','vertical','transv','habito','perdidas','nocoop','apin','vest','molinf','antag','linea','gonion'].forEach(id => document.getElementById(id).addEventListener('change', calculatePetrovic));
+
+    window.onload = function () {
+      document.getElementById('printpage').innerText = inpAge.value;
+      document.getElementById('printpdent').innerText = inpDent.value;
+      document.getElementById('printpstage').innerText = inpStage.selectedOptions[0].text;
+      calculatePetrovic();
+    };
+  </script>
+</body>
+</html>
