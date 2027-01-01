@@ -5,7 +5,7 @@ import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   sendPasswordResetEmail,
-  signOut
+  signOut, EmailAuthProvider, reauthenticateWithCredential
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
   getFirestore,
@@ -30,7 +30,7 @@ const firebaseConfig = {
 };
 
 const TRIAL_DAYS = 14;
-const CACHE_KEY = "denti_auth_sub_cache_v1";
+const CACHE_KEY = "denti_auth_sub_cache_v1"; const SYNC_COOLDOWN_MS = 10000; const ADMIN_UNLOCK_MS = 5 * 60 * 1000; let adminUnlockedUntil = 0; let lastSyncAt = 0;
 
 let paymentConfig = {
   yapeNumber: "",
@@ -471,7 +471,7 @@ async function openAdminPanel() {
   ensureUI();
   const modal = document.getElementById("denti-admin-modal");
   const card = document.getElementById("denti-admin-card");
-  modal.classList.remove("hidden");
+  modal.classList.remove("hidden"); if (Date.now() > adminUnlockedUntil) { card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><strong>Confirmar contraseña de Administrador</strong><button type="button" class="da-mini-btn" id="daCancelAdminAuth" style="background:#e2e8f0">Cerrar</button></div><p style="font-size:12px;color:#475569;margin:0 0 10px">Por seguridad, vuelve a ingresar tu contraseña para abrir el panel de cuentas.</p><form id="daAdminAuthForm"><div class="da-field"><input id="daAdminPass" type="password" placeholder="Tu contraseña" required maxlength="128" autocomplete="current-password"></div><button type="submit" class="da-btn">Desbloquear panel</button><div class="da-msg" id="daAdminAuthMsg"></div></form>`; card.querySelector("#daCancelAdminAuth")?.addEventListener("click", () => modal.classList.add("hidden")); card.querySelector("#daAdminAuthForm")?.addEventListener("submit", async ev => { ev.preventDefault(); const pass = card.querySelector("#daAdminPass")?.value || ""; const m = card.querySelector("#daAdminAuthMsg"); try { await reauthenticateWithCredential(currentUser, EmailAuthProvider.credential(currentUser.email, pass)); adminUnlockedUntil = Date.now() + ADMIN_UNLOCK_MS; openAdminPanel(); } catch (err) { m.className = "da-msg err"; m.textContent = errText(err); } }); return; }
   await loadPaymentConfig();
 
   card.innerHTML = `
@@ -558,10 +558,10 @@ async function openAdminPanel() {
           </div>
           ${u.role === "admin" ? "" : `
           <div style="display:flex;gap:4px;flex-wrap:wrap">
-            <button type="button" class="da-mini-btn" data-uid="${u.id}" data-days="30" style="background:#059669;color:#fff">+30d</button>
-            <button type="button" class="da-mini-btn" data-uid="${u.id}" data-days="90" style="background:#0284c7;color:#fff">+90d</button>
-            <button type="button" class="da-mini-btn" data-uid="${u.id}" data-days="365" style="background:#7c3aed;color:#fff">+1 año</button>
-            <button type="button" class="da-mini-btn" data-uid="${u.id}" data-suspend="1" style="background:#e11d48;color:#fff">Bloquear</button>
+            <button type="button" class="da-mini-btn" data-uid="${esc(u.id)}" data-days="30" style="background:#059669;color:#fff">+30d</button>
+            <button type="button" class="da-mini-btn" data-uid="${esc(u.id)}" data-days="90" style="background:#0284c7;color:#fff">+90d</button>
+            <button type="button" class="da-mini-btn" data-uid="${esc(u.id)}" data-days="365" style="background:#7c3aed;color:#fff">+1 año</button>
+            <button type="button" class="da-mini-btn" data-uid="${esc(u.id)}" data-suspend="1" style="background:#e11d48;color:#fff">Bloquear</button>
           </div>`}
         </div>`;
     }).join("");
@@ -590,7 +590,7 @@ async function openAdminPanel() {
   }
 }
 
-const SYNC_STORES = ["patients", "appointments", "budgets", "clinicalRecords", "settings"]; function sanitizeForCloud(obj) { const clean = JSON.parse(JSON.stringify(obj)); const walk = v => { if (!v || typeof v !== "object") return v; if (Array.isArray(v)) return v.map(walk); for (const k of Object.keys(v)) { if (typeof v[k] === "string" && v[k].startsWith("data:image/") && v[k].length > 300000) delete v[k]; else if (v[k] && typeof v[k] === "object") v[k] = walk(v[k]); } return v; }; return walk(clean); } function setupCloudSync(user) { window.DentiCloud = { uid: user.uid, async push(store, record) { if (!SYNC_STORES.includes(store) || !record) return; const id = String(record.id || record.key || ""); if (!id) return; await setDoc(doc(db, "clinics", user.uid, store, id), { ...sanitizeForCloud(record), _cloudUpdatedAt: Date.now() }, { merge: true }); }, async remove(store, id) { if (!SYNC_STORES.includes(store) || !id) return; await deleteDoc(doc(db, "clinics", user.uid, store, String(id))); }, async syncNow() { if (!window.DentiDB) return; const toTs = r => Number(r?._cloudUpdatedAt || Date.parse(r?.updatedAt || r?.createdAt || "") || 0); for (const store of SYNC_STORES) { const locals = (await window.DentiDB?.getAll(store)) || []; const snap = await getDocs(collection(db, "clinics", user.uid, store)); const localMap = new Map(); for (const r of locals) { const id = String(r?.id || r?.key || ""); if (id) localMap.set(id, r); } const cloudMap = new Map(); snap.forEach(d => { const data = d.data(); const id = String(data?.id || data?.key || d.id || ""); if (id) cloudMap.set(id, data); }); for (const [id, cloudDoc] of cloudMap) { const localDoc = localMap.get(id); if (!localDoc || toTs(cloudDoc) > toTs(localDoc)) { await window.DentiDB.put(store, cloudDoc, { skipCloud: true }); } } for (const [id, localDoc] of localMap) { const cloudDoc = cloudMap.get(id); if (!cloudDoc || toTs(localDoc) > toTs(cloudDoc)) { await setDoc(doc(db, "clinics", user.uid, store, id), { ...sanitizeForCloud(localDoc), _cloudUpdatedAt: toTs(localDoc) || Date.now() }, { merge: true }); } } } try { window.renderAppointmentsList?.(); } catch {} try { window.updateDashboardStats?.(); } catch {} try { window.renderPatientDirectory?.(); } catch {} try { window.renderPatientsTable?.(); } catch {} window.dispatchEvent(new CustomEvent("denti-cloud-synced", { detail: { uid: user.uid, at: Date.now() } })); const bar = document.getElementById("denti-sub-bar"); if (bar) { let badge = bar.querySelector("#daSyncBadge"); if (!badge) { badge = document.createElement("span"); badge.id = "daSyncBadge"; badge.style.cssText = "font-size:11px;color:#0369a1;margin-left:4px"; bar.prepend(badge); } badge.textContent = "☁ Sincronizado"; setTimeout(() => { if (badge.isConnected) badge.remove(); }, 2500); } } }; } async function evaluateAccess(user) {
+const SYNC_STORES = ["patients", "appointments", "budgets", "clinicalRecords", "settings"]; function sanitizeForCloud(obj) { const clean = JSON.parse(JSON.stringify(obj)); const walk = v => { if (!v || typeof v !== "object") return v; if (Array.isArray(v)) return v.map(walk); for (const k of Object.keys(v)) { if (typeof v[k] === "string" && v[k].startsWith("data:image/") && v[k].length > 300000) delete v[k]; else if (v[k] && typeof v[k] === "object") v[k] = walk(v[k]); } return v; }; return walk(clean); } function setupCloudSync(user) { window.DentiCloud = { uid: user.uid, async push(store, record) { if (!SYNC_STORES.includes(store) || !record) return; const id = String(record.id || record.key || ""); if (!id) return; await setDoc(doc(db, "clinics", user.uid, store, id), { ...sanitizeForCloud(record), _cloudUpdatedAt: Date.now() }, { merge: true }); }, async remove(store, id) { if (!SYNC_STORES.includes(store) || !id) return; await deleteDoc(doc(db, "clinics", user.uid, store, String(id))); }, async syncNow() { if (!window.DentiDB) return; if (Date.now() - lastSyncAt < SYNC_COOLDOWN_MS) return; lastSyncAt = Date.now(); const toTs = r => Number(r?._cloudUpdatedAt || Date.parse(r?.updatedAt || r?.createdAt || "") || 0); for (const store of SYNC_STORES) { const locals = (await window.DentiDB?.getAll(store)) || []; const snap = await getDocs(collection(db, "clinics", user.uid, store)); const localMap = new Map(); for (const r of locals) { const id = String(r?.id || r?.key || ""); if (id) localMap.set(id, r); } const cloudMap = new Map(); snap.forEach(d => { const data = d.data(); const id = String(data?.id || data?.key || d.id || ""); if (id) cloudMap.set(id, data); }); for (const [id, cloudDoc] of cloudMap) { const localDoc = localMap.get(id); if (!localDoc || toTs(cloudDoc) > toTs(localDoc)) { await window.DentiDB.put(store, cloudDoc, { skipCloud: true }); } } for (const [id, localDoc] of localMap) { const cloudDoc = cloudMap.get(id); if (!cloudDoc || toTs(localDoc) > toTs(cloudDoc)) { await setDoc(doc(db, "clinics", user.uid, store, id), { ...sanitizeForCloud(localDoc), _cloudUpdatedAt: toTs(localDoc) || Date.now() }, { merge: true }); } } } try { window.renderAppointmentsList?.(); } catch {} try { window.updateDashboardStats?.(); } catch {} try { window.renderPatientDirectory?.(); } catch {} try { window.renderPatientsTable?.(); } catch {} window.dispatchEvent(new CustomEvent("denti-cloud-synced", { detail: { uid: user.uid, at: Date.now() } })); const bar = document.getElementById("denti-sub-bar"); if (bar) { let badge = bar.querySelector("#daSyncBadge"); if (!badge) { badge = document.createElement("span"); badge.id = "daSyncBadge"; badge.style.cssText = "font-size:11px;color:#0369a1;margin-left:4px"; bar.prepend(badge); } badge.textContent = "☁ Sincronizado"; setTimeout(() => { if (badge.isConnected) badge.remove(); }, 2500); } } }; } async function evaluateAccess(user) {
   await loadPaymentConfig();
   let profile = null;
   try {
