@@ -1,4 +1,4 @@
-const CACHE='dentiapp2-shell-v36';
+const CACHE='dentiapp2-shell-v37';
 const ASSETS=[
  './','./index.html','./theme/denti-theme.css','./icon.svg','./manifest.json','./sw.js','./politica-privacidad.html',
  './core/denti-db.js','./core/denti-auth.js','./core/denti-context.js','./core/denti-access.js','./core/denti-voice.js','./core/denti-gemini.js','./core/denti-radiology.js','./core/denti-mobile-ux.js',
