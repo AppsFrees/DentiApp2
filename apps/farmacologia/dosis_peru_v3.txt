@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>Calculadora de Dosis Odontológica · Vademécum Perú</title>
+<style>
+  :root {
+    --bg: #f4f7fa;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #526071;
+    --line: #dbe3ec;
+    --primary: #0f5f8f;
+    --primary-dark: #0a4569;
+    --primary-soft: #e6f2fa;
+    --teal: #0d9488;
+    --teal-soft: #e6f7f5;
+    --amber: #b45309;
+    --amber-soft: #fef3c7;
+    --red: #b91c1c;
+    --red-soft: #fee2e2;
+    --radius: 14px;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.42;
+    -webkit-font-smoothing: antialiased;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand p {
+    margin: 0;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .back-btn {
+    text-decoration: none;
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    font-weight: 700;
+    font-size: 12px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    white-space: nowrap;
+  }
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 14px 12px 90px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 14px;
+  }
+  .card-title {
+    margin: 0 0 10px;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--primary-dark);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (min-width: 720px) {
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .field label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 10px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 14px;
+    color: var(--ink);
+    background: #fff;
+    outline: none;
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(15, 95, 143, 0.12);
+  }
+  .toggles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--line);
+    background: #f8fafc;
+    color: var(--ink);
+    padding: 7px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+  .chip input { margin: 0; accent-color: var(--primary); }
+  .pill-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .route-btn {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 9px 6px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+  .route-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .summary-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--primary-soft);
+    border: 1px solid #bfdcf0;
+    color: var(--primary-dark);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .b-blue { background: var(--primary-soft); color: var(--primary-dark); }
+  .b-teal { background: var(--teal-soft); color: #0f766e; }
+  .b-amber { background: var(--amber-soft); color: var(--amber); }
+  .b-red { background: var(--red-soft); color: var(--red); }
+  .rx-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .rx-item {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px;
+    background: #fff;
+  }
+  .rx-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .rx-name {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .rx-cat {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--teal);
+  }
+  .rx-dose {
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 10px;
+    margin: 6px 0;
+    font-size: 13px;
+  }
+  .rx-dose strong { color: var(--primary-dark); font-size: 14px; }
+  .rx-brands {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+    margin-top: 6px;
+    font-size: 12px;
+  }
+  @media (min-width: 640px) {
+    .rx-brands { grid-template-columns: 1fr 1fr; }
+  }
+  .brand-box {
+    border: 1px dashed #cbd5e1;
+    border-radius: 8px;
+    padding: 6px 9px;
+    background: #fcfdff;
+  }
+  .brand-box span {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .rx-note {
+    margin-top: 7px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .alert {
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 12px;
+    border: 1px solid;
+  }
+  .alert-warn {
+    background: var(--amber-soft);
+    border-color: #fcd34d;
+    color: #78350f;
+  }
+  .alert-danger {
+    background: var(--red-soft);
+    border-color: #fca5a5;
+    color: #7f1d1d;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-wa { background: #15803d; color: #fff; }
+  .btn-dark { background: #0f172a; color: #fff; }
+  .btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+  .empty {
+    text-align: center;
+    padding: 20px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .disclaimer {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .print-only { display: none; }
+  @media print {
+    .topbar, .no-print, .summary-strip, #alertsBox, .disclaimer, .rx-cat, .rx-note, .rx-detail, .rx-brands, #rxList, .card-title-screen {
+      display: none !important;
+    }
+    .print-only { display: block !important; }
+    body { background: #fff; color: #000; }
+    .wrap { max-width: 100%; padding: 12px 18px; gap: 0; }
+    .card { box-shadow: none; border: none; padding: 0; }
+    .print-header {
+      border-bottom: 1.5px solid #111;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+    .print-header h2 { margin: 0 0 3px; font-size: 16px; }
+    .print-header p { margin: 0; font-size: 12px; color: #333; }
+    .print-rx-item { margin-bottom: 12px; font-size: 13px; }
+    .print-rx-item .p-name { font-weight: 700; }
+    .print-rx-item .p-dose { margin: 2px 0 0 14px; }
+    .print-rx-item .p-alt { margin: 1px 0 0 14px; font-size: 11.5px; color: #444; }
+    .print-sign {
+      margin-top: 38px;
+      width: 240px;
+      border-top: 1px solid #111;
+      padding-top: 5px;
+      font-size: 11.5px;
+      color: #333;
+      text-align: center;
+    }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">Rx</div>
+      <div>
+        <h1>Calculadora de Dosis · Vademécum Perú</h1>
+        <p>Referencia clínica odontológica · Genérico y Marca</p>
+      </div>
+    </div>
+    <a href="../pacientes/index.html" class="back-btn no-print">← Volver</a>
+  </header>
+
+  <main class="wrap">
+    <section class="card no-print">
+      <h2 class="card-title">Datos del paciente y tratamiento</h2>
+      <div class="grid" style="margin-bottom:10px;grid-template-columns:1fr;">
+        <div class="field">
+          <label for="nombreVal">Nombre del paciente <span id="loadedBadge" class="badge b-teal" style="display:none;margin-left:6px;text-transform:none;">Cargado de ficha</span></label>
+          <input id="nombreVal" type="text" placeholder="Ej. Juan Pérez" />
+        </div>
+      </div>
+      <div class="grid grid-4">
+        <div class="field">
+          <label for="edadVal">Edad (años)</label>
+          <input id="edadVal" type="number" min="0" max="110" step="0.5" value="8" inputmode="decimal" />
+        </div>
+        <div class="field">
+          <label for="pesoVal">Peso (kg)</label>
+          <input id="pesoVal" type="number" min="2" max="180" step="0.5" value="25" inputmode="decimal" />
+        </div>
+        <div class="field" style="grid-column: span 2;">
+          <label for="tratamientoVal">Tipo de tratamiento realizado</label>
+          <select id="tratamientoVal">
+            <option value="extraccion_simple">Extracción simple</option>
+            <option value="tercer_molar">Extracción compleja de tercer molar</option>
+            <option value="endodoncia">Endodoncia</option>
+            <option value="pulpectomia">Pulpectomía (pediátrica)</option>
+            <option value="pulpotomia">Pulpotomía (pediátrica)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top: 12px;">
+        <label style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;">Vía de administración</label>
+        <div class="pill-group" role="group" aria-label="Vía de administración">
+          <button type="button" class="route-btn active" data-route="jarabe">Jarabe / Suspensión</button>
+          <button type="button" class="route-btn" data-route="oral">Vía oral (Tab/Cáps)</button>
+          <button type="button" class="route-btn" data-route="im">Intramuscular (IM)</button>
+        </div>
+      </div>
+
+      <div class="toggles">
+        <label class="chip"><input type="checkbox" id="chkPenicilina" /> Alergia a penicilinas</label>
+        <label class="chip"><input type="checkbox" id="chkAines" /> Alergia / gastritis / contraindicación a AINEs</label>
+        <label class="chip"><input type="checkbox" id="chkInfeccion" /> Con infección activa / edema / celulitis</label>
+        <label class="chip"><input type="checkbox" id="chkEmbarazo" /> Gestante / embarazo</label>
+      </div>
+    </section>
+
+    <section class="summary-strip" id="summaryStrip"></section>
+    <div id="alertsBox" style="display:flex;flex-direction:column;gap:8px;"></div>
+
+    <section class="card">
+      <div class="card-title-screen" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <h2 class="card-title" style="margin:0;">Esquema sugerido (Genérico + Marca en Perú)</h2>
+        <div class="actions no-print">
+          <button type="button" class="btn btn-wa" id="btnWhatsApp">Enviar por WhatsApp</button>
+          <button type="button" class="btn btn-outline" id="btnCopy">Copiar receta</button>
+          <button type="button" class="btn btn-dark" onclick="window.print()">Imprimir</button>
+        </div>
+      </div>
+      <div class="rx-list" id="rxList"></div>
+      <div class="print-only" id="printRxSheet"></div>
+    </section>
+
+    <section class="card disclaimer">
+      <strong>Aviso clínico importante:</strong> Herramienta de apoyo para odontólogos y profesionales facultados a prescribir en el Perú, basada en posologías estándar de referencia de <em>Vademécum Perú</em> (vademecum.es/pe) y presentaciones comerciales disponibles en el mercado peruano. Antes de emitir la receta, verifique siempre el peso real, función renal/hepática, alergias medicamentosas, interacciones, edad exacta e inserto vigente del fabricante (DIGEMID). Los antibióticos solo deben prescribirse cuando exista indicación clínica real de infección sistémica, compromiso tisular o riesgo médico.
+    </section>
+  </main>
+
+<script>
+(function () {
+  const estado = {
+    via: 'jarabe'
+  };
+
+  const TRATAMIENTOS = {
+    extraccion_simple: {
+      nombre: 'Extracción simple',
+      requiereAntibioticoBase: false,
+      requiereCorticoide: false,
+      resumen: 'Manejo analgésico-antiinflamatorio; antibiótico solo si hay infección activa o riesgo sistémico.'
+    },
+    tercer_molar: {
+      nombre: 'Extracción compleja de tercer molar',
+      requiereAntibioticoBase: true,
+      requiereCorticoide: true,
+      resumen: 'Control de dolor moderado-severo, edema inflamatorio y cobertura antibiótica según criterio quirúrgico.'
+    },
+    endodoncia: {
+      nombre: 'Endodoncia',
+      requiereAntibioticoBase: false,
+      requiereCorticoide: false,
+      resumen: 'Analgesia/antiinflamatorio de base; antibiótico solo ante absceso difuso, fiebre, celulitis o inmunocompromiso.'
+    },
+    pulpectomia: {
+      nombre: 'Pulpectomía (pediátrica)',
+      requiereAntibioticoBase: false,
+      requiereCorticoide: false,
+      resumen: 'Analgésico pediátrico según peso; antibiótico solo si cursa con infección aguda, fiebre o celulitis facial.'
+    },
+    pulpotomia: {
+      nombre: 'Pulpotomía (pediátrica)',
+      requiereAntibioticoBase: false,
+      requiereCorticoide: false,
+      resumen: 'Solo analgesia/antiinflamatorio si hay molestia postoperatoria; no requiere antibiótico de rutina.'
+    }
+  };
+
+  function r1(n) { return Math.round(n * 10) / 10; }
+  function r2(n) { return Math.round(n * 100) / 100; }
+  function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
+
+  function calcItems() {
+    const nombre = (document.getElementById('nombreVal').value || '').trim();
+    const edad = parseFloat(document.getElementById('edadVal').value) || 0;
+    const peso = clamp(parseFloat(document.getElementById('pesoVal').value) || 0, 1, 200);
+    const tratKey = document.getElementById('tratamientoVal').value;
+    const trat = TRATAMIENTOS[tratKey];
+    const via = estado.via;
+    const alergiaPeni = document.getElementById('chkPenicilina').checked;
+    const alergiaAines = document.getElementById('chkAines').checked;
+    const infeccion = document.getElementById('chkInfeccion').checked || trat.requiereAntibioticoBase;
+    const embarazo = document.getElementById('chkEmbarazo').checked;
+
+    const esPed = edad < 12 || peso < 40;
+    const alerts = [];
+    const items = [];
+
+    if (peso <= 0) {
+      alerts.push({ type: 'danger', text: 'Ingrese un peso válido en kilogramos para calcular la dosis.' });
+      return { nombre, edad, peso, trat, via, esPed, alerts, items };
+    }
+    if (via === 'im' && esPed) {
+      alerts.push({ type: 'warn', text: 'Paciente pediátrico: en odontología ambulatoria se prefiere la vía oral/jarabe. Use vía IM solo si está clínicamente justificada.' });
+    }
+    if (embarazo) {
+      alerts.push({ type: 'warn', text: 'Gestante: evite AINEs (especialmente 3.er trimestre) y ketorolaco. Paracetamol y betalactámicos (amoxicilina) suelen ser las opciones de primera línea tras evaluar riesgo/beneficio.' });
+    }
+    if (!trat.requiereAntibioticoBase && !document.getElementById('chkInfeccion').checked) {
+      alerts.push({ type: 'warn', text: 'Para ' + trat.nombre.toLowerCase() + ' sin infección sistémica ni celulitis, normalmente NO se indica antibiótico. Active "Con infección activa / edema" si corresponde.' });
+    }
+
+    // ---------- 1. ANALGESICO / ANTIINFLAMATORIO ----------
+    if (via === 'jarabe') {
+      if (!alergiaAines && !embarazo) {
+        // Ibuprofeno 100 mg/5 mL (20 mg/mL): 5-10 mg/kg/toma c/6-8h, max 30 mg/kg/dia y 400 mg/toma
+        const mgToma = Math.min(peso * 7.5, 400); // dosis practica media dentro de 5-10 mg/kg
+        const mlToma = mgToma / 20;
+        const mgMin = Math.min(peso * 5, 400);
+        const mgMax = Math.min(peso * 10, 400);
+        items.push({
+          cat: 'Analgésico / Antiinflamatorio (AINE)',
+          name: 'Ibuprofeno 100 mg/5 mL — Suspensión oral',
+          dosis: `${r1(mlToma)} mL vía oral cada 8 horas por 3 días`,
+          detalle: `(${Math.round(mgToma)} mg/toma · rango seguro ${Math.round(mgMin)}–${Math.round(mgMax)} mg/toma · máx. ${Math.min(Math.round(peso * 30), 1200)} mg/día en pediatría)`,
+          generico: 'Ibuprofeno 100 mg/5 mL (Medifarma, Farmindustria, Genfar, IQ)',
+          marca: 'Doloral 100 mg/5 mL susp. oral (Hersil)',
+          nota: 'Administrar después de alimentos. Respetar intervalo mínimo de 6–8 h.'
+        });
+      }
+      // Paracetamol jarabe 120 mg/5 mL (24 mg/mL): 10-15 mg/kg/toma c/6h, max 500 mg/toma ped / 60 mg/kg/dia
+      const mgPara = Math.min(peso * 15, esPed ? 500 : 1000);
+      const mlPara120 = mgPara / 24;
+      const mlPara160 = mgPara / 32;
+      items.push({
+        cat: alergiaAines || embarazo ? 'Analgésico de 1.ª elección' : 'Analgésico alternativo / coadyuvante',
+        name: 'Paracetamol 120 mg/5 mL (o 160 mg/5 mL) — Jarabe',
+        dosis: `${r1(mlPara120)} mL (conc. 120 mg/5 mL) cada 6 horas si hay dolor (por 3 días)`,
+        detalle: `(${Math.round(mgPara)} mg/toma · con 160 mg/5 mL equivale a ${r1(mlPara160)} mL · máx. ${Math.min(Math.round(peso * 60), 4000)} mg/día)`,
+        generico: 'Paracetamol 120 mg/5 mL o 160 mg/5 mL jarabe (Medifarma, Farmindustria)',
+        marca: 'Panadol Niños / Panadol jarabe (Haleon Perú)',
+        nota: 'Opción segura en alergia a AINEs, gastritis y embarazo.'
+      });
+    } else if (via === 'oral') {
+      if (!alergiaAines && !embarazo) {
+        if (tratKey === 'tercer_molar' && edad >= 15 && peso >= 45) {
+          items.push({
+            cat: 'Antiinflamatorio / Analgésico',
+            name: 'Naproxeno sódico 550 mg — Tabletas',
+            dosis: '1 tableta vía oral cada 12 horas por 3 a 4 días',
+            detalle: '(Máximo 2 tabletas/día · uso en ≥15 años y corta duración)',
+            generico: 'Naproxeno sódico 550 mg tabletas (Medifarma, Farmindustria)',
+            marca: 'Apronax 550 mg tab. recub. (Bayer Perú)',
+            nota: 'Tomar con alimentos. Contraindicado en insuficiencia renal/hepática grave y 3.er trimestre de embarazo.'
+          });
+          items.push({
+            cat: 'Analgésico potente (alternativa corta)',
+            name: 'Ketorolaco trometamol 10 mg — Tabletas',
+            dosis: '1 tableta vía oral cada 6 a 8 horas por máximo 3 a 5 días',
+            detalle: '(Máximo 40 mg/día · no usar de forma prolongada)',
+            generico: 'Ketorolaco 10 mg tabletas (Medifarma, Farmindustria)',
+            marca: 'Ketorolaco / equivalentes comerciales registrados en DIGEMID',
+            nota: 'Evitar combinar dos AINEs simultáneamente (ej. no juntar ketorolaco + naproxeno/ibuprofeno).'
+          });
+        } else if (peso >= 30) {
+          items.push({
+            cat: 'Analgésico / Antiinflamatorio (AINE)',
+            name: 'Ibuprofeno 400 mg — Tabletas',
+            dosis: '1 tableta vía oral cada 8 horas por 3 días',
+            detalle: '(En ≥12 años y ≥30 kg; máx. 1,200–2,400 mg/día según indicación)',
+            generico: 'Ibuprofeno 400 mg tabletas (Medifarma, Farmindustria, Genfar)',
+            marca: 'Doloral 400 mg tab. recub. (Hersil)',
+            nota: 'Administrar después de alimentos.'
+          });
+        } else {
+          items.push({
+            cat: 'Analgésico / Antiinflamatorio',
+            name: 'Ibuprofeno — Usar suspensión oral',
+            dosis: `Peso menor a 30 kg (${peso} kg): cambie a la vía "Jarabe / Suspensión"`,
+            detalle: '(Dosis pediátrica: 5–10 mg/kg/toma cada 6–8 h)',
+            generico: 'Ibuprofeno 100 mg/5 mL suspensión oral',
+            marca: 'Doloral 100 mg/5 mL (Hersil)',
+            nota: 'No fraccionar tabletas de 400 mg cuando existe suspensión pediátrica.'
+          });
+        }
+      }
+      if (alergiaAines || embarazo || tratKey !== 'tercer_molar') {
+        const esAdultoPara = peso >= 35;
+        items.push({
+          cat: alergiaAines || embarazo ? 'Analgésico de 1.ª elección' : 'Analgésico alternativo',
+          name: 'Paracetamol 500 mg — Tabletas',
+          dosis: esAdultoPara ? '1 tableta (500 mg) vía oral cada 6 a 8 horas por 3 días' : `Peso ${peso} kg: usar jarabe (${Math.round(peso * 15)} mg/toma)`,
+          detalle: '(Máximo adulto: 3–4 g/día · no asociar con otros productos que contengan paracetamol)',
+          generico: 'Paracetamol 500 mg tabletas (Medifarma, Farmindustria)',
+          marca: 'Panadol 500 mg tab. (Haleon Perú)',
+          nota: 'Primera línea en gestantes y pacientes con alergia a AINEs.'
+        });
+      }
+    } else if (via === 'im') {
+      if (!embarazo && !alergiaAines) {
+        if (edad >= 16 && peso >= 40) {
+          items.push({
+            cat: 'Analgésico parenteral (corta duración)',
+            name: 'Ketorolaco trometamol 30 mg/mL — Solución inyectable IM',
+            dosis: '1 ampolla (30 mg) vía intramuscular profunda, dosis única o cada 8–12 h (máx. 2–3 días)',
+            detalle: '(En mayores de 65 años o peso <50 kg reducir dosis · no superar 5 días)',
+            generico: 'Ketorolaco trometamol 30 mg/mL sol. iny. (Medifarma, Farmindustria)',
+            marca: 'Ketorolaco inyectable de marca (verificar disponibilidad DIGEMID)',
+            nota: 'Uso exclusivo de rescate / dolor agudo severo postquirúrgico. Luego continuar vía oral.'
+          });
+        } else {
+          items.push({
+            cat: 'Alerta pediátrica (IM)',
+            name: 'Ketorolaco IM no recomendado en <16 años',
+            dosis: 'Preferir Paracetamol o Ibuprofeno vía oral/jarabe',
+            detalle: `(Edad actual: ${edad} años, peso: ${peso} kg)`,
+            generico: 'Metamizol / Paracetamol según evaluación médica',
+            marca: 'Antalgina / Panadol',
+            nota: 'En odontopediatría, evitar AINEs IM de rutina.'
+          });
+        }
+      }
+      if (!esPed || alergiaAines) {
+        const mgMeta = esPed ? Math.min(Math.round(peso * 15), 1000) : 1000;
+        const mlMeta = r2(mgMeta / 500);
+        items.push({
+          cat: 'Analgésico / Antipirético IM (dolor intenso)',
+          name: 'Metamizol sódico 1 g/2 mL — Solución inyectable IM',
+          dosis: esPed ? `${mlMeta} mL (${mgMeta} mg) IM profunda según criterio médico` : '1 ampolla (1 g / 2 mL) IM profunda, dosis única de rescate',
+          detalle: '(Verificar antecedente de alergia a pirazolonas / agranulocitosis)',
+          generico: 'Metamizol sódico 1 g/2 mL sol. iny. (Medifarma)',
+          marca: 'Antalgina (referencia en Perú)',
+          nota: embarazo ? 'Evitar en embarazo (especialmente 1.er y 3.er trimestre).' : 'Segunda línea en dolor postquirúrgico intenso o alergia a AINEs.'
+        });
+      }
+    }
+
+    // ---------- 2. CORTICOIDE (TERCER MOLAR / EDEMA) ----------
+    if (trat.requiereCorticoide && !embarazo) {
+      if (via === 'im') {
+        const mgDexa = esPed ? Math.min(r1(peso * 0.15), 4) : 4;
+        const mlDexa = r2(mgDexa / 2); // 4 mg/2 mL = 2 mg/mL
+        items.push({
+          cat: 'Corticosteroide (control de edema postquirúrgico)',
+          name: 'Dexametasona fosfato 4 mg/2 mL — Solución inyectable IM',
+          dosis: esPed ? `${mlDexa} mL (${mgDexa} mg) IM dosis única` : '1 ampolla (4 mg / 2 mL) IM dosis única pre o postquirúrgica',
+          detalle: '(También se emplea 4–8 mg dosis única según complejidad de tercer molar)',
+          generico: 'Dexametasona fosfato 4 mg/2 mL sol. iny. (Medifarma, Farmindustria)',
+          marca: 'Dexacort 4 mg/2 mL sol. iny. (Laboratorios Siegfried)',
+          nota: 'Precaución en diabéticos (puede elevar glucemia), hipertensos no controlados o infección viral/fúngica activa.'
+        });
+      } else {
+        items.push({
+          cat: 'Corticosteroide (control de edema)',
+          name: 'Dexametasona 4 mg — Tabletas',
+          dosis: esPed ? `No rutinario en pediatría (${peso} kg). Evaluar 0.15 mg/kg dosis única` : '1 tableta (4 mg) vía oral cada 12–24 horas por 2 días (o dosis única de 4–8 mg)',
+          detalle: '(Complemento para disminuir edema y trismus en cirugía de tercer molar)',
+          generico: 'Dexametasona 4 mg tabletas (Medifarma, Farmindustria)',
+          marca: 'Dexacort tabletas (Laboratorios Siegfried)',
+          nota: 'Tomar con alimentos. Precaución en pacientes diabéticos.'
+        });
+      }
+    }
+
+    // ---------- 3. ANTIBIOTICO (SI APLICA) ----------
+    if (infeccion) {
+      if (!alergiaPeni) {
+        if (via === 'jarabe') {
+          if (tratKey === 'tercer_molar' || document.getElementById('chkInfeccion').checked) {
+            // Amoxi + Clav 250/62.5 mg/5 mL -> 20-40 mg/kg/dia en 3 tomas (Vademecum Peru)
+            const mgDia = Math.min(peso * 40, 1500);
+            const mgToma = Math.min(mgDia / 3, 500);
+            const mlToma = mgToma / 50; // 250 mg / 5 mL = 50 mg/mL de amoxicilina
+            items.push({
+              cat: 'Antibiótico de amplio espectro (1.ª línea en infección compleja)',
+              name: 'Amoxicilina 250 mg + Ácido clavulánico 62.5 mg / 5 mL — Suspensión oral',
+              dosis: `${r1(mlToma)} mL vía oral cada 8 horas por 7 días`,
+              detalle: `(${Math.round(mgToma)} mg de amoxi/toma · posología Vademécum Perú: 20–40 mg/kg/día dividido en 3 tomas)`,
+              generico: 'Amoxicilina + Ác. clavulánico 250/62.5 mg/5 mL (Medifarma)',
+              marca: 'Clavumox 250/62.5 mg/5 mL susp. oral',
+              nota: 'Agitar bien antes de cada toma. Dar al inicio de las comidas para reducir molestias gastrointestinales.'
+            });
+          } else {
+            // Amoxicilina simple 250 mg/5 mL -> 40-50 mg/kg/dia en 3 tomas
+            const mgDia = Math.min(peso * 45, 1500);
+            const mgToma = Math.min(mgDia / 3, 500);
+            const mlToma = mgToma / 50;
+            items.push({
+              cat: 'Antibiótico de 1.ª elección',
+              name: 'Amoxicilina 250 mg/5 mL — Suspensión oral',
+              dosis: `${r1(mlToma)} mL vía oral cada 8 horas por 7 días`,
+              detalle: `(${Math.round(mgToma)} mg/toma · equiv. a ${r1(mgToma / 100)} mL si usa susp. de 500 mg/5 mL)`,
+              generico: 'Amoxicilina 250 mg/5 mL o 500 mg/5 mL (Medifarma, Genfar)',
+              marca: 'Amoxil 500 mg/5 mL susp. oral (GSK Perú)',
+              nota: 'Conservar refrigerada según inserto tras reconstituir. Completar los 7 días.'
+            });
+          }
+        } else if (via === 'oral') {
+          if (peso >= 40) {
+            if (tratKey === 'tercer_molar' || document.getElementById('chkInfeccion').checked) {
+              items.push({
+                cat: 'Antibiótico de amplio espectro',
+                name: 'Amoxicilina 875 mg + Ácido clavulánico 125 mg — Tabletas',
+                dosis: '1 tableta vía oral cada 12 horas por 7 días',
+                detalle: '(Alternativa c/8 h: Amoxicilina/Ác. clavulánico 500/125 mg 1 tab. c/8 h por 7 días)',
+                generico: 'Amoxicilina + Ác. clavulánico 500/125 mg (Medifarma)',
+                marca: 'Clavumox 12 horas 875/125 mg · Ipiclav 875/125 mg',
+                nota: 'Ajustar en insuficiencia renal. Tomar junto con alimentos.'
+              });
+            } else {
+              items.push({
+                cat: 'Antibiótico de 1.ª elección',
+                name: 'Amoxicilina 500 mg — Cápsulas',
+                dosis: '1 cápsula (500 mg) vía oral cada 8 horas por 7 días',
+                detalle: '(Dosis estándar en adulto ≥40 kg)',
+                generico: 'Amoxicilina 500 mg cápsulas (Medifarma, Farmindustria)',
+                marca: 'Amoxil 500 mg (GSK Perú)',
+                nota: 'Completar el ciclo indicado incluso si cede la inflamación.'
+              });
+            }
+          } else {
+            items.push({
+              cat: 'Antibiótico — Ajuste por peso',
+              name: 'Amoxicilina / Ác. clavulánico — Usar suspensión oral',
+              dosis: `Peso ${peso} kg (<40 kg): cambie a "Jarabe / Suspensión"`,
+              detalle: '(20–40 mg/kg/día dividido en 3 tomas)',
+              generico: 'Amoxicilina 250 mg/5 mL o Amoxi/Clav 250/62.5 mg/5 mL',
+              marca: 'Amoxil / Clavumox suspensión',
+              nota: 'Evita sobredosificación en pacientes pediátricos.'
+            });
+          }
+        } else if (via === 'im') {
+          const mgClin = esPed ? Math.min(Math.round((peso * 20) / 3), 600) : 600;
+          const mlClin = r2(mgClin / 150); // 600 mg / 4 mL = 150 mg/mL
+          items.push({
+            cat: 'Antibiótico IM (cuando no tolera vía oral / infección grave)',
+            name: 'Clindamicina (fosfato) 600 mg/4 mL — Solución inyectable IM',
+            dosis: esPed ? `${mlClin} mL (${mgClin} mg) IM cada 8 h (solo si está estrictamente indicado)` : '1 ampolla (600 mg / 4 mL) IM profunda cada 8 a 12 h (evaluar paso a vía oral)',
+            detalle: '(Dosis máxima IM por toma: 600 mg · Vademécum Perú)',
+            generico: 'Clindamicina 600 mg/4 mL sol. iny. (Farmindustria)',
+            marca: 'Clindamicina inyectable (verificar registro vigente)',
+            nota: 'No existe amoxicilina IM estándar para odontología; en infecciones odontogénicas severas IM suele usarse clindamicina o derivar a manejo hospitalario.'
+          });
+        }
+      } else {
+        // ALERGIA A PENICILINA
+        if (via === 'jarabe') {
+          const mgAzi = Math.min(peso * 10, 500);
+          const mlAzi = mgAzi / 40; // 200 mg / 5 mL = 40 mg/mL
+          items.push({
+            cat: 'Antibiótico (Alergia a penicilinas)',
+            name: 'Azitromicina 200 mg/5 mL — Suspensión oral',
+            dosis: `${r1(mlAzi)} mL vía oral cada 24 horas por 3 días`,
+            detalle: `(${Math.round(mgAzi)} mg/día · 10 mg/kg/día, máx. 500 mg/día)`,
+            generico: 'Azitromicina 200 mg/5 mL polvo para susp. oral (Portugal)',
+            marca: 'Zitromax 200 mg/5 mL susp. (Pfizer Perú)',
+            nota: 'Una sola toma al día. Alternativa segura en alergia a betalactámicos.'
+          });
+        } else if (via === 'oral') {
+          if (peso >= 40) {
+            items.push({
+              cat: 'Antibiótico (Alergia a penicilinas — 1.ª línea)',
+              name: 'Clindamicina 300 mg — Cápsulas',
+              dosis: '1 cápsula (300 mg) vía oral cada 8 horas por 7 días',
+              detalle: '(Alternativa más cómoda: Azitromicina 500 mg 1 tab./día por 3 días)',
+              generico: 'Clindamicina 300 mg cápsulas (Portugal, Farmindustria)',
+              marca: 'Zitromax 500 mg tab. (Pfizer Perú) si usa Azitromicina',
+              nota: 'Indicar tomar con abundante agua. Suspender y reevaluar ante diarrea persistente.'
+            });
+          } else {
+            const mgAzi = Math.min(peso * 10, 500);
+            items.push({
+              cat: 'Antibiótico (Alergia a penicilinas)',
+              name: 'Azitromicina 200 mg/5 mL — Usar suspensión',
+              dosis: `${r1(mgAzi / 40)} mL vía oral cada 24 horas por 3 días`,
+              detalle: `(${Math.round(mgAzi)} mg/día)`,
+              generico: 'Azitromicina 200 mg/5 mL (Portugal)',
+              marca: 'Zitromax (Pfizer Perú)',
+              nota: 'Cambie a la vía "Jarabe / Suspensión" para dosificación exacta.'
+            });
+          }
+        } else {
+          const mgClin = esPed ? Math.min(Math.round((peso * 20) / 3), 600) : 600;
+          items.push({
+            cat: 'Antibiótico IM (Alergia a penicilinas)',
+            name: 'Clindamicina (fosfato) 600 mg/4 mL — Solución inyectable IM',
+            dosis: esPed ? `${r2(mgClin / 150)} mL (${mgClin} mg) IM c/8 h bajo estricta supervisión` : '1 ampolla (600 mg / 4 mL) IM profunda cada 8 a 12 h',
+            detalle: '(Dosis máxima IM por toma: 600 mg · Vademécum Perú)',
+            generico: 'Clindamicina 600 mg/4 mL sol. iny. (Farmindustria)',
+            marca: 'Clindamicina fosfato inyectable (verificar stock comercial)',
+            nota: 'Evaluar riesgo/beneficio en menores y ajustar en insuficiencia hepática o renal.'
+          });
+        }
+      }
+    }
+
+    return { nombre, edad, peso, trat, via, esPed, alerts, items };
+  }
+
+  function render() {
+    const data = calcItems();
+    const viaLabel = data.via === 'jarabe' ? 'Jarabe / Suspensión' : data.via === 'oral' ? 'Vía oral (Tab/Cáps)' : 'Intramuscular (IM)';
+    const grupo = data.esPed ? 'Pediátrico (<12 años o <40 kg)' : 'Adulto / Adolescente (≥12 años y ≥40 kg)';
+
+    document.getElementById('summaryStrip').innerHTML = `
+      <div>${data.nombre ? data.nombre + ' · ' : ''}${data.trat.nombre} · ${data.edad} años · ${data.peso} kg</div>
+      <div><span class="badge b-blue">${viaLabel}</span> <span class="badge b-teal">${grupo}</span></div>
+    `;
+
+    document.getElementById('alertsBox').innerHTML = data.alerts.map(a =>
+      `<div class="alert ${a.type === 'danger' ? 'alert-danger' : 'alert-warn'}">${a.text}</div>`
+    ).join('');
+
+    const rxList = document.getElementById('rxList');
+    if (!data.items.length) {
+      rxList.innerHTML = `<div class="empty">No hay medicamentos sugeridos para esta combinación. Ajuste las alertas o la vía de administración.</div>`;
+      return;
+    }
+
+    rxList.innerHTML = data.items.map(it => `
+      <article class="rx-item">
+        <div class="rx-head">
+          <div>
+            <div class="rx-cat">${it.cat}</div>
+            <h3 class="rx-name">${it.name}</h3>
+          </div>
+        </div>
+        <div class="rx-dose">
+          <strong>${it.dosis}</strong>
+          <div class="rx-detail" style="font-size:11.5px;color:var(--muted);margin-top:2px;">${it.detalle}</div>
+        </div>
+        <div class="rx-brands">
+          <div class="brand-box"><span>Genérico (Perú)</span>${it.generico}</div>
+          <div class="brand-box"><span>Marca comercial (Perú)</span>${it.marca}</div>
+        </div>
+        <div class="rx-note">Nota: ${it.nota}</div>
+      </article>
+    `).join('');
+
+    const printSheet = document.getElementById('printRxSheet');
+    if (printSheet) {
+      const fechaHoy = new Date().toLocaleDateString('es-PE');
+      printSheet.innerHTML = `
+        <div class="print-header">
+          <h2>RECETA ODONTOLÓGICA</h2>
+          <p>${data.nombre ? 'Paciente: <strong>' + data.nombre.replace(/</g,'&lt;') + '</strong> · ' : ''}Fecha: ${fechaHoy} · Edad: ${data.edad} años · Peso: ${data.peso} kg</p>
+        </div>
+        ${data.items.map((it, idx) => `
+          <div class="print-rx-item">
+            <div class="p-name">${idx + 1}. ${it.name.split(' — ')[0]}</div>
+            <div class="p-dose">${it.dosis}</div>
+            <div class="p-alt">Ref. marca: ${shortBrand(it.marca)}</div>
+          </div>
+        `).join('')}
+        <div class="print-sign">Firma y sello del Cirujano Dentista</div>
+      `;
+    }
+  }
+
+  function shortBrand(m) {
+    return (m || '').split('(')[0].split('·')[0].trim();
+  }
+
+  function buildPlainText() {
+    const data = calcItems();
+    const lines = [
+      `RECETA ODONTOLÓGICA`,
+      ...(data.nombre ? [`Paciente: ${data.nombre}`] : []),
+      `Edad: ${data.edad} años | Peso: ${data.peso} kg`,
+      ``
+    ];
+    data.items.forEach((it, idx) => {
+      const nombreCorto = it.name.split(' — ')[0];
+      const marcaCorta = shortBrand(it.marca);
+      lines.push(`${idx + 1}. ${nombreCorto}${marcaCorta && !marcaCorta.toLowerCase().includes('verificar') ? ' (' + marcaCorta + ')' : ''}`);
+      lines.push(`   ${it.dosis}`);
+      lines.push(``);
+    });
+    return lines.join('\n').trim();
+  }
+
+  document.querySelectorAll('.route-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.route-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      estado.via = btn.dataset.route;
+      render();
+    });
+  });
+
+  ['nombreVal', 'edadVal', 'pesoVal', 'tratamientoVal', 'chkPenicilina', 'chkAines', 'chkInfeccion', 'chkEmbarazo'].forEach(id => {
+    document.getElementById(id).addEventListener('input', render);
+    document.getElementById(id).addEventListener('change', render);
+  });
+
+  document.getElementById('btnCopy').addEventListener('click', async () => {
+    const txt = buildPlainText();
+    try {
+      await navigator.clipboard.writeText(txt);
+      const b = document.getElementById('btnCopy');
+      b.textContent = '¡Copiado!';
+      setTimeout(() => (b.textContent = 'Copiar receta'), 1500);
+    } catch {
+      alert(txt);
+    }
+  });
+
+  document.getElementById('btnWhatsApp').addEventListener('click', () => {
+    const txt = encodeURIComponent(buildPlainText());
+    window.open(`https://wa.me/?text=${txt}`, '_blank');
+  });
+
+  (function loadActivePatient() {
+    try {
+      const qs = new URLSearchParams(window.location.search);
+      let nombre = qs.get('nombre') || '';
+      let edad = qs.get('edad') || '';
+      let peso = qs.get('peso') || '';
+      if (!nombre && !edad && !peso) {
+        const raw = localStorage.getItem('denti_rx_patient_v1');
+        if (raw) {
+          const p = JSON.parse(raw);
+          nombre = p.nombre || '';
+          edad = p.edad !== undefined && p.edad !== null ? String(p.edad) : '';
+          peso = p.peso !== undefined && p.peso !== null ? String(p.peso) : '';
+        }
+      }
+      let loaded = false;
+      if (nombre) { document.getElementById('nombreVal').value = nombre; loaded = true; }
+      if (edad && !isNaN(parseFloat(edad)) && parseFloat(edad) >= 0) {
+        document.getElementById('edadVal').value = parseFloat(edad);
+        loaded = true;
+      }
+      if (peso && !isNaN(parseFloat(peso)) && parseFloat(peso) > 0) {
+        document.getElementById('pesoVal').value = parseFloat(peso);
+        loaded = true;
+      }
+      if (loaded) {
+        const b = document.getElementById('loadedBadge');
+        if (b) b.style.display = 'inline-block';
+      }
+    } catch (e) {}
+  })();
+
+  render();
+})();
+</script>
+</body>
+</html>
